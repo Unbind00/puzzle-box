@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Metro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{color-scheme:light;--bg:#fbfaf5;--ink:#16244f;--band:#16244f;--bandink:#fbfaf5;--btn:#16244f;--btnink:#fbfaf5;--hit:#ffc93c}
+#stage{touch-action:none;cursor:pointer}
+.run{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12 14;animation:go .7s linear infinite}
+@keyframes go{to{stroke-dashoffset:-26}}
+</style></head><body>
+<main><svg id="stage" role="img" aria-label="Metro map puzzle"></svg></main>
+<script src="kit.js"></script><script src="metro.js"></script>
+<script>
+{
+const svg=$('stage'),C=COL.slice();C[10]='#22222a';C[2]='#f2b705';C[9]='#8fc31f';
+let L,ends,lines,past,over,drag=null,before;
+const ui=kit({key:'metro-v1',help:'Drag from a station to the one with the same letter. Lines can\u2019t cross, and every square needs a line through it.',open,undo,restart,hint});
+const copy=l=>l.map(a=>[...a]);
+function open(n,saved){
+ L=Metro.make(n);ends=L.lines.map(l=>[l[0],l[l.length-1]]);lines=ends.map(()=>[]);past=[];over=false;drag=null;
+ if(saved){if(saved.lines.length!=lines.length)throw 0;lines=copy(saved.lines);past=saved.past||[]}
+ svg.setAttribute('viewBox',`-3 -3 ${L.w*40+6} ${L.h*40+6}`);svg.style.maxWidth=L.w*76+'px';svg.style.maxHeight=L.h*76+'px';
+ draw();check()}
+const xy=c=>[c%L.w*40+20,(c/L.w|0)*40+20];
+const joined=k=>{const l=lines[k];return l.length>1&&ends[k].includes(l[0])&&ends[k].includes(l[l.length-1])};
+const filled=()=>lines.reduce((s,l)=>s+(l.length>1?l.length:0),0);
+function draw(){
+ let h=`<rect x="0" y="0" width="${L.w*40}" height="${L.h*40}" rx="10" fill="#fff" stroke="#16244f" stroke-opacity=".28" stroke-width="2"/>`,grid='';
+ for(let x=1;x<L.w;x++)grid+=`M${x*40} 0V${L.h*40}`;for(let y=1;y<L.h;y++)grid+=`M0 ${y*40}H${L.w*40}`;
+ h+=`<path d="${grid}" stroke="#16244f" stroke-opacity=".14" stroke-width="1.5"/>`;
+ lines.forEach((l,k)=>{if(l.length>1)h+=l.map(c=>`<rect x="${c%L.w*40+1}" y="${(c/L.w|0)*40+1}" width="38" height="38" rx="5" fill="${C[k]}" opacity=".17"/>`).join('')});
+ lines.forEach((l,k)=>{if(l.length<2)return;const d='M'+l.map(c=>xy(c).join(' ')).join('L');h+=`<path d="${d}" fill="none" stroke="${C[k]}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>${over?`<path class="run" d="${d}"/>`:''}`});
+ ends.forEach((e,k)=>{const j=joined(k);for(const c of e){const[x,y]=xy(c);h+=`<circle cx="${x}" cy="${y}" r="13.5" fill="${j?C[k]:'#fff'}" stroke="${C[k]}" stroke-width="5"/><text x="${x}" y="${y+5.2}" text-anchor="middle" font-size="15" font-weight="800" font-family="Nunito,system-ui" fill="${j&&(k==10||!DARK.includes(k))?'#fff':'#16244f'}">${String.fromCharCode(65+k)}</text>`}});
+ svg.innerHTML=h}
+function text(){if(over)return;const j=ends.filter((_,k)=>joined(k)).length,f=Math.round(filled()/(L.w*L.h)*100);ui.tools(past.length,filled());
+ ui.status(!past.length&&L.n==1?'Drag between stations with the same letter.':j==ends.length&&f<100?'All joined, but some squares are still empty.':`${j} of ${ends.length} lines joined, ${f}% of the map used`)}
+function check(){if(ends.every((_,k)=>joined(k))&&filled()==L.w*L.h){over=true;drag=null;draw();ui.win('Every line is running')}else text()}
+const save=()=>ui.store({lines,past:past.slice(-60)});
+const cell=e=>{const m=svg.getScreenCTM().inverse(),x=Math.floor((e.clientX*m.a+m.e)/40),y=Math.floor((e.clientY*m.d+m.f)/40);return{x,y,c:x>=0&&y>=0&&x<L.w&&y<L.h?y*L.w+x:-1}};
+function step(k,c){ // one square onwards; false when blocked
+ const l=lines[k],i=l.indexOf(c);if(i>=0){l.length=i+1;return true}
+ if(joined(k))return false;
+ if(ends.some((e,m)=>m!=k&&e.includes(c)))return false;
+ lines.forEach((o,m)=>{const j=o.indexOf(c);if(m!=k&&j>=0)o.length=j});
+ l.push(c);return true}
+function follow(X,Y){const k=drag;for(let n=0;n<40;n++){
+ const t=lines[k][lines[k].length-1],x=t%L.w,y=t/L.w|0,dx=X-x,dy=Y-y;if(!dx&&!dy)return;
+ const h=x+Math.sign(dx)+y*L.w,v=x+(y+Math.sign(dy))*L.w,H=dx?h:-1,V=dy?v:-1,o=Math.abs(dx)>=Math.abs(dy)?[H,V]:[V,H];
+ if(!(step(k,o[0])||(o[1]>=0&&step(k,o[1]))))return}}
+svg.addEventListener('pointerdown',e=>{if(over||e.button||drag!==null)return;const{c}=cell(e);if(c<0)return;e.preventDefault();
+ before=copy(lines);let k=ends.findIndex(x=>x.includes(c));
+ if(k>=0)lines[k]=[c];else{k=lines.findIndex(l=>l.includes(c));if(k<0)return;lines[k].length=lines[k].indexOf(c)+1}
+ drag=k;try{svg.setPointerCapture(e.pointerId)}catch{}draw()});
+svg.addEventListener('pointermove',e=>{if(drag===null)return;const p=cell(e),X=Math.max(0,Math.min(L.w-1,p.x)),Y=Math.max(0,Math.min(L.h-1,p.y)),was=JSON.stringify(lines);follow(X,Y);if(JSON.stringify(lines)!=was){draw();text()}});
+const up=()=>{if(drag===null)return;drag=null;lines=lines.map(l=>l.length>1?l:[]);if(JSON.stringify(lines)!=JSON.stringify(before)){past.push(before);save()}draw();check()};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+function undo(){if(over||!past.length)return;lines=past.pop();save();draw();text()}
+function restart(){past.push(copy(lines));lines=ends.map(()=>[]);save();draw();text()}
+function hint(){if(over)return;const same=k=>{const a=lines[k].join(),s=L.lines[k];return a==s.join()||a==[...s].reverse().join()};
+ const o=ends.map((_,k)=>k).filter(k=>!same(k));if(!o.length)return;const k=o[Math.floor(Math.random()*o.length)];past.push(copy(lines));
+ L.lines[k].forEach(c=>lines.forEach((l,m)=>{const j=l.indexOf(c);if(m!=k&&j>=0)l.length=j}));lines[k]=[...L.lines[k]];lines=lines.map(l=>l.length>1?l:[]);save();draw();check()}
+ui.start();
+}
+</script>
+</body></html>

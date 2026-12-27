@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Carousel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#f6c21c;--ink:#1c1a17;--band:#1c1a17;--bandink:#f6c21c;--btn:#1c1a17;--btnink:#fff3cf;--hit:#fff}
+.lane{cursor:pointer}
+.st{transition:transform .22s ease-out}
+#stage{touch-action:manipulation}
+</style></head><body>
+<main><svg id="stage" role="group" aria-label="Baggage carousel"></svg></main>
+<script src="kit.js"></script><script src="carousel.js"></script>
+<script>
+{
+// The belt runs clockwise round a rounded rectangle.
+const X0=38,X1=352,Y0=36,Y1=232,R=66,A=X1-X0-2*R,B=Y1-Y0-2*R,Q=Math.PI*R/2,P=2*A+2*B+4*Q,SPEED=205;
+function at(s){s=(s%P+P)%P;
+ const arc=(cx,cy,a)=>[cx+R*Math.cos(a),cy+R*Math.sin(a)];
+ if(s<A)return[X0+R+s,Y0];s-=A;if(s<Q)return arc(X1-R,Y0+R,-Math.PI/2+s/R);s-=Q;
+ if(s<B)return[X1,Y0+R+s];s-=B;if(s<Q)return arc(X1-R,Y1-R,s/R);s-=Q;
+ if(s<A)return[X1-R-s,Y1];s-=A;if(s<Q)return arc(X0+R,Y1-R,Math.PI/2+s/R);s-=Q;
+ if(s<B)return[X0,Y1-R-s];s-=B;return arc(X0+R,Y0+R,Math.PI+s/R)}
+const topAt=x=>x-X0-R,botAt=x=>A+2*Q+B+(X1-R-x);
+const NS='http://www.w3.org/2000/svg',el=(h,p)=>{const g=document.createElementNS(NS,'g');g.innerHTML=h;p.append(g);return g};
+const shade='rgba(0,0,0,.22)';
+const bag=c=>c<0?`<path d="M-8-15V-21H8V-15" fill="none" stroke="#77706a" stroke-width="4"/><rect x="-22" y="-16" width="44" height="37" rx="8" fill="#a29a92"/><path d="M-14-16V21M14-16V21" stroke="${shade}" stroke-width="5"/><text y="16" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Sniglet,system-ui">?</text>`:
+ `<path d="M-8-15V-21H8V-15" fill="none" stroke="#efe6d6" stroke-width="4"/><rect x="-22" y="-16" width="44" height="37" rx="8" fill="${COL[c]}"/><path d="M-16-16V21M16-16V21" stroke="${shade}" stroke-width="5"/><path d="M-14-13H14" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>${mark(c,.95,0,8)}`;
+const cartArt=c=>`<path d="M-38-30H-46" stroke="#efe6d6" stroke-width="5" stroke-linecap="round"/><rect x="-39" y="-34" width="78" height="54" rx="10" fill="${COL[c]}"/><rect x="-33" y="-10" width="66" height="25" rx="6" fill="rgba(0,0,0,.32)"/><circle cx="-23" cy="25" r="7" fill="#efe6d6"/><circle cx="23" cy="25" r="7" fill="#efe6d6"/><circle cx="-23" cy="25" r="2.5" fill="#1c1a17"/><circle cx="23" cy="25" r="2.5" fill="#1c1a17"/>${mark(c,1,0,-22)}`;
+const svg=$('stage');let L,p,taps,trays,carts,q,off=0,last=0,over,seen,G={},run=0;
+const ui=kit({key:'carousel-v1',help:'Tap a chute to send its front case onto the carousel. Trolleys load three cases of their own color. Don\u2019t let every tray fill up.',open,undo,restart,hint});
+
+function open(n,saved){
+ L=Carousel.make(n);p=L.stacks.map(()=>0);taps=[];seen=new Set();
+ if(saved){if(!saved.taps.every(i=>i>=0&&i<p.length&&++p[i]<=L.stacks[i].length))throw 0;taps=[...saved.taps]}
+ build();
+}
+const laneX=i=>{const w=Math.min(66,372/L.stacks.length);return 195+(i-(L.stacks.length-1)/2)*w};
+const cartX=i=>195+(i-(L.act-1)/2)*(L.act>2?88:104);
+function build(){
+ const H=Math.max(...L.stacks.map(s=>s.length)),tall=286+48+(H-1)*22+14;over=false;
+ svg.setAttribute('viewBox',`0 0 390 ${tall}`);svg.style.maxWidth=390*1.35+'px';
+ const belt=`M${X0+R} ${Y0}H${X1-R}A${R} ${R} 0 0 1 ${X1} ${Y0+R}V${Y1-R}A${R} ${R} 0 0 1 ${X1-R} ${Y1}H${X0+R}A${R} ${R} 0 0 1 ${X0} ${Y1-R}V${Y0+R}A${R} ${R} 0 0 1 ${X0+R} ${Y0}Z`;
+ svg.innerHTML=`<path d="${belt}" fill="#e0a800" stroke="#8f6a00" stroke-width="66"/><path d="${belt}" fill="none" stroke="#2b2824" stroke-width="58"/><path d="${belt}" fill="none" stroke="#3b3732" stroke-width="58" stroke-dasharray="2 20"/>`;
+ G.trays=el('',svg);G.carts=el('',svg);G.next=el('',svg);G.lanes=el('',svg);G.fly=el('',svg);G.fly.setAttribute('pointer-events','none');
+ const d=Carousel.derive(L,p);q=d.q;
+ trays=Array.from({length:L.cap},()=>({bag:null,el:el('<rect x="-27" y="-25" width="54" height="50" rx="13" fill="#57514a"/><rect x="-22" y="-20" width="44" height="40" rx="9" fill="#46413b"/>',G.trays)}));
+ carts=Array.from({length:L.act},(_,i)=>d.on[i]?newCart(i,d.on[i].c,d.on[i].n,1):null);
+ let j=0;const gap=Math.max(1,Math.floor(L.cap/Math.max(1,d.size)));
+ d.b.forEach((k,c)=>{while(k--){while(trays[j%L.cap].bag)j++;trays[j%L.cap].bag={c,st:'on',el:el(bag(c),G.fly)};j+=gap}});
+ L.stacks.forEach((s,i)=>{const w=Math.min(60,360/L.stacks.length);
+  const g=el(`<rect x="${laneX(i)-w/2}" y="282" width="${w}" height="${tall-284}" rx="14" fill="#1c1a17"/><path d="M${laneX(i)-7} 277L${laneX(i)} 269L${laneX(i)+7} 277" fill="none" stroke="#1c1a17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g></g><rect x="${laneX(i)-w/2-2}" y="262" width="${w+4}" height="${tall-262}" fill="transparent"/>`,G.lanes);
+  g.setAttribute('class','lane');g.setAttribute('role','button');g.setAttribute('tabindex','0');g.dataset.i=i;
+  const box=g.querySelector('g');for(let k=s.length-1;k>=0;k--){const b=el('',box);b.setAttribute('class','st');b.dataset.k=k}
+  lane(i)});
+ nextRow();text();last=0;cancelAnimationFrame(run);run=requestAnimationFrame(frame);
+}
+function lane(i){const s=L.stacks[i];if(p[i]<s.length)seen.add(i+':'+p[i]);
+ const g=G.lanes.children[i];
+ for(const b of g.querySelectorAll('.st')){const k=+b.dataset.k,d=k-p[i];b.style.display=d<0?'none':'';if(d<0)continue;
+  b.style.transform=`translate(${laneX(i)}px,${309+d*22}px)`;
+  const c=L.hidden[i][k]&&!seen.has(i+':'+k)?-1:s[k];if(b.dataset.c!=c){b.dataset.c=c;b.innerHTML=bag(c)}}
+ const names=['red','blue','yellow','green','purple','orange','teal','pink'];
+ g.setAttribute('aria-label',p[i]<s.length?`Chute ${i+1}, ${names[s[p[i]]]} case in front, ${s.length-p[i]} left`:`Chute ${i+1}, empty`)}
+function newCart(i,c,n,t){const e=el(cartArt(c)+'<g class="in"></g>',G.carts);
+ const k={i,c,got:n,res:n,st:t==1?'here':'come',t,el:e};for(let j=0;j<n;j++)seat(k,j);place(k);return k}
+const seatX=j=>(j-1)*21;
+function seat(k,j){el(bag(k.c),k.el.querySelector('.in')).setAttribute('transform',`translate(${seatX(j)} 1) scale(.44)`)}
+function place(k){const y=124+(k.st=='go'?-k.t*k.t*40:(1-k.t)*30),o=k.st=='go'?1-k.t:k.t;k.el.setAttribute('transform',`translate(${cartX(k.i)} ${y})`);k.el.setAttribute('opacity',Math.max(0,o))}
+function nextRow(){const up=L.carts.slice(q,q+5),more=L.carts.length-q-up.length;
+ G.next.innerHTML=up.length?`<text x="${195-up.length*13-8}" y="188" text-anchor="end" font-size="14" font-weight="700" fill="#4a3500">Next</text>`+up.map((c,i)=>`<g transform="translate(${195-(up.length-1)*13+i*26} 183)"><rect x="-11" y="-11" width="22" height="22" rx="6" fill="${COL[c]}"/>${mark(c,.68)}</g>`).join('')+(more>0?`<text x="${195+up.length*13+6}" y="188" font-size="14" font-weight="700" fill="#4a3500">+${more}</text>`:''):''}
+const used=()=>trays.filter(t=>t.bag).length;
+function text(){
+ const left=L.carts.length-q+carts.filter(k=>k&&k.st!='go').length;
+ ui.tools(taps.length&&!over,taps.length);
+ if(over)return;
+ ui.status(!taps.length&&L.n==1?'Tap a chute to send its front case round.':!taps.length&&L.n==2?'Fill every tray and the belt jams.':!taps.length&&L.n==3?'Check which trolleys are coming next.':`${used()} of ${L.cap} trays full, ${left} ${left==1?'trolley':'trolleys'} to load`)}
+function tap(i){
+ if(over||p[i]>=L.stacks[i].length)return;
+ if(Carousel.derive(L,p).size>=L.cap)return jam();
+ // drop it on the free tray that will pass this chute next
+ const s0=botAt(Math.max(X0+R,Math.min(X1-R,laneX(i))));let best=-1,bd=1e9;
+ trays.forEach((t,j)=>{if(t.bag)return;const d=((s0-(off+j*P/L.cap+SPEED*.3))%P+P)%P;if(Math.min(d,P-d)<bd){bd=Math.min(d,P-d);best=j}});
+ if(best<0)return ui.status('Every tray is full. Give it a second.');
+ const c=L.stacks[i][p[i]];p[i]++;taps.push(i);
+ trays[best].bag={c,st:'in',t:0,x:laneX(i),y:309,el:el(bag(c),G.fly)};
+ lane(i);ui.store({taps});text()}
+function jam(){ui.status('The carousel is jammed. Undo a step or restart.')}
+function undo(){if(over||!taps.length)return;p[taps.pop()]--;ui.store({taps});build()}
+function restart(){p=p.map(()=>0);taps=[];ui.store({taps});build()}
+function hint(){if(over)return;const s=Carousel.solve(L,p);if(!s)return ui.status('This is heading for a jam. Undo a step or two.');if(s.length)tap(s[0])}
+
+function frame(now){
+ run=requestAnimationFrame(frame);
+ const dt=last?Math.min(.05,(now-last)/1000):0;last=now;const was=off;off+=SPEED*dt;let ch=false,busy=false;
+ for(let i=0;i<carts.length;i++){const k=carts[i];if(!k)continue;
+  if(k.st=='come'){busy=true;k.t=Math.min(1,k.t+dt/.3);if(k.t==1)k.st='here';place(k)}
+  else if(k.st=='go'){busy=true;k.t+=dt/.4;place(k);if(k.t>=1){k.el.remove();carts[i]=q<L.carts.length?newCart(i,L.carts[q++],0,0):null;nextRow();ch=true}}}
+ trays.forEach((t,j)=>{
+  const s=off+j*P/L.cap,[x,y]=at(s);t.el.setAttribute('transform',`translate(${x} ${y})`);const b=t.bag;if(!b)return;
+  if(b.st=='in'){busy=true;b.t=Math.min(1,b.t+dt/.3);const e=1-(1-b.t)*(1-b.t);b.el.setAttribute('transform',`translate(${b.x+(x-b.x)*e} ${b.y+(y-3-b.y)*e-Math.sin(e*Math.PI)*16})`);if(b.t==1)b.st='on';return}
+  b.el.setAttribute('transform',`translate(${x} ${y-3})`);
+  if(!b.k){const k=carts.filter(k=>k&&k.st=='here'&&k.c==b.c&&k.res<3).sort((m,n)=>n.res-m.res)[0];if(k){b.k=k;b.seat=k.res++}}
+  if(b.k){busy=true;const from=(was+j*P/L.cap)%P,step=off-was,cx=cartX(b.k.i);
+   if([topAt(cx),botAt(cx)].some(m=>((m-from)%P+P)%P<step)){t.bag=null;b.x=x;b.y=y-3;b.t=0;flying.push(b);ch=true}}
+ });
+ for(const b of[...flying]){busy=true;if(!b.el.isConnected){flying.splice(flying.indexOf(b),1);continue}
+  b.t=Math.min(1,b.t+dt/.28);const e=b.t*b.t*(3-2*b.t),tx=cartX(b.k.i)+seatX(b.seat),z=1-.56*e;
+  b.el.setAttribute('transform',`translate(${b.x+(tx-b.x)*e} ${b.y+(125-b.y)*e}) scale(${z})`);
+  if(b.t==1){b.el.remove();flying.splice(flying.indexOf(b),1);seat(b.k,b.seat);if(++b.k.got==3){b.k.st='go';b.k.t=0}ch=true}}
+ if(ch)text();
+ if(!busy&&!over){
+  if(carts.every(k=>!k)&&!used()){over=true;ui.win(`All bags claimed in ${taps.length} sends`)}
+  else if(used()>=L.cap)jam()}
+}
+const flying=[];
+svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.lane');if(g&&!e.button)tap(+g.dataset.i)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.lane');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)tap(+g.dataset.i)}});
+ui.start();
+}
+</script>
+</body></html>

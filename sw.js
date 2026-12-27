@@ -1,6 +1,11 @@
-// Keeps a copy of the game on the phone so it opens without internet.
-const C='loose-ends';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon.png'])))});
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+// Keeps a copy of the games on the phone. Online it always checks for a newer version first.
+const C='puzzle-box-2',FILES=['./','index.html','loose-ends.html','carousel.html','carousel.js','juice.html','juice.js','metro.html','metro.js','kit.js','kit.css','icon.png','fonts/sniglet-latin-800-normal.woff2','fonts/nunito-latin-700-normal.woff2','manifest.webmanifest'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&/^(loose-ends|puzzle-box)/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!='GET')return;
- e.respondWith(caches.open(C).then(async c=>{try{const r=await fetch(e.request);if(r.ok||r.type=='opaque')c.put(e.request,r.clone());return r}catch(x){const m=await c.match(e.request,{ignoreSearch:true});if(m)return m;throw x}}))});
+ const mine=new URL(e.request.url).origin==location.origin;
+ e.respondWith((async()=>{const c=await caches.open(C),old=await c.match(e.request,{ignoreSearch:true});
+  if(!mine&&old)return old; // fonts never change
+  const net=(mine?fetch(e.request.url,{cache:'no-cache'}):fetch(e.request)).then(r=>{if(r.ok||r.type=='opaque')c.put(e.request,r.clone());return r});
+  if(!old)return net;
+  return Promise.race([net.catch(()=>old),new Promise(r=>setTimeout(r,2500,old))])})())});

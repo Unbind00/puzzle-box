@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Loose ends</title>
+<meta name="claude:search" content="Loose ends is a loop-connecting logic puzzle game with endless levels. You tap rope pieces on a pegboard to turn them until every end is joined and every loop is closed. It has hints, undo, restart, pinning and a level picker, with no ads, timers or pop-ups. Similar games: infinity loop, pipes, net, rotate-the-tile puzzles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Loose ends">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Sniglet;font-weight:800;font-display:swap;src:url(fonts/sniglet-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#c03a26;--edge:#7f2012;--cord:#fff0dc;--ink:#fff6ea;--hit:#ffd45c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.4 Nunito,ui-rounded,system-ui,sans-serif;transition:background .5s;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2,button{font-family:Sniglet,ui-rounded,system-ui,sans-serif;font-weight:800}
+button{font-size:17px;min-height:48px;border:0;border-radius:14px;padding:0 18px;background:var(--edge);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (display-mode:standalone){html,body{height:100vh}}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--edge)}
+header{padding-left:16px;padding-right:16px}header .btn,header nav button{padding:0 12px;font-size:16px}header h1{white-space:nowrap;font-size:28px}
+@media (max-width:370px){header h1{font-size:20px}header .btn,header nav button{padding:0 10px;font-size:15px}}
+</style></head><body>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 20px 4px;width:100%;max-width:720px;margin:auto}
+h1{margin:0;font-size:32px;line-height:1.05}
+header nav{display:flex;gap:8px;flex:none}
+.btn{font:800 17px Sniglet,ui-rounded,system-ui,sans-serif;min-height:48px;border-radius:14px;padding:0 14px;background:var(--edge);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;touch-action:manipulation}
+header nav button{padding:0 14px}
+header p{margin:6px 0 0;min-height:23px}
+</style>
+<header><div><h1 id="title">Level 1</h1><p id="status" aria-live="polite"></p></div><nav><a class="btn" href="./">Games</a><button id="levels">Levels</button></nav></header>
+
+<style>
+main{display:grid;place-items:center;padding:8px 12px;min-height:0;height:100%}
+#board{width:100%;height:100%;display:block;overflow:visible;touch-action:manipulation}
+#board path,#board circle{fill:none}
+.t{cursor:pointer;outline:none}
+.r{transition:transform .16s ease-out}
+.e{stroke:var(--edge);stroke-width:29}
+.c{stroke:var(--c,var(--cord));stroke-width:20;transition:stroke .5s}
+.w{stroke:var(--edge);stroke-width:20;stroke-dasharray:2.4 7.6;opacity:.3}
+#board .k{fill:var(--c,var(--cord));stroke:var(--edge);stroke-width:4.5;transition:fill .5s}
+#board .peg{fill:var(--edge)}
+.p{fill:transparent}
+.pin .p{fill:var(--edge);opacity:.55}
+.t:focus-visible .p{stroke:var(--ink);stroke-width:3}
+.won .t{cursor:default}
+.won .r{animation:pop .5s ease-out}
+@keyframes pop{40%{stroke-width:0;opacity:.55}}
+</style>
+<main><svg id="board" role="group" aria-label="Puzzle board"></svg></main>
+
+<style>
+footer{padding:8px 20px 20px;width:100%;max-width:460px;margin:auto}
+footer>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+footer button{width:100%;padding:0 6px}
+#next{background:var(--ink);color:var(--edge)}
+[hidden]{display:none!important}
+</style>
+<footer><div id="tools"><button id="undo">Undo</button><button id="restart">Restart</button><button id="hint">Hint</button></div><button id="next" hidden>Next level</button></footer>
+
+<style>
+dialog{width:min(440px,calc(100% - 32px));max-height:min(620px,calc(100% - 32px));border:0;border-radius:22px;padding:0;background:var(--edge);color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog:not([open]){display:none}
+dialog.old{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;box-shadow:0 0 0 200vmax rgba(0,0,0,.45)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog div{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 8px 20px}
+h2{margin:0;font-size:24px}
+dialog p{margin:0;padding:0 20px 14px}
+dialog button{background:var(--bg)}
+#list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:4px 20px 20px;overflow-y:auto;overscroll-behavior:contain}
+#list button{padding:0;font-size:16px;touch-action:auto}
+#list .done{background:var(--cord);color:var(--edge)}
+#list [aria-current]{box-shadow:0 0 0 3px var(--hit)}
+</style>
+<dialog id="picker" aria-labelledby="ph"><div><h2 id="ph">Levels</h2><button id="close">Close</button></div><p>Tap a piece to turn it. Hold a piece to pin it in place.</p><section id="list"></section></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),show=()=>{const p=$('picker');if(p.showModal)p.showModal();else{p.className='old';p.setAttribute('open','')}},hide=()=>{const p=$('picker');p.close?p.close():p.removeAttribute('open')},KEY='loose-ends-v1';
+// bg, edge, cord, ink, colours a finished loop can take. One set per ten levels.
+const LOOKS=[
+ ['#c03a26','#7f2012','#fff0dc','#fff6ea',['#ffd45c','#9fe3e6','#ffb3c7','#d9f08a']],
+ ['#0f6a70','#07424a','#fbf3dd','#f7fbf2',['#ffb08a','#ffe07a','#a9ecd9','#f5b8e0']],
+ ['#74305f','#471a3b','#ffe6da','#fff1ec',['#ffc65c','#8fdcf0','#ff9fa6','#cdea8c']],
+ ['#f2b632','#d08c14','#4a2508','#3b1c04',['#b3261e','#0d5a78','#6b1f63','#1f5a34']],
+ ['#2a50bd','#173077','#fdf1dc','#f6f8ff',['#ffd25a','#ffa79a','#9ff0dc','#f3b4f0']],
+ ['#5a3a2c','#331e15','#ffe9c9','#fff4e4',['#ff9d6b','#8fd8d0','#ffd865','#f2aec0']]];
+const SIZES=[[3,3],[3,3],[3,4],[4,4],[4,4],[4,5],[4,5],[5,5],[4,6],[5,6],[5,6],[5,7],[5,7],[6,7],[5,8],[6,8],[6,8],[6,9],[7,9],[7,10]];
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+// Same level number always gives the same puzzle. Bits: up 1, right 2, down 4, left 8.
+function make(n){
+ const r=rng(n*7919+17),step=Math.floor((n-1)/2);
+ const [w,h]=step<SIZES.length?SIZES[step]:SIZES[9+Math.floor(r()*(SIZES.length-9))];
+ const mirror=r()<.5,p=.46+r()*.18;
+ for(;;){
+  const m=Array(w*h).fill(0);
+  const join=(x,y,d)=>{const put=(x,d)=>{m[y*w+x]|=d;if(d==2)m[y*w+x+1]|=8;else m[y*w+w+x]|=1};put(x,d);if(mirror)put(d==2?w-2-x:w-1-x,d)};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   if(mirror&&x>=w/2)continue;
+   if(x<w-1&&r()<p)join(x,y,2);
+   if(y<h-1&&r()<p)join(x,y,4);
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!m[y*w+x]){ // no blank squares
+   const o=[];if(x<w-1)o.push([x,y,2]);if(x)o.push([x-1,y,2]);if(y<h-1)o.push([x,y,4]);if(y)o.push([x,y-1,4]);
+   join(...o[Math.floor(r()*o.length)]);
+  }
+  const start=m.map(()=>Math.floor(r()*4)),g={n,w,h,m,start};
+  if(loose(g,start)>=Math.min(8,w*h/2))return g;
+ }
+}
+const turn=(m,r)=>{r=(r%4+4)%4;return(m<<r|m>>4-r)&15};
+const DIRS=[[1,0,-1,4],[2,1,0,8],[4,0,1,1],[8,-1,0,2]];
+function loose(g,rot){
+ let c=0;
+ g.m.forEach((m,i)=>{const a=turn(m,rot[i]),x=i%g.w,y=i/g.w|0;
+  for(const[d,dx,dy,o]of DIRS)if(a&d){const X=x+dx,Y=y+dy;
+   if(X<0||Y<0||X>=g.w||Y>=g.h||!(turn(g.m[Y*g.w+X],rot[Y*g.w+X])&o))c++}});
+ return c;
+}
+
+// Drawing: each piece is centred on 0,0 in a 100-unit square.
+function piece(m){
+ const L={1:'M0 0V-50.6',2:'M0 0H50.6',4:'M0 0V50.6',8:'M0 0H-50.6'},on=[1,2,4,8].filter(d=>m&d),k=on.length;
+ let d,dot='';
+ if(k==1){d=L[m];dot='<circle class="k" r="19"/><circle class="peg" r="6.5"/>'}
+ else if(m==5)d='M0 -50.6V50.6';else if(m==10)d='M-50.6 0H50.6';
+ else if(k==2)d={3:'M0 -50.6V-50A50 50 0 0 0 50 0H50.6',6:'M50.6 0H50A50 50 0 0 0 0 50V50.6',12:'M0 50.6V50A50 50 0 0 0 -50 0H-50.6',9:'M-50.6 0H-50A50 50 0 0 0 0 -50V-50.6'}[m];
+ else{d=(m&5)==5?'M0 -50.6V50.6':'M-50.6 0H50.6';d+=on.filter(b=>(m&5)==5?b&10:b&5).map(b=>L[b]).join('');dot='<circle class="k" r="16"/>'}
+ return['e','c','w'].map(c=>`<path class="${c}" d="${d}"/>`).join('')+dot;
+}
+
+let S={level:1,done:[],at:0,rot:null,pins:[],turns:0},G,undo=[],won=false,wonAt=0,moved=false,cloud=null,timer;
+const board=$('board');
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const save=()=>{S.at=Date.now();local();clearTimeout(timer);timer=setTimeout(push,1200)};
+let chain=Promise.resolve();
+function push(){if(cloud)chain=chain.then(()=>cloud.set({level:S.level,done:[...S.done],at:S.at})).catch(()=>{})}
+
+function names(i){const a=turn(G.m[i],S.rot[i]);return`Row ${(i/G.w|0)+1}, column ${i%G.w+1}, opens ${['up','right','down','left'].filter((_,b)=>a>>b&1).join(', ')}${S.pins.includes(i)?', pinned':''}`}
+function open(n,keep){
+ G=make(n);S.level=n;undo=[];won=false;
+ if(!keep||S.rot?.length!=G.m.length){S.rot=[...G.start];S.pins=[];S.turns=0}
+ const[bg,edge,cord,ink,cs]=LOOKS[Math.floor((n-1)/10)%LOOKS.length],st=document.documentElement.style;
+ for(const[k,v]of Object.entries({bg,edge,cord,ink,hit:cs[0]}))st.setProperty('--'+k,v);
+ $('title').textContent='Level '+n;
+ const W=G.w*100+24,H=G.h*100+24;
+ board.setAttribute('viewBox',`-12 -12 ${W} ${H}`);
+ board.style.maxWidth=W*1.05+'px';board.style.maxHeight=H*1.05+'px';
+ let pegs='';for(let y=0;y<=G.h;y++)for(let x=0;x<=G.w;x++)pegs+=`<circle class="peg" cx="${x*100}" cy="${y*100}" r="4"/>`;
+ board.innerHTML=pegs+G.m.map((m,i)=>`<g class="t" data-i="${i}" tabindex="0" role="button" transform="translate(${i%G.w*100+50} ${(i/G.w|0)*100+50})"><rect class="p" x="-46" y="-46" width="92" height="92" rx="16"/><g class="r">${piece(m)}</g><rect x="-50" y="-50" width="100" height="100" fill="transparent"/></g>`).join('');
+ draw();
+}
+function draw(){
+ [...board.querySelectorAll('.t')].forEach((t,i)=>{
+  t.querySelector('.r').style.transform=`rotate(${S.rot[i]*90}deg)`;
+  t.classList.toggle('pin',S.pins.includes(i));t.setAttribute('aria-label',names(i))});
+ const c=loose(G,S.rot);won=!c;
+ board.classList.toggle('won',won);
+ $('tools').hidden=won;$('next').hidden=!won;$('undo').disabled=!undo.length;$('restart').disabled=!S.turns;
+ $('status').textContent=won?`All joined up in ${S.turns} ${S.turns==1?'turn':'turns'}`:
+  !S.turns&&G.n==1?'Tap a piece to turn it. Leave no loose ends.':!S.turns&&G.n==2?'Every end needs a partner.':!S.turns&&G.n==3?'Hold a piece to pin it in place.':`${c} loose ends`;
+ if(won)colour();
+}
+function colour(){ // each separate loop gets its own colour
+ const cs=LOOKS[Math.floor((G.n-1)/10)%LOOKS.length][4],seen={},ts=board.querySelectorAll('.t');let k=0;
+ G.m.forEach((_,s)=>{if(seen[s])return;const q=[s];seen[s]=1;const col=cs[k++%cs.length];
+  while(q.length){const i=q.pop(),a=turn(G.m[i],S.rot[i]);ts[i].style.setProperty('--c',col);
+   for(const[d,dx,dy]of DIRS)if(a&d){const j=i+dx+dy*G.w;if(!seen[j]){seen[j]=1;q.push(j)}}}});
+}
+const mark=()=>{undo.push([[...S.rot],[...S.pins],S.turns]);if(undo.length>400)undo.shift()};
+function after(){
+ moved=true;draw();
+ if(won){wonAt=Date.now();S.pins=[];board.querySelectorAll('.pin').forEach(e=>e.classList.remove('pin'));if(!S.done.includes(G.n))S.done.push(G.n);save()}else local();
+}
+function tap(i){
+ if(won){if(Date.now()-wonAt>700)next();return}
+ if(S.pins.includes(i)){$('status').textContent='That piece is pinned. Hold it to release.';return}
+ mark();S.rot[i]++;S.turns++;after();
+}
+function pin(i){if(won)return;mark();S.pins=S.pins.includes(i)?S.pins.filter(p=>p!=i):[...S.pins,i];after()}
+function next(){open(G.n+1);save()}
+function hint(){
+ const bad=G.m.map((_,i)=>i).filter(i=>turn(G.m[i],S.rot[i])!=G.m[i]);if(!bad.length||won)return;
+ const i=bad[Math.floor(Math.random()*bad.length)];mark();
+ do S.rot[i]++;while(turn(G.m[i],S.rot[i])!=G.m[i]);
+ S.turns++;if(!S.pins.includes(i))S.pins=[...S.pins,i];after();
+}
+
+const held=new Map();
+board.addEventListener('pointerdown',e=>{const t=e.target.closest('.t');if(!t||e.button)return;const i=+t.dataset.i,h={i,x:e.clientX,y:e.clientY};
+ h.t=setTimeout(()=>{held.delete(e.pointerId);pin(i)},430);held.set(e.pointerId,h)});
+addEventListener('pointerup',e=>{const h=held.get(e.pointerId);if(!h)return;clearTimeout(h.t);held.delete(e.pointerId);if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<30)tap(h.i)});
+addEventListener('pointercancel',e=>{const h=held.get(e.pointerId);if(h){clearTimeout(h.t);held.delete(e.pointerId)}});
+board.addEventListener('contextmenu',e=>e.preventDefault());
+board.addEventListener('keydown',e=>{const t=e.target.closest('.t');if(!t)return;const i=+t.dataset.i,go={ArrowLeft:-1,ArrowRight:1,ArrowUp:-G.w,ArrowDown:G.w}[e.key];
+ if(go){e.preventDefault();board.querySelector(`[data-i="${i+go}"]`)?.focus()}
+ else if(e.key=='Enter'||e.key==' '){e.preventDefault();if(!e.repeat)tap(i)}else if(e.key=='p')pin(i)});
+$('undo').onclick=()=>{const u=undo.pop();if(!u)return;[S.rot,S.pins,S.turns]=u;draw();local()};
+$('restart').onclick=()=>{mark();S.rot=S.rot.map((r,i)=>{while((r-G.start[i])%4)r--;return r});S.pins=[];S.turns=0;draw();local()};
+$('hint').onclick=hint;$('next').onclick=next;
+$('levels').onclick=()=>{
+ const top=Math.max(60,...S.done,S.level)+20,done=new Set(S.done);
+ $('list').innerHTML=Array.from({length:top},(_,i)=>`<button data-n="${i+1}" class="${done.has(i+1)?'done':''}"${i+1==S.level?' aria-current="true"':''} aria-label="Level ${i+1}${done.has(i+1)?', solved':''}">${i+1}</button>`).join('');
+ show();$('list').querySelector('[aria-current]').scrollIntoView({block:'center'})};
+$('close').onclick=()=>hide();
+$('picker').onclick=e=>{if(e.target==$('picker'))hide()};
+$('list').onclick=e=>{const n=+e.target.dataset.n;if(!n)return;hide();if(n!=S.level){open(n);save()}};
+
+const clean=d=>({level:Math.max(1,Math.floor(+d?.level)||1),done:Array.isArray(d?.done)?d.done.filter(Number.isInteger):[],at:+d?.at||0});
+function start(d){
+ if(!d?.level)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(d?.level)S={...S,...clean(d),rot:Array.isArray(d.rot)&&d.rot.every(Number.isInteger)?d.rot:null,pins:Array.isArray(d.pins)?d.pins:[],turns:+d.turns||0};
+ open(S.level,true);sync();
+}
+async function sync(){ // keeps solved levels in the player's own private record
+ try{
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const doc=db.doc(`data/users/${id}/progress`),snap=await doc.get();
+  if(snap.metadata?.fromCache&&!snap.exists)return;
+  const had=S.done.length;
+  if(snap.exists){const c=clean(snap.data());S.done=[...new Set([...S.done,...c.done])];
+   if(!moved&&c.at>S.at&&c.level!=S.level){open(c.level);S.at=c.at}local()}
+  cloud=doc;if(!snap.exists?had:S.done.length>clean(snap.data()).done.length)push();
+ }catch{}
+}
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body></html>
