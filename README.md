@@ -18,8 +18,6 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 
 ## Memory Box
 
-Being tested at `memory.html`. The home page still says "Coming soon".
-
 - **Pairs**: find the matching monsters
 - **Echo**: repeat the pattern as it grows
 - **What changed?**: spot the difference on the tray
