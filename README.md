@@ -11,8 +11,6 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 
 ## Number Box
 
-Being tested at `number.html`. The home page still says "Coming soon".
-
 - **Sudoku**: each number once in every row, column and box
 - **Cross out**: strike numbers until every total matches
 - **Make it**: join numbers to hit the target
