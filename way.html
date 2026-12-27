@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Way back</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#1d7fa3;--ink:#eafaff;--band:#0b3f58;--bandink:#d8f4ff;--btn:#0b3f58;--btnink:#e6f8ff;--hit:#ffd45c}
+#board{touch-action:none}
+.lily{outline:none}.go .lily{cursor:pointer}
+.lily:focus-visible .leaf{stroke:#fff;stroke-width:4}
+.leaf{fill:#3f9d57;transition:fill .2s}
+.lit .leaf{fill:#b9e85c}
+.bad .leaf{fill:#e8563f;transition:none}
+#frog{transition:transform var(--hop,.25s) ease-in-out;pointer-events:none}
+</style></head><body>
+<main><svg id="board" role="group" aria-label="Way back"></svg></main>
+<script src="kit.js"></script><script src="memory.js"></script>
+<script>
+{
+const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
+let L,path,at,phase,run=0,miss,slips;
+const ui=kit({key:'way-v1',back:'memory.html',tools:[['restart','New route'],['hint','Watch again']],help:'Watch the frog hop across the pond, then take it along the same route. Tap or slide over the lily pads. After three slips the frog shows you again.',open,restart,hint});
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),xy=c=>[c%L.cols*80+44,(c/L.cols|0)*80+44];
+function open(n,_,via){L={n,...Way.level(n)};deal();if(via)setTimeout(watch,500,run);else{ui.status(`${path.length-1} hops to remember.`);ui.prompt('Start',()=>watch(run))}}
+function deal(){run++;path=Way.route(L,rng(fresh()));at=0;miss=slips=0;phase='idle';
+ svg.setAttribute('viewBox',`0 0 ${L.cols*80+8} ${L.rows*80+8}`);svg.style.maxWidth=L.cols*135+'px';svg.style.maxHeight=L.rows*135+'px';
+ const end=path[path.length-1];
+ svg.innerHTML=Array.from({length:L.cols*L.rows},(_,c)=>{const[x,y]=xy(c),a=(c*73+L.n*31)%360;return`<g class="lily" data-i="${c}" role="button" tabindex="0" aria-label="Lily pad, row ${(c/L.cols|0)+1}, column ${c%L.cols+1}${c==end?', finish':''}" transform="translate(${x} ${y})"><rect x="-40" y="-40" width="80" height="80" fill="transparent"/><ellipse cy="5" rx="35" ry="34" fill="#0b3f58" opacity=".35"/><g transform="rotate(${a})"><path class="leaf" d="M0 0L32-12A34 34 0 1 0 32 12Z"/><path d="M-3 0L-28 0M-3-3L-16-22M-3 3L-16 22M0-4L8-27M0 4L8 27" stroke="#1f6e3a" stroke-width="2.500" stroke-linecap="round" opacity=".55"/></g>${c==end?'<g><g fill="#ff9ec6">'+[0,60,120,180,240,300].map(q=>`<ellipse cy="-10" rx="6.500" ry="10" transform="rotate(${q})"/>`).join('')+'</g><circle r="6.500" fill="#ffd45c"/></g>':''}</g>`}).join('')+'<g id="frog"><ellipse cy="13" rx="20" ry="6" fill="#0b3f58" opacity=".35"/><ellipse cx="-15" cy="9" rx="8" ry="6" fill="#6fbf2a"/><ellipse cx="15" cy="9" rx="8" ry="6" fill="#6fbf2a"/><ellipse cy="2" rx="18" ry="14" fill="#8ede3a"/><circle cx="-9" cy="-12" r="8" fill="#8ede3a"/><circle cx="9" cy="-12" r="8" fill="#8ede3a"/><circle cx="-9" cy="-13" r="5" fill="#fff"/><circle cx="9" cy="-13" r="5" fill="#fff"/><circle cx="-8" cy="-13" r="2.600" fill="#122"/><circle cx="10" cy="-13" r="2.600" fill="#122"/><path d="M-8 4Q0 10 8 4" fill="none" stroke="#2c5a12" stroke-width="2.600" stroke-linecap="round"/></g>';
+ sit(path[0])}
+const sit=c=>{const[x,y]=xy(c);$('frog').style.transform=`translate(${x}px,${y}px)`},lit=(c,on)=>svg.children[c].classList.toggle('lit',on);
+const clear=()=>svg.querySelectorAll('.lily').forEach(e=>e.classList.remove('lit','bad'));
+async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');clear();ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status('Watch the frog.');svg.style.setProperty('--hop',L.hop*.0006+'s');
+ sit(path[0]);lit(path[0],true);await wait(650);
+ for(const c of path.slice(1)){if(id!==run)return;sit(c);lit(c,true);await wait(L.hop)}
+ await wait(550);if(id!==run)return;clear();svg.style.setProperty('--hop','.3s');sit(path[0]);lit(path[0],true);await wait(320);if(id!==run)return;
+ svg.style.setProperty('--hop','.14s');phase='go';svg.classList.add('go');miss=0;ui.tools(0,1);$('hint').disabled=false;ui.status(`Your turn. ${path.length-1} hops to the flower.`)}
+// true when the frog moved on
+function step(c){if(phase!='go'||path.slice(0,at+1).includes(c))return true;
+ if(c==path[at+1]){at++;sit(c);lit(c,true);const left=path.length-1-at;
+  if(!left){phase='idle';svg.classList.remove('go');ui.win(slips?`Home in ${at} hops`:`Home in ${at} hops, no slips`)}else ui.status(`${left} ${left==1?'hop':'hops'} to go`);return true}
+ miss++;slips++;const e=svg.children[c],id=run;e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),450);
+ if(miss>2){phase='idle';ui.status('Three slips. Watch the frog again.');$('hint').disabled=true;setTimeout(watch,1100,id)}else ui.status(`Splash! Not that one. ${3-miss} ${miss==2?'slip':'slips'} left.`);
+ return false}
+let drag=false,last=-1;
+const over=e=>{const x=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.lily');return x?+x.dataset.i:-1};
+svg.addEventListener('pointerdown',e=>{const c=over(e);if(c<0||e.button)return;e.preventDefault();last=c;drag=step(c)});
+addEventListener('pointermove',e=>{if(!drag)return;const c=over(e);if(c<0||c==last)return;last=c;
+ // sliding only counts once the finger is well onto the next pad
+ const b=svg.children[c].getBoundingClientRect();if(Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)>b.width*.42){last=-1;return}
+ drag=step(c)});
+addEventListener('pointerup',()=>{drag=false});addEventListener('pointercancel',()=>{drag=false});
+svg.addEventListener('keydown',e=>{const x=e.target.closest('.lily');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)step(+x.dataset.i)}});
+function restart(){deal();watch(run)}
+function hint(){if(phase=='go')watch(run)}
+ui.start();
+}
+</script>
+</body></html>

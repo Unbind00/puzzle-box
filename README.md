@@ -16,4 +16,13 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **Make it**: join numbers to hit the target
 - **Pyramid**: each stone is the sum of the two below
 
+## Memory Box
+
+Being tested at `memory.html`. The home page still says "Coming soon".
+
+- **Pairs**: find the matching monsters
+- **Echo**: repeat the pattern as it grows
+- **What changed?**: spot the difference on the tray
+- **Way back**: follow the frog across the pond
+
 Progress is saved on the device. `kit.js` and `kit.css` are shared; each game's rules are in its own `.js` file.

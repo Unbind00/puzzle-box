@@ -12,9 +12,9 @@ nav p{margin:6px 0 0;line-height:1.3}
 nav svg{position:absolute}
 .games div{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:47%}
 .games svg{right:-10px;top:0;height:100%;width:50%}
-.boxes>*{min-height:200px}
-.boxes div{position:absolute;left:22px;top:20px;right:22px}
-.boxes h2{font-size:38px}
-.boxes p{font-size:17px}
-.boxes svg{left:4%;bottom:6%;width:92%;height:calc(94% - 104px)}
-@media (max-width:350px){nav h2{font-size:23px}.boxes h2{font-size:32px}}
+.boxes>*{min-height:168px}
+.boxes div{position:absolute;left:20px;top:15px;right:20px}
+.boxes h2{font-size:32px}
+.boxes p{font-size:16px;margin-top:4px}
+.boxes svg{left:4%;bottom:10px;width:92%;height:calc(100% - 92px)}
+@media (max-width:350px){nav h2{font-size:23px}.boxes h2{font-size:29px}}
