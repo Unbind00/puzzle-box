@@ -9,7 +9,7 @@ const mark=(c,s=1,x=0,y=0)=>`<path d="${MARK[c]}" transform="translate(${x} ${y}
 
 // g: {key, help, open(level, saved), undo(), restart(), hint()}
 function kit(g){
- document.body.insertAdjacentHTML('afterbegin','<header><div><h1 id="title"></h1><a class="btn" href="./">Games</a><button id="levels">Levels</button></div><p id="status" aria-live="polite"></p></header>');
+ document.body.insertAdjacentHTML('afterbegin','<header><div><h1 id="title"></h1><a class="btn" href="color.html">Games</a><button id="levels">Levels</button></div><p id="status" aria-live="polite"></p></header>');
  document.body.insertAdjacentHTML('beforeend',`<footer><div id="tools"><button id="undo">Undo</button><button id="restart">Restart</button><button id="hint">Hint</button></div><button id="next" hidden>Next level</button></footer><dialog id="picker" aria-labelledby="ph"><div><h2 id="ph">Levels</h2><button id="close">Close</button></div><p>${g.help}</p><section id="list"></section></dialog>`);
  let S={level:1,done:[],state:null};
  try{const d=JSON.parse(localStorage.getItem(g.key));if(d)S={level:Math.max(1,Math.floor(+d.level)||1),done:Array.isArray(d.done)?d.done.filter(Number.isInteger):[],state:d.state||null}}catch{}

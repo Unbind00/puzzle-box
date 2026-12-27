@@ -1,41 +1,25 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Puzzle box</title>
+<html lang="en"><head><meta charset="utf-8"><title>Puzzle Box</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Puzzle box">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="kit.css">
-<style>
-:root{--bg:#16181d;--band:#16181d;--bandink:#fff}
-body{overflow:auto}
-header{padding-bottom:12px}
-nav{flex:1;display:flex;flex-direction:column}
-nav a{flex:1;min-height:132px;position:relative;overflow:hidden;color:var(--i);background:var(--c);text-decoration:none;display:block}
-nav a:last-child{padding-bottom:env(safe-area-inset-bottom)}
-nav a:active{filter:brightness(1.08)}
-nav a:focus-visible{outline-offset:-6px;outline-color:var(--i)}
-nav div{position:absolute;left:max(20px,calc(50% - 340px));top:50%;transform:translateY(-50%);width:46%;max-width:300px}
-nav h2{font-size:30px;line-height:1.05}
-nav p{margin:6px 0 0;line-height:1.3}
-nav svg{position:absolute;right:max(-14px,calc(50% - 360px));top:0;height:100%;width:52%;max-width:330px}
-</style></head><body>
-<header><h1>Puzzle box</h1></header>
-<nav>
-<a href="carousel.html" style="--c:#f6c21c;--i:#1c1a17"><div><h2>Carousel</h2><p data-k="carousel-v1">Sort the bags before the belt jams</p></div>
-<svg viewBox="0 0 200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><path d="M230 92H70A34 34 0 0 1 70 24H230" fill="none" stroke="#2b2824" stroke-width="46"/><path d="M230 92H70A34 34 0 0 1 70 24H230" fill="none" stroke="#46413b" stroke-width="46" stroke-dasharray="2 17"/><g id="bags"></g></svg></a>
-<a href="juice.html" style="--c:#5b1d4f;--i:#ffeef6"><div><h2>Juice bar</h2><p data-k="juice-v1">Pour until each glass is one juice</p></div>
-<svg viewBox="0 0 200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><path d="M0 122H400" stroke="#8c3a78" stroke-width="10"/><g id="cups"></g></svg></a>
-<a href="metro.html" style="--c:#fbfaf5;--i:#16244f"><div><h2>Metro</h2><p data-k="metro-v1">Join stations and fill the map</p></div>
-<svg viewBox="0 0 200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M30 28H96V72H230" stroke="#2f6fe0"/><path d="M58 108V58M58 108H230" stroke="#e23b3b"/><path d="M136 36H230" stroke="#2fa64a"/></g><g fill="#fff" stroke-width="5"><circle cx="30" cy="28" r="12" stroke="#2f6fe0"/><circle cx="58" cy="60" r="12" stroke="#e23b3b"/><circle cx="136" cy="36" r="12" stroke="#2fa64a"/><circle cx="148" cy="72" r="8" stroke="#2f6fe0"/><circle cx="118" cy="108" r="8" stroke="#e23b3b"/></g></svg></a>
-<a href="loose-ends.html" style="--c:#c03a26;--i:#fff6ea"><div><h2>Loose ends</h2><p data-k="loose-ends-v1">Turn the ropes to join them up</p></div>
-<svg viewBox="0 0 200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none"><path d="M44 96V66A34 34 0 0 1 112 66A34 34 0 0 0 180 66V-10M112 140V120H230" stroke="#7f2012" stroke-width="29"/><path d="M44 96V66A34 34 0 0 1 112 66A34 34 0 0 0 180 66V-10M112 140V120H230" stroke="#fff0dc" stroke-width="20"/><path d="M44 96V66A34 34 0 0 1 112 66A34 34 0 0 0 180 66V-10M112 140V120H230" stroke="#7f2012" stroke-width="20" stroke-dasharray="2.4 7.6" opacity=".3"/></g><circle cx="44" cy="98" r="19" fill="#ffd45c" stroke="#7f2012" stroke-width="4.5"/><circle cx="44" cy="98" r="6.5" fill="#7f2012"/></svg></a>
+<link rel="stylesheet" href="menu.css"></head><body>
+<header><div><img src="icon-180.png" alt=""><h1>Puzzle Box</h1></div></header>
+<nav class="boxes">
+<a href="color.html" style="--c:#c93a24;--i:#fff6ea"><div><h2>Color Box</h2><p id="color">4 games</p></div>
+<svg viewBox="0 0 340 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(42 70)"><path d="M-10-21V-29H10V-21" fill="none" stroke="#fff0dc" stroke-width="5"/><rect x="-30" y="-22" width="60" height="50" rx="10" fill="#f9c922"/><path d="M-21-22V28M21-22V28" stroke="#000" stroke-opacity=".2" stroke-width="6"/><path d="M0-10L3.5-2L12-1.500L5.500 4L7.500 12.500L0 8L-7.500 12.500L-5.500 4L-12-1.500L-3.500-2Z" fill="#2a1a14"/></g><g transform="translate(116 65)"><path d="M-24-42L-19 36Q-18 42-12 42H12Q18 42 19 36L24-42Z" fill="#fff" fill-opacity=".16"/><path d="M-20.500 6L-18.500 38Q-18 41-13 41H13Q18 41 18.500 38L20.500 6Z" fill="#2fae4e"/><path d="M-22.500-24L-20.500 6H20.500L22.500-24Z" fill="#ff9ac4"/><path d="M-25-44L-20 37Q-19 43-12 43H12Q19 43 20 37L25-44" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/></g>
+<path d="M170 34H206V96H228" fill="none" stroke="#2f74ea" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><g fill="#fff" stroke="#2f74ea" stroke-width="6"><circle cx="170" cy="34" r="12"/><circle cx="230" cy="96" r="12"/></g>
+<g fill="none"><path d="M268 98V62A25 25 0 0 1 318 62V98" stroke="#7f2012" stroke-width="27"/><path d="M268 98V62A25 25 0 0 1 318 62V98" stroke="#fff0dc" stroke-width="18"/><path d="M268 98V62A25 25 0 0 1 318 62V98" stroke="#7f2012" stroke-width="18" stroke-dasharray="2.4 7.600" opacity=".3"/></g><g fill="#f9c922" stroke="#7f2012" stroke-width="4.500"><circle cx="268" cy="100" r="16"/><circle cx="318" cy="100" r="16"/></g></svg></a>
+<section aria-label="Number Box, coming soon" style="--c:#2456b8;--i:#f4f8ff"><div><h2>Number Box</h2><p>Coming soon</p></div>
+<svg viewBox="0 0 340 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(38 70) rotate(-5)"><rect x="-29" y="-25" width="58" height="58" rx="13" fill="#0f2f6e"/><rect x="-29" y="-31" width="58" height="58" rx="13" fill="#fbf3dd"/><text y="11" text-anchor="middle" font-family="Sniglet,ui-rounded,system-ui" font-weight="800" font-size="38" fill="#16244f">3</text></g><g transform="translate(104 64) rotate(3)"><rect x="-29" y="-25" width="58" height="58" rx="13" fill="#0f2f6e"/><rect x="-29" y="-31" width="58" height="58" rx="13" fill="#f9c922"/><text y="11" text-anchor="middle" font-family="Sniglet,ui-rounded,system-ui" font-weight="800" font-size="38" fill="#16244f">+</text></g><g transform="translate(170 70) rotate(-3)"><rect x="-29" y="-25" width="58" height="58" rx="13" fill="#0f2f6e"/><rect x="-29" y="-31" width="58" height="58" rx="13" fill="#c93a24"/><text y="11" text-anchor="middle" font-family="Sniglet,ui-rounded,system-ui" font-weight="800" font-size="38" fill="#fff6ea">?</text></g><g transform="translate(236 64) rotate(4)"><rect x="-29" y="-25" width="58" height="58" rx="13" fill="#0f2f6e"/><rect x="-29" y="-31" width="58" height="58" rx="13" fill="#f9c922"/><text y="11" text-anchor="middle" font-family="Sniglet,ui-rounded,system-ui" font-weight="800" font-size="38" fill="#16244f">=</text></g><g transform="translate(302 70) rotate(-4)"><rect x="-29" y="-25" width="58" height="58" rx="13" fill="#0f2f6e"/><rect x="-29" y="-31" width="58" height="58" rx="13" fill="#fbf3dd"/><text y="11" text-anchor="middle" font-family="Sniglet,ui-rounded,system-ui" font-weight="800" font-size="38" fill="#16244f">8</text></g></svg></section>
 </nav>
 <script src="kit.js"></script>
 <script>
 {
-$('bags').innerHTML=[[70,24,0],[128,24,1],[186,24,3],[100,92,5],[158,92,0]].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><path d="M-8-15V-21H8V-15" fill="none" stroke="#efe6d6" stroke-width="4"/><rect x="-22" y="-16" width="44" height="37" rx="8" fill="${COL[c]}"/><path d="M-16-16V21M16-16V21" stroke="#000" stroke-opacity=".22" stroke-width="5"/>${mark(c,.95,0,3)}</g>`).join('');
-$('cups').innerHTML=[[36,[5,5,7]],[92,[3,2,2,6]],[148,[7,7,7,7]]].map(([x,l])=>`<g transform="translate(${x} 18)"><path d="M-22 0L-18 93Q-18 98-12 98H12Q18 98 18 93L22 0Z" fill="#fff" fill-opacity=".13"/>${l.map((c,k)=>`<path d="M${-17-k*.9-.8} ${74-k*22}H${17+k*.9+.8}L${17+k*.9} ${96-k*22+.6}H${-17-k*.9}Z" fill="${COL[c]}"/>`).join('')}<path d="M-23-2L-19 93Q-18 99-12 99H12Q18 99 19 93L23-2" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('');
-const show=()=>document.querySelectorAll('[data-k]').forEach(e=>{try{const d=JSON.parse(localStorage.getItem(e.dataset.k));if(d&&d.level)e.textContent=`Level ${+d.level}, ${(d.done||[]).length} solved`}catch{}});
+const show=()=>{let n=0;for(const k of['carousel-v1','juice-v1','metro-v1','loose-ends-v1'])try{n+=(JSON.parse(localStorage.getItem(k)).done||[]).length}catch{}
+ $('color').textContent='4 games'+(n?`, ${n} ${n==1?'level':'levels'} solved`:'')};
 show();addEventListener('pageshow',show);
 }
 </script>

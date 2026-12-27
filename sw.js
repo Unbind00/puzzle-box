@@ -1,5 +1,5 @@
 // Keeps a copy of the games on the phone. Online it always checks for a newer version first.
-const C='puzzle-box-2',FILES=['./','index.html','loose-ends.html','carousel.html','carousel.js','juice.html','juice.js','metro.html','metro.js','kit.js','kit.css','icon.png','fonts/sniglet-latin-800-normal.woff2','fonts/nunito-latin-700-normal.woff2','manifest.webmanifest'];
+const C='puzzle-box-3',FILES=['./','index.html','color.html','menu.css','loose-ends.html','carousel.html','carousel.js','juice.html','juice.js','metro.html','metro.js','kit.js','kit.css','icon-180.png','icon-512.png','fonts/sniglet-latin-800-normal.woff2','fonts/nunito-latin-700-normal.woff2','manifest.webmanifest'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C&&/^(loose-ends|puzzle-box)/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!='GET')return;
