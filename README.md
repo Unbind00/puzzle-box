@@ -11,6 +11,11 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 
 ## Number Box
 
-Coming soon.
+Being tested at `number.html`. The home page still says "Coming soon".
+
+- **Sudoku**: each number once in every row, column and box
+- **Cross out**: strike numbers until every total matches
+- **Make it**: join numbers to hit the target
+- **Pyramid**: each stone is the sum of the two below
 
 Progress is saved on the device. `kit.js` and `kit.css` are shared; each game's rules are in its own `.js` file.

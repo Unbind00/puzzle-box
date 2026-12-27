@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Make it</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="numbers.css">
+<style>
+:root{--bg:#0f6a70;--ink:#f3fbf5;--band:#073f44;--bandink:#dff6ee;--btn:#073f44;--btnink:#e9fbf4;--hit:#ffb04d}
+main{gap:clamp(8px,2.2vh,20px)}
+#goal{text-align:center;font-size:18px}
+#goal b{display:block;font:900 clamp(56px,11vh,92px)/1 Digits,ui-rounded,system-ui,sans-serif;color:var(--hit)}
+#nums,#ops{display:grid;gap:10px;width:100%;max-width:420px;padding:0 6px}
+#nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+#nums button,#ops button{font-family:Digits,ui-rounded,system-ui,sans-serif;font-weight:900}
+#nums button{min-height:clamp(58px,11vh,86px);font-size:30px;background:#fbf3dd;color:#073f44;box-shadow:0 5px 0 #0a4a4f;border-radius:18px;padding:0}
+#nums button.on{background:var(--hit);transform:translateY(3px);box-shadow:0 2px 0 #0a4a4f}
+#nums button.gone{visibility:hidden}
+#nums button.big{font-size:23px}
+#ops button{font-size:30px;padding:0;min-height:54px;line-height:1}
+#ops .on{background:var(--hit);color:#073f44}
+#log{min-height:48px;text-align:center;font-size:16px;opacity:.92}
+</style></head><body>
+<main><div id="goal">Make<b id="target"></b></div><div id="nums"></div><div id="ops"></div><div id="log" aria-live="polite"></div></main>
+<script src="kit.js"></script><script src="numbers.js"></script>
+<script>
+{
+let L,slots,past,sel,op,over,plan;const SIGN={'+':'+','-':'\u2212','*':'\u00d7','/':'\u00f7'},WORD={'+':'plus','-':'minus','*':'times','/':'divided by'};
+const ui=kit({key:'make-v1',back:'number.html',help:'Tap a number, a sign, then another number to join them. Keep going until you make the target. You don\u2019t have to use every number.',open,undo,restart,hint});
+const list=()=>slots.filter(v=>v!=null),id=()=>list().sort((a,b)=>a-b).join();
+function open(n,saved){L=Make.make(n);slots=[...L.num];past=[];over=false;sel=-1;op='';plan={k:id(),s:L.plan};
+ if(saved){if(saved.slots.length!=slots.length||(saved.past.length&&saved.past[0].slots.join()!=slots.join()))throw 0;slots=saved.slots;past=saved.past}
+ $('target').textContent=L.target;$('nums').innerHTML=slots.map((_,i)=>`<button data-i="${i}"></button>`).join('');
+ $('ops').style.gridTemplateColumns=`repeat(${L.ops.length},minmax(0,1fr))`;$('ops').innerHTML=[...L.ops].map(o=>`<button data-o="${o}" aria-label="${WORD[o]}">${SIGN[o]}</button>`).join('');
+ draw();text();if(slots.includes(L.target))win()}
+function draw(){
+ [...$('nums').children].forEach((b,i)=>{const v=slots[i];b.textContent=v??'';b.className=(v==null?'gone':i==sel?'on':'')+(String(v).length>3?' big':'');b.setAttribute('aria-pressed',i==sel);if(over&&v==L.target)b.classList.add('on')});
+ [...$('ops').children].forEach(b=>{b.className=b.dataset.o==op?'on':'';b.setAttribute('aria-pressed',b.dataset.o==op)});
+ $('log').textContent=past.map(p=>p.t).slice(-4).join(',  ')}
+function text(){if(over)return;ui.tools(past.length,past.length);const l=list();
+ ui.status(l.length==1?`${l[0]} is ${Math.abs(l[0]-L.target)} away. Undo and try another way.`:sel<0?(!past.length&&L.n==1?'Tap a number to start.':`${l.length} numbers left`):!op?'Now tap a sign.':'Now tap another number.')}
+const save=()=>ui.store({slots,past});
+function win(){over=true;sel=-1;op='';draw();ui.win(`Made ${L.target} in ${past.length} ${past.length==1?'step':'steps'}`)}
+function join(i,o,j){const a=slots[i],b=slots[j];
+ if(o=='-'&&a<b)return ui.status('That goes below zero. Swap them round.');
+ if(o=='/'&&(!b||a%b))return ui.status(`${a} doesn\u2019t divide evenly by ${b}.`);
+ const r=o=='+'?a+b:o=='-'?a-b:o=='*'?a*b:a/b;past.push({slots:[...slots],t:`${a} ${SIGN[o]} ${b} = ${r}`});
+ slots[i]=null;slots[j]=r;sel=-1;op='';save();draw();text();if(r==L.target)win()}
+$('nums').onclick=e=>{const b=e.target.closest('button');if(!b||over)return;const i=+b.dataset.i;if(slots[i]==null)return;
+ if(i==sel){sel=-1;op=''}else if(sel>=0&&op)return join(sel,op,i);else sel=i;draw();text()};
+$('ops').onclick=e=>{const b=e.target.closest('button');if(!b||over)return;if(sel<0)return ui.status('Tap a number first, then a sign.');op=op==b.dataset.o?'':b.dataset.o;draw();text()};
+function undo(){if(over||!past.length)return;slots=past.pop().slots;sel=-1;op='';save();draw();text()}
+function restart(){slots=[...L.num];past=[];sel=-1;op='';save();draw();text()}
+function hint(){if(over)return;const s=plan.k==id()?plan.s:Make.reach(list(),L.target,slots.length,L.ops);
+ if(!s||!s.length)return ui.status('I can\u2019t find a way from here. Undo a step.');
+ const[a,o,b]=s[0],i=slots.indexOf(a),j=slots.findIndex((v,k)=>v==b&&k!=i);join(i,o,j);plan={k:id(),s:s.slice(1)}}
+ui.start();
+}
+</script>
+</body></html>

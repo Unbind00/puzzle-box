@@ -7,9 +7,9 @@ const DARK=[2,7,9,10,11,5,6]; // these colours carry a dark symbol, the rest a w
 const MARK=['M0-8A8 8 0 1 1 0 8A8 8 0 1 1 0-8Z','M-7-7H7V7H-7Z','M0-8.5L9 7H-9Z','M0-10L2.6-3.4L9.6-3L4.2 1.5L6 8.4L0 4.6L-6 8.4L-4.2 1.5L-9.6-3L-2.6-3.4Z','M0-10L8 0L0 10L-8 0Z','M0 8.5L-8 .5A4.6 4.6 0 0 1 0-5A4.6 4.6 0 0 1 8 .5Z','M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z','M3-9A9 9 0 1 0 3 9A11.5 11.5 0 0 1 3-9Z','M-9-6H9V-1.5H-9ZM-9 1.5H9V6H-9Z','M-4.5-8H4.5L9 0L4.5 8H-4.5L-9 0Z','M-6-9L0-3L6-9L9-6L3 0L9 6L6 9L0 3L-6 9L-9 6L-3 0L-9-6Z','M-8 7V-7L0 0L8-7V7Z'];
 const mark=(c,s=1,x=0,y=0)=>`<path d="${MARK[c]}" transform="translate(${x} ${y}) scale(${s})" fill="${DARK.includes(c)?'#2a1a14':'#fff'}"/>`;
 
-// g: {key, help, open(level, saved), undo(), restart(), hint()}
+// g: {key, help, back, open(level, saved), undo(), restart(), hint()}
 function kit(g){
- document.body.insertAdjacentHTML('afterbegin','<header><div><h1 id="title"></h1><a class="btn" href="color.html">Games</a><button id="levels">Levels</button></div><p id="status" aria-live="polite"></p></header>');
+ document.body.insertAdjacentHTML('afterbegin',`<header><div><h1 id="title"></h1><a class="btn" href="${g.back||'color.html'}">Games</a><button id="levels">Levels</button></div><p id="status" aria-live="polite"></p></header>`);
  document.body.insertAdjacentHTML('beforeend',`<footer><div id="tools"><button id="undo">Undo</button><button id="restart">Restart</button><button id="hint">Hint</button></div><button id="next" hidden>Next level</button></footer><dialog id="picker" aria-labelledby="ph"><div><h2 id="ph">Levels</h2><button id="close">Close</button></div><p>${g.help}</p><section id="list"></section></dialog>`);
  let S={level:1,done:[],state:null};
  try{const d=JSON.parse(localStorage.getItem(g.key));if(d)S={level:Math.max(1,Math.floor(+d.level)||1),done:Array.isArray(d.done)?d.done.filter(Number.isInteger):[],state:d.state||null}}catch{}

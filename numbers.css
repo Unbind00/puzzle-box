@@ -1,0 +1,9 @@
+/* Shared by the Number Box games: a board with a number pad under it. */
+@font-face{font-family:Digits;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}
+main{flex-direction:column;gap:10px}
+main svg{flex:1;min-height:0;touch-action:manipulation}
+#pad{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;width:100%;max-width:460px;padding:0 6px;flex:none}
+#pad button{grid-column:span 2;padding:0;font-family:Digits,ui-rounded,system-ui,sans-serif;font-weight:900;min-height:46px;font-size:23px;background:var(--key);color:var(--keyink)}
+#pad .word{font-family:Sniglet,ui-rounded,system-ui,sans-serif;font-weight:800;font-size:16px;background:var(--btn);color:var(--btnink)}
+#pad [aria-pressed=true]{background:var(--hit);color:#1b1520}
+@media (max-height:600px){#pad button{min-height:42px}main{gap:6px}}
