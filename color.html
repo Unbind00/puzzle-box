@@ -1,28 +1,20 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Color Box</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="kit.css">
-<link rel="stylesheet" href="menu.css"></head><body>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="menu.css"></head><body>
 <header><div><h1>Color Box</h1><a class="btn" href="./">Home</a></div></header>
 <nav class="games">
-<a href="carousel.html" style="--c:#f6c21c;--i:#1c1a17"><div><h2>Carousel</h2><p data-k="carousel-v1">Sort the bags before the belt jams</p></div>
-<svg viewBox="0 0 200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><path d="M230 92H70A34 34 0 0 1 70 24H230" fill="none" stroke="#2b2824" stroke-width="46"/><path d="M230 92H70A34 34 0 0 1 70 24H230" fill="none" stroke="#46413b" stroke-width="46" stroke-dasharray="2 17"/><g id="bags"></g></svg></a>
-<a href="juice.html" style="--c:#5b1d4f;--i:#ffeef6"><div><h2>Juice bar</h2><p data-k="juice-v1">Pour until each glass is one juice</p></div>
-<svg viewBox="0 0 200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><path d="M0 122H400" stroke="#8c3a78" stroke-width="10"/><g id="cups"></g></svg></a>
-<a href="metro.html" style="--c:#fbfaf5;--i:#16244f"><div><h2>Metro</h2><p data-k="metro-v1">Join stations and fill the map</p></div>
-<svg viewBox="0 0 200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M30 28H96V72H230" stroke="#2f6fe0"/><path d="M58 108V58M58 108H230" stroke="#e23b3b"/><path d="M136 36H230" stroke="#2fa64a"/></g><g fill="#fff" stroke-width="5"><circle cx="30" cy="28" r="12" stroke="#2f6fe0"/><circle cx="58" cy="60" r="12" stroke="#e23b3b"/><circle cx="136" cy="36" r="12" stroke="#2fa64a"/><circle cx="148" cy="72" r="8" stroke="#2f6fe0"/><circle cx="118" cy="108" r="8" stroke="#e23b3b"/></g></svg></a>
-<a href="loose-ends.html" style="--c:#c03a26;--i:#fff6ea"><div><h2>Loose ends</h2><p data-k="loose-ends-v1">Turn the ropes to join them up</p></div>
-<svg viewBox="0 0 200 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none"><path d="M44 96V66A34 34 0 0 1 112 66A34 34 0 0 0 180 66V-10M112 140V120H230" stroke="#7f2012" stroke-width="29"/><path d="M44 96V66A34 34 0 0 1 112 66A34 34 0 0 0 180 66V-10M112 140V120H230" stroke="#fff0dc" stroke-width="20"/><path d="M44 96V66A34 34 0 0 1 112 66A34 34 0 0 0 180 66V-10M112 140V120H230" stroke="#7f2012" stroke-width="20" stroke-dasharray="2.4 7.6" opacity=".3"/></g><circle cx="44" cy="98" r="19" fill="#ffd45c" stroke="#7f2012" stroke-width="4.5"/><circle cx="44" cy="98" r="6.5" fill="#7f2012"/></svg></a>
+<a href="carousel.html" style="--c:#f6c21c;--i:#1c1a17"><div><h2>Carousel</h2><p data-k="carousel">Sort the bags before the belt jams</p></div><i class="ico" data-icon="carousel"></i></a>
+<a href="juice.html" style="--c:#5b1d4f;--i:#ffeef6"><div><h2>Juice bar</h2><p data-k="juice">Pour until each glass is one juice</p></div><i class="ico" data-icon="juice"></i></a>
+<a href="metro.html" style="--c:#fbfaf5;--i:#16244f"><div><h2>Metro</h2><p data-k="metro">Join stations and fill the map</p></div><i class="ico" data-icon="metro"></i></a>
+<a href="loose-ends.html" style="--c:#c03a26;--i:#fff6ea"><div><h2>Loose ends</h2><p data-k="loose-ends">Turn the ropes to join them up</p></div><i class="ico" data-icon="loose-ends"></i></a>
 </nav>
-<script src="kit.js"></script>
+<script src="kit.js"></script><script src="icons.js"></script>
 <script>
 {
-$('bags').innerHTML=[[70,24,0],[128,24,1],[186,24,3],[100,92,5],[158,92,0]].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><path d="M-8-15V-21H8V-15" fill="none" stroke="#efe6d6" stroke-width="4"/><rect x="-22" y="-16" width="44" height="37" rx="8" fill="${COL[c]}"/><path d="M-16-16V21M16-16V21" stroke="#000" stroke-opacity=".22" stroke-width="5"/>${mark(c,.95,0,3)}</g>`).join('');
-$('cups').innerHTML=[[36,[5,5,7]],[92,[3,2,2,6]],[148,[7,7,7,7]]].map(([x,l])=>`<g transform="translate(${x} 18)"><path d="M-22 0L-18 93Q-18 98-12 98H12Q18 98 18 93L22 0Z" fill="#fff" fill-opacity=".13"/>${l.map((c,k)=>`<path d="M${-17-k*.9-.8} ${74-k*22}H${17+k*.9+.8}L${17+k*.9} ${96-k*22+.6}H${-17-k*.9}Z" fill="${COL[c]}"/>`).join('')}<path d="M-23-2L-19 93Q-18 99-12 99H12Q18 99 19 93L23-2" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('');
-const show=()=>document.querySelectorAll('[data-k]').forEach(e=>{try{const d=JSON.parse(localStorage.getItem(e.dataset.k));if(d&&d.level)e.textContent=`Level ${+d.level}, ${(d.done||[]).length} solved`}catch{}});
+const show=()=>document.querySelectorAll('[data-k]').forEach(e=>{try{const d=JSON.parse(localStorage.getItem(e.dataset.k+'-v1'));if(d&&d.level)e.textContent=`Level ${+d.level}, ${(d.done||[]).length} solved`}catch{}});
 show();addEventListener('pageshow',show);
 }
 </script>
