@@ -1,5 +1,7 @@
 /* Home page and the page inside each box. */
-:root{--bg:#16181d;--band:#16181d;--bandink:#fff;--hit:#fff}
+@font-face{font-family:Digits;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}
+:root{--vh:100vh;--bg:#16181d;--band:#16181d;--bandink:#fff;--hit:#fff}
+@supports(height:100dvh){:root{--vh:100dvh}}
 body{overflow:auto}
 header{padding-bottom:6px}
 header p{height:auto;margin:2px auto 0}
@@ -18,14 +20,15 @@ li{font-size:14px;line-height:1;padding:6px 10px;border-radius:99px;background:r
 li:empty{display:none}
 header li{background:rgba(255,255,255,.16)}
 [style*="fbfaf5"] li{background:rgba(22,36,79,.1)}
-/* icons: always square, always the same size within a page */
-.ico{display:block;flex:none;font-style:normal}
-.ico svg{display:block;width:100%;height:auto}
-.boxes>*{min-height:204px;padding-block:14px;flex-direction:column}
-.boxes h2{font-size:32px}
-.boxes span{flex:1;display:flex;align-items:center;gap:10px;padding-top:12px}
-.boxes .ico{width:calc((100% - 40px)/5);max-width:84px} /* room for five, so every box matches */
+/* home page: each box shows a toy block, sized to fit however many boxes there are */
+.boxes>*{min-height:112px;padding:10px 18px;align-items:center;justify-content:space-between;gap:10px}
+.boxes h2{font-size:28px;white-space:nowrap}
+.boxes p{line-height:1.25}
+.block{display:block;flex:none;width:clamp(76px,min(29vw,calc((var(--vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 102px)/var(--n) - 32px)),128px);height:auto}
+.many h2{font-size:25px}.many ul{margin-top:6px}
+/* box pages: one icon a game, always the same size */
 .games>*{min-height:136px;padding-block:14px;align-items:center;justify-content:space-between;gap:16px}
 .games h2{font-size:24px}
-.games .ico{width:clamp(84px,25vw,104px)}
-@media (max-width:350px){.games h2{font-size:21px}.boxes h2{font-size:29px}.games li{font-size:13px;padding:6px 8px}.games ul{gap:4px}.games>*{padding-inline:14px;gap:12px}.games .ico{width:74px}}
+.ico{display:block;flex:none;width:clamp(84px,25vw,104px);height:auto}
+#totals{display:block}
+@media (max-width:350px){.boxes h2{font-size:24px}.boxes>*{padding-inline:14px}.boxes li,.games li{font-size:13px;padding:6px 8px}.boxes ul,.games ul{gap:4px}.games h2{font-size:21px}.games>*{padding-inline:14px;gap:12px}.games .ico{width:74px}}

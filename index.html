@@ -5,19 +5,6 @@
 <meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="menu.css"></head><body>
 <header><div><img src="icon-180.png" alt=""><h1>Puzzle Box</h1></div></header>
-<nav class="boxes">
-<a href="color.html" style="--c:#c93a24;--i:#fff6ea"><h2>Color Box</h2><p>Sort, pour, connect and untangle</p><ul><li>5 games</li><li data-done="carousel juice metro loose-ends parking"></li></ul><span><i class="ico" data-icon="carousel"></i><i class="ico" data-icon="juice"></i><i class="ico" data-icon="metro"></i><i class="ico" data-icon="loose-ends"></i><i class="ico" data-icon="parking"></i></span></a>
-<a href="number.html" style="--c:#2456b8;--i:#f4f8ff"><h2>Number Box</h2><p>Logic and math puzzles</p><ul><li>4 games</li><li data-done="sudoku cross make pyramid"></li></ul><span><i class="ico" data-icon="sudoku"></i><i class="ico" data-icon="cross"></i><i class="ico" data-icon="make"></i><i class="ico" data-icon="pyramid"></i></span></a>
-<a href="memory.html" style="--c:#f4bd1a;--i:#2a1d00"><h2>Memory Box</h2><p>Look closely, then remember</p><ul><li>5 games</li><li data-done="pairs echo changed way flash"></li></ul><span><i class="ico" data-icon="pairs"></i><i class="ico" data-icon="echo"></i><i class="ico" data-icon="changed"></i><i class="ico" data-icon="way"></i><i class="ico" data-icon="flash"></i></span></a>
-</nav>
-<script src="kit.js"></script><script src="icons.js"></script>
-<script>
-{
-// fills in progress: data-done counts levels completed over one or more games, data-level shows the level a game is on
-const read=k=>{try{return JSON.parse(localStorage.getItem(k+'-v1'))||{}}catch{return{}}},many=(n,one)=>n.toLocaleString()+(one?'':n==1?' level':' levels')+' completed';
-const show=()=>{document.querySelectorAll('[data-done]').forEach(e=>{let n=0;for(const k of e.dataset.done.split(' '))n+=(read(k).done||[]).length;e.textContent=many(n,e.closest('.games'))});
- document.querySelectorAll('[data-level]').forEach(e=>e.textContent='Level '+(+read(e.dataset.level).level||1))};
-show();addEventListener('pageshow',show);
-}
-</script>
+<nav class="boxes"></nav>
+<script src="kit.js"></script><script src="icons.js"></script><script src="games.js"></script><script src="menu.js"></script>
 </body></html>
