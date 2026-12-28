@@ -21,7 +21,7 @@ const Monster={
  say:m=>`${NAMES[m.c]} monster, ${m.e} ${m.e==1?'eye':'eyes'}, ${['bare head','horns','feelers','round ears','spiky hair'][m.t]}`
 };
 
-// ---- What changed?: things on a tray.
+// ---- Switcheroo: things on a tray.
 const w='#fff',b='#4a2a16',THINGS=[
  ['cup',c=>`<path d="M9-6H12Q17-6 17-1T12 4H9" fill="none" stroke="${c}" stroke-width="4"/><path d="M-14-11H10V6Q10 14 2 14H-6Q-14 14-14 6Z" fill="${c}"/><path d="M-9-5V5" stroke="${w}" stroke-width="3" stroke-linecap="round" opacity=".5"/>`],
  ['key',c=>`<circle cx="-8" r="7.500" fill="none" stroke="${c}" stroke-width="5.500"/><path d="M0 0H17M10 0V8M16 0V7" stroke="${c}" stroke-width="5"/>`],

@@ -71,7 +71,7 @@ const Cross={
  }
 };
 
-// ---- Make it. Join numbers with + - x / until one of them is the target.
+// ---- Number crunch. Join numbers with + - x / until one of them is the target.
 const Make={
  joins(a,b,ops){const o=[],x=Math.max(a,b),y=Math.min(a,b);if(ops.includes('+'))o.push([x,'+',y,x+y]);if(ops.includes('-')&&x>y)o.push([x,'-',y,x-y]);if(ops.includes('*')&&y>1)o.push([x,'*',y,x*y]);if(ops.includes('/')&&y>1&&x%y==0)o.push([x,'/',y,x/y]);return o},
  reach(l,t,depth,ops){ // shortest list of steps to t

@@ -15,7 +15,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 
 - **Sudoku**: each number once in every row, column and box
 - **Cross out**: strike numbers until every total matches
-- **Make it**: join numbers to hit the target
+- **Number crunch**: join numbers to hit the target
 - **Pyramid**: each stone is the sum of the two below
 - **Kakuro** (being tested at `kakuro.html`, shown as coming soon): make every line add up to its clue
 - **Balance** (being tested at `balance.html`, shown as coming soon): work out what each shape weighs
@@ -24,7 +24,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 
 - **Pairs**: find the matching monsters
 - **Echo**: repeat the pattern as it grows
-- **What changed?**: spot the difference on the tray
+- **Switcheroo**: spot the difference on the tray
 - **Way back**: follow the frog across the pond
 - **Number flash**: tap hidden numbers in order
 - **Shell game** (being tested at `shells.html`, shown as coming soon): follow the ball as the cups move
