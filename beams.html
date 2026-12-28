@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Light beams</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bg:#2b3553;--ink:#eef2ff;--band:#171d33;--bandink:#dfe6ff;--btn:#171d33;--btnink:#eef2ff;--hit:#ffd45c}
+#board{touch-action:manipulation}
+.m{cursor:pointer;outline:none}
+.m .bar{transition:transform .16s ease-out}
+.m:focus-visible .tile{stroke:#fff;stroke-width:3}
+#light{pointer-events:none}
+.gem .on{opacity:0;transition:opacity .15s}.gem.lit .on{opacity:1}
+.gem.lit .cut{opacity:1}.gem .cut{opacity:.38;transition:opacity .15s}
+</style></head><body>
+<main><svg id="board" role="group" aria-label="Light beams"></svg></main>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="beams.js"></script>
+<script>
+{
+const svg=$('board'),Z=60,NAME=['red','blue','yellow','green','purple','orange','teal','pink'],GLOW=COL.slice();GLOW[1]='#5b96ff';GLOW[3]='#46d067';
+let L,m,spin,past,over;
+const ui=kit({key:'beams-v1',maker:Beams,open,undo,restart,hint});
+function open(n,saved){
+ L=Beams.make(n);m={...L.start};past=[];over=false;
+ if(saved){const k=Object.keys(m);if(k.length!=Object.keys(saved.m).length||k.some(c=>!(saved.m[c]==0||saved.m[c]==1)))throw 0;m=saved.m;past=saved.past||[]}
+ spin={};for(const c in m)spin[c]=m[c]?-45:45;
+ const W=L.w*Z,H=L.h*Z;svg.setAttribute('viewBox',`-7 -7 ${W+14} ${H+14}`);svg.style.maxWidth=W*1.6+'px';svg.style.maxHeight=H*1.6+'px';
+ let h=`<rect x="-7" y="-7" width="${W+14}" height="${H+14}" rx="16" fill="#171d33"/>`;
+ L.kind.forEach((k,c)=>{const x=c%L.w*Z,y=(c/L.w|0)*Z;h+=k==2?`<rect x="${x+3}" y="${y+3}" width="54" height="54" rx="9" fill="#66708f"/><path d="M${x+3} ${y+21}H${x+57}M${x+3} ${y+39}H${x+57}M${x+30} ${y+3}V${y+21}M${x+18} ${y+21}V${y+39}M${x+44} ${y+21}V${y+39}M${x+30} ${y+39}V${y+57}" stroke="#454e6c" stroke-width="3"/>`:`<rect x="${x+2}" y="${y+2}" width="56" height="56" rx="8" fill="#222a45"/>`});
+ h+='<g id="light"></g>';
+ L.kind.forEach((k,c)=>{const x=c%L.w*Z+30,y=(c/L.w|0)*Z+30;
+  if(k==1)h+=`<g class="m" data-c="${c}" role="button" tabindex="0" transform="translate(${x} ${y})"><rect class="tile" x="-26" y="-26" width="52" height="52" rx="12" fill="#fff" fill-opacity=".1"/><g class="bar"><rect x="-25" y="-4.500" width="50" height="9" rx="4.500" fill="#8fa0c9"/><rect x="-23" y="-3.500" width="46" height="4" rx="2" fill="#fff"/></g><rect x="-30" y="-30" width="60" height="60" fill="transparent"/></g>`;
+  if(k==4){const g=L.gem[c];h+=`<g class="gem" data-g="${c}" role="img" transform="translate(${x} ${y})"><circle class="on" r="28" fill="${GLOW[g]}" opacity=".4"/><g class="cut"><path d="M-12-20H12L23-6L0 23L-23-6Z" fill="${GLOW[g]}" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/><path d="M-12-20L-7-6L0 23L7-6L12-20M-23-6H23" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.800"/></g>${mark(g,.62,0,1)}</g>`}});
+ for(const l of L.lamps){const x=l.c%L.w*Z+30,y=(l.c/L.w|0)*Z+30;h+=`<g transform="translate(${x} ${y})" role="img" aria-label="${NAME[l.col]} lamp"><g transform="rotate(${l.d*90-90})"><path d="M4-12L27-17V17L4 12Z" fill="#dfe6ff"/><rect x="-24" y="-17" width="34" height="34" rx="11" fill="${GLOW[l.col]}" stroke="#fff" stroke-width="2.500"/></g>${mark(l.col,.8,l.d==1?-7:l.d==3?7:0,l.d==0?7:l.d==2?-7:0)}</g>`}
+ svg.innerHTML=h;draw();check()}
+function draw(){
+ const t=Beams.trace(L,m),mid=c=>[c%L.w*Z+30,(c/L.w|0)*Z+30];
+ $('light').innerHTML=t.paths.map(p=>{const q=p.p.map(mid);if(p.end!='gem'){const[dx,dy]=Beams.step[p.d],[x,y]=q[q.length-1];q.push([x+dx*(p.end=='wall'?28:32),y+dy*(p.end=='wall'?28:32)])}const d='M'+q.map(a=>a.join(' ')).join('L');return`<path d="${d}" fill="none" stroke="${GLOW[p.col]}" stroke-opacity=".32" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${GLOW[p.col]}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.200" stroke-linejoin="round"/>`}).join('');
+ svg.querySelectorAll('.m').forEach(e=>{const c=e.dataset.c;e.querySelector('.bar').style.transform=`rotate(${spin[c]}deg)`;e.setAttribute('aria-label',`Mirror, row ${(c/L.w|0)+1}, column ${c%L.w+1}, leaning ${m[c]?'right':'left'}`)});
+ svg.querySelectorAll('.gem').forEach(e=>{const on=!!t.lit[e.dataset.g];e.classList.toggle('lit',on);e.setAttribute('aria-label',`${NAME[L.gem[e.dataset.g]]} gem, ${on?'lit':'dark'}`)});
+ return Object.keys(t.lit).length}
+function check(){const k=draw(),N=L.lamps.length;ui.tools(past.length,past.length);
+ if(k==N){over=true;ui.win(N==1?'The gem is glowing':'Every gem is glowing')}else ui.status(!past.length&&L.n==1?'Tap the mirrors to steer the light to the gem.':!past.length&&L.n==3?'Each gem needs light of its own color.':`${k} of ${N} gems lit`)}
+const save=()=>ui.store({m,past:past.slice(-300)});
+function flip(c){past.push(+c);m[c]=1-m[c];spin[c]+=90;save();check()}
+const tap=c=>{if(!over)flip(c)};
+function undo(){if(over||!past.length)return;const c=past.pop();m[c]=1-m[c];spin[c]-=90;save();check()}
+function restart(){m={...L.start};past=[];for(const c in m)while((((spin[c]-(m[c]?-45:45))%180)+180)%180)spin[c]+=90;save();check()}
+function hint(){if(over)return;const bad=L.need.filter(c=>m[c]!=L.sol[c]);if(bad.length){flip(bad[0]);if(!over)ui.status(`Turned the mirror in row ${(bad[0]/L.w|0)+1}, column ${bad[0]%L.w+1}.`)}}
+svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.m');if(x&&!e.button)tap(x.dataset.c)});
+svg.addEventListener('keydown',e=>{const x=e.target.closest('.m');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)tap(x.dataset.c)}});
+ui.start();
+}
+</script>
+</body></html>
