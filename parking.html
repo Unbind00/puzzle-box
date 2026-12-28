@@ -16,28 +16,28 @@
 <script src="kit.js"></script><script src="parking.js"></script>
 <script>
 {
-const svg=$('board'),Z=60;let L,p,past,over,plan,held=null;
+const svg=$('board'),Z=60;let L,p,past,over,plan,held=null,mix=[];
 const ui=kit({key:'parking-v1',help:'Slide cars and trucks out of the way so the red car can drive out of the gap on the right. They only move forwards and backwards.',open,undo,restart,hint});
 const PAINT=['#2f6fe0','#f7c51e','#8a45c9','#17a5a0','#f58220','#f4ead9','#ff8fbd','#3d7d4c','#8a5a3a','#9fb4c8','#5b4ad0','#c7e04a'],NAME=['blue','yellow','purple','teal','orange','cream','pink','green','brown','grey','violet','lime'];
 function art(c,i){ // drawn pointing right from 0,0, then turned for the ones that go up and down
- const w=c.len*Z-10,h=Z-14,f=i?PAINT[(i-1)%12]:'#e0332b',dark='#1d2430';
+ const w=c.len*Z-10,h=Z-14,f=i?PAINT[mix[(i-1)%12]]:'#e0332b',dark='#1d2430';
  const glass=(x,w)=>`<rect x="${x}" y="8" width="${w}" height="${h-16}" rx="4" fill="${dark}" opacity=".82"/>`;
  const wheels=[14,w-26].map(x=>`<rect x="${x}" y="-3" width="13" height="${h+6}" rx="3" fill="${dark}"/>`).join('');
  const body=c.len==3?`<rect x="${w-42}" width="42" height="${h}" rx="9" fill="${f}"/>${glass(w-24,10)}<rect y="-1" width="${w-46}" height="${h+2}" rx="5" fill="${f}"/><rect x="5" y="4" width="${w-56}" height="${h-8}" rx="3" fill="#fff" opacity=".28"/><path d="M${(w-46)*.36} 4V${h-4}M${(w-46)*.68} 4V${h-4}" stroke="#000" stroke-opacity=".16" stroke-width="3"/>`
   :`<rect width="${w}" height="${h}" rx="13" fill="${f}"/>${glass(w-40,13)}${glass(12,8)}<rect x="22" y="6" width="${w-64}" height="${h-12}" rx="6" fill="#fff" opacity=".22"/>${i?'':`<path d="M0 ${h/2-6}H11M0 ${h/2+6}H11M${w-25} ${h/2-6}H${w-3}M${w-25} ${h/2+6}H${w-3}" stroke="#fff" stroke-width="5"/>`}`;
  return`<g ${c.down?`transform="translate(${Z} 0) rotate(90)"`:''}><g transform="translate(5 7)"><rect x="2" y="5" width="${w}" height="${h}" rx="12" fill="#000" opacity=".22"/>${wheels}<g>${body}</g><circle cx="${w-4}" cy="9" r="3.5" fill="#fff6c9"/><circle cx="${w-4}" cy="${h-9}" r="3.5" fill="#fff6c9"/><rect class="edge" width="${w}" height="${h}" rx="12" fill="none"/></g></g><rect width="${c.down?Z:c.len*Z}" height="${c.down?c.len*Z:Z}" fill="transparent"/>`}
 function open(n,saved){
- L=Parking.make(n);p=Parking.start(L);past=[];over=false;held=null;plan={};
- if(saved){if(saved.p.length!=p.length||saved.p.some(v=>!(v>=0&&v<5)))throw 0;p=saved.p;past=saved.past||[]}
+ L=Parking.make(n);p=Parking.start(L);past=[];over=false;held=null;plan={};mix=shuffle([...PAINT.keys()],rng(n*77+5));
+ if(saved){if(saved.lot!=L.lot||saved.p.length!=p.length||saved.p.some(v=>!(v>=0&&v<5)))throw 0;p=saved.p;past=saved.past||[]}
  const S=Z*6;svg.setAttribute('viewBox',`-16 -16 ${S+48} ${S+32}`);svg.style.maxWidth=(S+48)*1.6+'px';svg.style.maxHeight=(S+32)*1.6+'px';
  let bays='';for(let k=1;k<6;k++)bays+=`M${k*Z} 8V${S-8}`;
  svg.innerHTML=`<rect x="-13" y="-13" width="${S+26}" height="${S+26}" rx="16" fill="#e9e2d0"/><rect x="-3" y="-3" width="${S+6}" height="${S+6}" rx="8" fill="#4b515c"/><rect x="${S-4}" y="${2*Z-1}" width="600" height="${Z+2}" fill="#4b515c"/><path d="M${S+15} ${2.5*Z-9}L${S+25} ${2.5*Z}L${S+15} ${2.5*Z+9}" fill="none" stroke="#ffd45c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${bays}" stroke="#fff" stroke-opacity=".16" stroke-width="2.5" stroke-dasharray="26 34" stroke-dashoffset="-9"/>`+L.cars.map((c,i)=>`<g class="car" data-i="${i}" role="button" tabindex="0">${art(c,i)}</g>`).join('');
  place();text();if(p[0]==4)finish(true)}
 const el=i=>svg.querySelector(`[data-i="${i}"]`),put=(i,v)=>{const c=L.cars[i];el(i).style.transform=c.down?`translate(${c.x*Z}px,${v*Z}px)`:`translate(${v*Z}px,${c.y*Z}px)`};
-function place(){L.cars.forEach((c,i)=>{put(i,p[i]);el(i).setAttribute('aria-label',`${i?NAME[(i-1)%12]:'red'} ${c.len>2?'truck':'car'}, ${c.down?'moves up and down':'moves left and right'}`)})}
+function place(){L.cars.forEach((c,i)=>{put(i,p[i]);el(i).setAttribute('aria-label',`${i?NAME[mix[(i-1)%12]]:'red'} ${c.len>2?'truck':'car'}, ${c.down?'moves up and down':'moves left and right'}`)})}
 function text(){if(over)return;ui.tools(past.length,past.length);
  ui.status(!past.length&&L.n==1?'Drag cars to clear a way out for the red one.':`${past.length} ${past.length==1?'move':'moves'} so far. It can be done in ${L.best}.`)}
-const save=()=>ui.store({p,past:past.slice(-300)});
+const save=()=>ui.store({lot:L.lot,p,past:past.slice(-300)});
 function go(i,v){if(v==p[i]){put(i,v);return}past.push([...p]);p[i]=v;save();put(i,v);text();if(p[0]==4)finish()}
 function finish(quiet){over=true;const e=el(0),n=past.length;e.classList.add('away');requestAnimationFrame(()=>{e.style.transform=`translate(${10*Z}px,${2*Z}px)`});
  ui.win(quiet&&!n?'The red car is out':n<=L.best?`Out in ${n} moves, the fewest possible!`:`Out in ${n} moves. The fewest is ${L.best}.`)}
