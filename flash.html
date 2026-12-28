@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Number flash</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+@font-face{font-family:Digits;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}
+:root{--bg:#f27d6e;--ink:#3d100b;--band:#5e1b14;--bandink:#ffe3dc;--btn:#5e1b14;--btnink:#ffece7;--hit:#ffe07a}
+#board{touch-action:manipulation}
+#board text{font-family:Digits,ui-rounded,system-ui,sans-serif;font-weight:900;text-anchor:middle}
+.n{outline:none}.go .n{cursor:pointer}
+.n text{opacity:0;transition:opacity .12s}
+.show .n text,.n.done text,.n.bad text{opacity:1}
+.n.done .f{fill:#ffc2b5}.n.done text{fill:#a2473a}
+.n.bad .f{fill:#5e1b14}.n.bad text{fill:#fff}
+.n:focus-visible .f{stroke:#3d100b;stroke-width:4}
+</style></head><body>
+<main><svg id="board" role="group" aria-label="Number flash"></svg></main>
+<script src="kit.js"></script><script src="memory.js"></script>
+<script>
+{
+const svg=$('board'),wait=ms=>new Promise(r=>setTimeout(r,ms)),ROUNDS=3;let L,T,r,round,at,phase,run=0,slips;
+const ui=kit({key:'flash-v1',back:'memory.html',tools:[['restart','New numbers'],['hint','Look again']],help:'Remember where each number is before they hide, then tap them from lowest to highest. Three rounds finish a level.',open,restart,hint});
+function open(n,_,via){L={n,...Flash.level(n)};deal();if(via)setTimeout(flash,400,run);else{ui.status(`${L.many} numbers to remember.`);ui.prompt('Start',()=>flash(run))}}
+function deal(){run++;r=rng(Math.floor(Math.random()*1e9));round=1;slips=0;lay()}
+function lay(){T=Flash.lay(L,round,r);at=0;phase='idle';
+ svg.setAttribute('viewBox',`0 0 ${L.cols*80+6} ${L.rows*80+6}`);svg.style.maxWidth=L.cols*120+'px';svg.style.maxHeight=L.rows*120+'px';svg.classList.remove('show','go');
+ let dots='';for(let c=0;c<L.cols*L.rows;c++)dots+=`<rect x="${c%L.cols*80+34}" y="${(c/L.cols|0)*80+34}" width="18" height="18" rx="9" fill="#d9604f"/>`;
+ svg.innerHTML=dots+T.map((t,i)=>`<g class="n" data-i="${i}" role="button" tabindex="0" transform="translate(${t.c%L.cols*80+43} ${(t.c/L.cols|0)*80+43})"><rect x="-36" y="-32" width="72" height="72" rx="17" fill="#b8493a"/><rect class="f" x="-36" y="-36" width="72" height="72" rx="17" fill="#fff4ec"/><text y="14" font-size="40" fill="#3d100b">${t.v}</text></g>`).join('');label(false)}
+const label=on=>svg.querySelectorAll('.n').forEach((e,i)=>e.setAttribute('aria-label',on||e.classList.contains('done')?String(T[i].v):`Hidden number, row ${(T[i].c/L.cols|0)+1}, column ${T[i].c%L.cols+1}`));
+async function flash(id,again){if(id!==run)return;id=++run;phase='look';svg.classList.remove('go');ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status(again?'Take another look.':`Round ${round} of ${ROUNDS}: remember ${T.length} numbers.`);
+ await wait(250);if(id!==run)return;svg.classList.add('show');label(true);await wait(L.time*T.length);if(id!==run)return;svg.classList.remove('show');label(false);
+ phase='go';svg.classList.add('go');ui.tools(0,1);$('hint').disabled=false;ask()}
+const ask=()=>ui.status(at?`${at} of ${T.length} found`:'Now tap them, lowest first.');
+async function tap(i){if(phase!='go'||i<at)return;const e=svg.querySelector(`[data-i="${i}"]`);
+ if(i==at){at++;e.classList.add('done');label(false);if(at<T.length)return ask();
+  phase='idle';svg.classList.remove('go');if(round==ROUNDS)return ui.win(slips?'All three rounds done':'Perfect! Three rounds, no slips');
+  round++;ui.status('Got them all. Next round coming.');$('hint').disabled=true;const id=run;await wait(1000);if(id!==run)return;lay();return flash(id)}
+ slips++;phase='idle';svg.classList.remove('go');$('hint').disabled=true;e.classList.add('bad');ui.status(`That was ${T[i].v}, but ${T[at].v} was next.`);const id=run;await wait(1300);if(id!==run)return;
+ at=0;svg.querySelectorAll('.n').forEach(x=>x.classList.remove('bad','done'));flash(id,true)}
+svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.n');if(x&&!e.button)tap(+x.dataset.i)});
+svg.addEventListener('keydown',e=>{const x=e.target.closest('.n');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)tap(+x.dataset.i)}});
+function restart(){deal();flash(run)}
+function hint(){if(phase=='go')flash(run,true)}
+ui.start();
+}
+</script>
+</body></html>
