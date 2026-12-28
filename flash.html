@@ -22,7 +22,7 @@
 {
 const svg=$('board'),wait=ms=>new Promise(r=>setTimeout(r,ms)),ROUNDS=3;let L,T,r,round,at,phase,run=0,slips;
 const ui=kit({key:'flash-v1',back:'memory.html',tools:[['restart','New numbers'],['hint','Look again']],help:'Remember where each number is before they hide, then tap them from lowest to highest. Three rounds finish a level.',open,restart,hint});
-function open(n,_,via){L={n,...Flash.level(n)};deal();if(via)setTimeout(flash,400,run);else{ui.status(`${L.many} numbers to remember.`);ui.prompt('Start',()=>flash(run))}}
+function open(n,_,via){L={n,...Flash.level(n)};deal();if(via)flash(run);else{ui.status(`${L.many} numbers to remember.`);ui.prompt('Start',()=>flash(run))}}
 function deal(){run++;r=rng(Math.floor(Math.random()*1e9));round=1;slips=0;lay()}
 function lay(){T=Flash.lay(L,round,r);at=0;phase='idle';
  svg.setAttribute('viewBox',`0 0 ${L.cols*80+6} ${L.rows*80+6}`);svg.style.maxWidth=L.cols*120+'px';svg.style.maxHeight=L.rows*120+'px';svg.classList.remove('show','go');
@@ -30,7 +30,7 @@ function lay(){T=Flash.lay(L,round,r);at=0;phase='idle';
  svg.innerHTML=dots+T.map((t,i)=>`<g class="n" data-i="${i}" role="button" tabindex="0" transform="translate(${t.c%L.cols*80+43} ${(t.c/L.cols|0)*80+43})"><rect x="-36" y="-32" width="72" height="72" rx="17" fill="#b8493a"/><rect class="f" x="-36" y="-36" width="72" height="72" rx="17" fill="#fff4ec"/><text y="14" font-size="40" fill="#3d100b">${t.v}</text></g>`).join('');label(false)}
 const label=on=>svg.querySelectorAll('.n').forEach((e,i)=>e.setAttribute('aria-label',on||e.classList.contains('done')?String(T[i].v):`Hidden number, row ${(T[i].c/L.cols|0)+1}, column ${T[i].c%L.cols+1}`));
 async function flash(id,again){if(id!==run)return;id=++run;phase='look';svg.classList.remove('go');ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status(again?'Take another look.':`Round ${round} of ${ROUNDS}: remember ${T.length} numbers.`);
- await wait(250);if(id!==run)return;svg.classList.add('show');label(true);await wait(L.time*T.length);if(id!==run)return;svg.classList.remove('show');label(false);
+ await wait(150);if(id!==run)return;svg.classList.add('show');label(true);await wait(L.time*T.length);if(id!==run)return;svg.classList.remove('show');label(false);
  phase='go';svg.classList.add('go');ui.tools(0,1);$('hint').disabled=false;ask()}
 const ask=()=>ui.status(at?`${at} of ${T.length} found`:'Now tap them, lowest first.');
 async function tap(i){if(phase!='go'||i<at)return;const e=svg.querySelector(`[data-i="${i}"]`);

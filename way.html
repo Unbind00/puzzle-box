@@ -22,7 +22,7 @@ const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
 let L,path,at,phase,run=0,miss,slips;
 const ui=kit({key:'way-v1',back:'memory.html',tools:[['restart','New route'],['hint','Watch again']],help:'Watch the frog hop across the pond, then take it along the same route. Tap or slide over the lily pads. After three slips the frog shows you again.',open,restart,hint});
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),xy=c=>[c%L.cols*80+44,(c/L.cols|0)*80+44];
-function open(n,_,via){L={n,...Way.level(n)};deal();if(via)setTimeout(watch,500,run);else{ui.status(`${path.length-1} hops to remember.`);ui.prompt('Start',()=>watch(run))}}
+function open(n,_,via){L={n,...Way.level(n)};deal();if(via)watch(run);else{ui.status(`${path.length-1} hops to remember.`);ui.prompt('Start',()=>watch(run))}}
 function deal(){run++;path=Way.route(L,rng(fresh()));at=0;miss=slips=0;phase='idle';
  svg.setAttribute('viewBox',`0 0 ${L.cols*80+8} ${L.rows*80+8}`);svg.style.maxWidth=L.cols*135+'px';svg.style.maxHeight=L.rows*135+'px';
  const end=path[path.length-1];
@@ -31,7 +31,7 @@ function deal(){run++;path=Way.route(L,rng(fresh()));at=0;miss=slips=0;phase='id
 const sit=c=>{const[x,y]=xy(c);$('frog').style.transform=`translate(${x}px,${y}px)`},lit=(c,on)=>svg.children[c].classList.toggle('lit',on);
 const clear=()=>svg.querySelectorAll('.lily').forEach(e=>e.classList.remove('lit','bad'));
 async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');clear();ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status('Watch the frog.');svg.style.setProperty('--hop',L.hop*.0006+'s');
- sit(path[0]);lit(path[0],true);await wait(650);
+ sit(path[0]);lit(path[0],true);await wait(450);
  for(const c of path.slice(1)){if(id!==run)return;sit(c);lit(c,true);await wait(L.hop)}
  await wait(550);if(id!==run)return;clear();svg.style.setProperty('--hop','.3s');sit(path[0]);lit(path[0],true);await wait(320);if(id!==run)return;
  svg.style.setProperty('--hop','.14s');phase='go';svg.classList.add('go');miss=0;ui.tools(0,1);$('hint').disabled=false;ui.status(`Your turn. ${path.length-1} hops to the flower.`)}

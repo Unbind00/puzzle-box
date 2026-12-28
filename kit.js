@@ -7,6 +7,8 @@ const DARK=[2,7,9,10,11,5,6]; // these colours carry a dark symbol, the rest a w
 const MARK=['M0-8A8 8 0 1 1 0 8A8 8 0 1 1 0-8Z','M-7-7H7V7H-7Z','M0-8.5L9 7H-9Z','M0-10L2.6-3.4L9.6-3L4.2 1.5L6 8.4L0 4.6L-6 8.4L-4.2 1.5L-9.6-3L-2.6-3.4Z','M0-10L8 0L0 10L-8 0Z','M0 8.5L-8 .5A4.6 4.6 0 0 1 0-5A4.6 4.6 0 0 1 8 .5Z','M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z','M3-9A9 9 0 1 0 3 9A11.5 11.5 0 0 1 3-9Z','M-9-6H9V-1.5H-9ZM-9 1.5H9V6H-9Z','M-4.5-8H4.5L9 0L4.5 8H-4.5L-9 0Z','M-6-9L0-3L6-9L9-6L3 0L9 6L6 9L0 3L-6 9L-9 6L-3 0L-9-6Z','M-8 7V-7L0 0L8-7V7Z'];
 const mark=(c,s=1,x=0,y=0)=>`<path d="${MARK[c]}" transform="translate(${x} ${y}) scale(${s})" fill="${DARK.includes(c)?'#2a1a14':'#fff'}"/>`;
 
+// Works out a level early, while the player is still enjoying the last one, so Next level is instant.
+function ahead(o,n){if(!o.slow){o.slow=o.make;o.make=function(k){const v=this.next;this.next=null;return v&&v[0]==k?v[1]:this.slow(k)}}o.next=[n,o.slow(n)]}
 // g: {key, help, back, open(level, saved, viaNext), undo(), restart(), hint(), tools: [[id, label], ...]}
 function kit(g){
  const T=g.tools||[['undo','Undo'],['restart','Restart'],['hint','Hint']];let act;
@@ -23,8 +25,11 @@ function kit(g){
   prompt:(t,f)=>{$('tools').hidden=true;$('next').hidden=false;$('next').textContent=t;act=f},
   play:()=>{$('tools').hidden=false;$('next').hidden=true},
   store:s=>{S.state=s;write()},
-  win:t=>{api.status(t);api.prompt('Next level',()=>api.go(S.level+1,false,true));if(!S.done.includes(S.level))S.done.push(S.level);write()},
-  go:(n,keep,via)=>{S.level=n;if(!keep)S.state=null;$('title').textContent='Level '+n;$('tools').hidden=false;$('next').hidden=true;
+  win:t=>{api.status(t);api.prompt('Next level',()=>api.go(S.level+1,false,true));if(!S.done.includes(S.level))S.done.push(S.level);write();
+   if(g.maker)setTimeout(n=>S.level==n&&ahead(g.maker,n+1),450,S.level)},
+  go:(n,keep,via)=>{S.level=n;if(!keep)S.state=null;$('title').textContent='Level '+n;
+   const m=document.querySelector('main');m.classList.remove('in');void m.offsetWidth;m.classList.add('in'); // the new board slides in
+  $('tools').hidden=false;$('next').hidden=true;
    try{g.open(n,S.state,via)}catch(e){if(!S.state)throw e;S.state=null;g.open(n,null,via)}write()}
  };
  if($('undo'))$('undo').onclick=()=>g.undo();$('restart').onclick=()=>g.restart();$('hint').onclick=()=>g.hint();
@@ -37,6 +42,7 @@ function kit(g){
  $('close').onclick=hide;pick.onclick=e=>{if(e.target==pick)hide()};
  $('list').onclick=e=>{const n=+e.target.dataset.n;if(!n)return;hide();if(n!=S.level)api.go(n)};
  document.addEventListener('contextmenu',e=>e.preventDefault());
+ document.addEventListener('touchstart',()=>{},{passive:true}); // iPhones only show pressed buttons when this exists
  api.start=()=>api.go(S.level,true);
  return api;
 }
