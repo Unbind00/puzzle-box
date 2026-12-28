@@ -17,7 +17,7 @@
 <script>
 {
 const svg=$('board'),Z=60;let L,p,past,over,plan,held=null,mix=[];
-const ui=kit({key:'parking-v1',help:'Slide cars and trucks out of the way so the red car can drive out of the gap on the right. They only move forwards and backwards.',open,undo,restart,hint});
+const ui=kit({maker:Parking,key:'parking-v1',help:'Slide cars and trucks out of the way so the red car can drive out of the gap on the right. They only move forwards and backwards.',open,undo,restart,hint});
 const PAINT=['#2f6fe0','#f7c51e','#8a45c9','#17a5a0','#f58220','#f4ead9','#ff8fbd','#3d7d4c','#8a5a3a','#9fb4c8','#5b4ad0','#c7e04a'],NAME=['blue','yellow','purple','teal','orange','cream','pink','green','brown','grey','violet','lime'];
 function art(c,i){ // drawn pointing right from 0,0, then turned for the ones that go up and down
  const w=c.len*Z-10,h=Z-14,f=i?PAINT[mix[(i-1)%12]]:'#e0332b',dark='#1d2430';

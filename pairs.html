@@ -25,7 +25,8 @@ const press=f=>{svg.addEventListener('pointerdown',e=>{const x=e.target.closest(
  svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-i]');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)f(+x.dataset.i)}})};
 let L,S,up,timer;
 const ui=kit({key:'pairs-v1',back:'memory.html',tools:[['restart','Shuffle'],['hint','Peek']],help:'Turn over two cards at a time to find the matching monsters. Peek shows every card for a moment.',open,restart,hint});
-function open(n,saved){S=saved||{seed:fresh(),got:[],turns:0,peeks:0};L={n,...Monster.make(n,rng(S.seed))};if(S.got.some(i=>!(i<L.set.length)))throw 0;up=[];clearTimeout(timer);build()}
+const deal=n=>({seed:ui.fresh(()=>fresh(),s=>{const m=Monster.make(n,rng(s));return m.deck.map(i=>Object.values(m.set[i]).join('')).join()}),got:[],turns:0,peeks:0});
+function open(n,saved){S=saved||deal(n);L={n,...Monster.make(n,rng(S.seed))};if(S.got.some(i=>!(i<L.set.length)))throw 0;up=[];clearTimeout(timer);build()}
 function build(){svg.setAttribute('viewBox',`0 0 ${L.cols*84+4} ${L.rows*84+4}`);svg.style.maxWidth=L.cols*130+'px';svg.style.maxHeight=L.rows*130+'px';
  svg.innerHTML=L.deck.map((m,i)=>`<g class="card" data-i="${i}" role="button" tabindex="0" transform="translate(${i%L.cols*84+44} ${(i/L.cols|0)*84+44})"><rect class="edge" x="-40" y="-40" width="80" height="80" rx="15" fill="transparent"/><g class="b"><rect x="-38" y="-38" width="76" height="76" rx="14" fill="#0f3560"/><rect x="-31" y="-31" width="62" height="62" rx="9" fill="none" stroke="#4f9fd6" stroke-width="3"/><circle cx="-9" cy="-3" r="7" fill="#79c4ee"/><circle cx="9" cy="-3" r="7" fill="#79c4ee"/><circle cx="-8" cy="-2" r="3" fill="#0f3560"/><circle cx="10" cy="-2" r="3" fill="#0f3560"/></g><g class="f"><rect x="-38" y="-38" width="76" height="76" rx="14" fill="#fffaf0"/><g transform="translate(0 5)">${Monster.draw(L.set[m])}</g></g></g>`).join('');show();text()}
 function show(all){[...svg.children].forEach((e,i)=>{const got=S.got.includes(L.deck[i]),o=all||got||up.includes(i);e.classList.toggle('up',o);e.classList.toggle('got',got);e.setAttribute('aria-label',`Card ${i+1}, ${o?Monster.say(L.set[L.deck[i]]):'face down'}`)})}
@@ -35,7 +36,7 @@ press(i=>{if(S.got.length==L.set.length||S.got.includes(L.deck[i]))return;if(up.
  up.push(i);show();if(up.length<2)return;S.turns++;
  if(L.deck[up[0]]==L.deck[up[1]]){S.got.push(L.deck[i]);up=[];show()}else timer=setTimeout(flat,1000);
  ui.store(S);text();if(S.got.length==L.set.length)ui.win(`All ${L.set.length} pairs in ${S.turns} turns${S.peeks?`, ${S.peeks} ${S.peeks==1?'peek':'peeks'}`:''}`)});
-function restart(){S={seed:fresh(),got:[],turns:0,peeks:0};up=[];clearTimeout(timer);L={n:L.n,...Monster.make(L.n,rng(S.seed))};ui.store(S);build()}
+function restart(){S=deal(L.n);up=[];clearTimeout(timer);L={n:L.n,...Monster.make(L.n,rng(S.seed))};ui.store(S);build()}
 function hint(){if(S.got.length==L.set.length)return;clearTimeout(timer);up=[];S.peeks++;ui.store(S);show(true);timer=setTimeout(flat,1100+L.set.length*70)}
 ui.start();
 }

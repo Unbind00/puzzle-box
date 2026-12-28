@@ -25,7 +25,7 @@ const ROUNDS=3;let L,T,next,r,round,phase,run=0,miss;
 const ui=kit({key:'changed-v1',back:'memory.html',tools:[['restart','New tray'],['hint','Look again']],help:'Study the tray for as long as you like, then cover it. One thing changes. Tap the place where it changed. Three changes finish a level.',open,restart,hint});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function open(n){L={n};deal()}
-function deal(){run++;r=rng(fresh());T=Tray.make(L.n,r);round=1;miss=0;
+function deal(){run++;r=rng(fresh());T=ui.fresh(()=>Tray.make(L.n,r),t=>t.cols+':'+t.slots.map(x=>x?x.k+'.'+x.c:'').join());round=1;miss=0;
  const W=T.cols*62+32,H=T.rows*62+32;svg.setAttribute('viewBox',`-2 -2 ${W+4} ${H+10}`);svg.style.maxWidth=W*1.9+'px';svg.style.maxHeight=H*1.9+'px';
  let ch='';for(let x=0;x<W;x+=26)for(let y=0;y<H+4;y+=26)if((x/26+y/26)%2==0)ch+=`<rect x="${x}" y="${y}" width="26" height="26"/>`;
  svg.innerHTML=`<defs><clipPath id="t"><rect width="${W}" height="${H}" rx="24"/></clipPath></defs><rect y="6" width="${W}" height="${H}" rx="24" fill="#6b3a14"/><rect width="${W}" height="${H}" rx="24" fill="#a8622a"/><rect x="10" y="10" width="${W-20}" height="${H-20}" rx="17" fill="#c98544"/><path d="M26 ${H*.3}H${W*.4}M${W*.5} ${H*.62}H${W-28}M34 ${H*.86}H${W*.45}" stroke="#b87338" stroke-width="3" stroke-linecap="round"/><g id="things"></g><g clip-path="url(#t)" pointer-events="none"><g id="cloth"><rect width="${W}" height="${H}" fill="#fff3ee"/><g fill="#d8412f">${ch}</g><path d="M0 ${H-3}H${W}" stroke="#a82a1c" stroke-width="6"/></g></g>`;

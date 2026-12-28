@@ -25,6 +25,12 @@ function kit(g){
   prompt:(t,f)=>{$('tools').hidden=true;$('next').hidden=false;$('next').textContent=t;act=f},
   play:()=>{$('tools').hidden=false;$('next').hidden=true},
   store:s=>{S.state=s;write()},
+  // For games that deal at random: deals again until it is one this player has never had. If a level has run out of
+  // new ones, extra goes up so the game can make it a little longer.
+  fresh:(deal,sig)=>{const k=g.key+'-seen';let seen=[];try{seen=JSON.parse(localStorage.getItem(k))||[]}catch{}
+   const had=new Set(seen);let d,h;for(let t=0;t<640;t++){d=deal(Math.floor(t/80));h=2166136261;for(const c of sig(d))h=Math.imul(h^c.charCodeAt(0),16777619);h=(h>>>0).toString(36);if(!had.has(h))break}
+   seen.push(h);try{localStorage.setItem(k,JSON.stringify(seen.slice(-6000)))}catch{}
+   return d},
   win:t=>{api.status(t);api.prompt('Next level',()=>api.go(S.level+1,false,true));if(!S.done.includes(S.level))S.done.push(S.level);write();
    if(g.maker)setTimeout(n=>S.level==n&&ahead(g.maker,n+1),450,S.level)},
   go:(n,keep,via)=>{S.level=n;if(!keep)S.state=null;$('title').textContent='Level '+n;

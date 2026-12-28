@@ -29,7 +29,7 @@ function open(n,_,via){L={n,...Echo.level(n)};deal();const rows=L.pads/L.cols;
  svg.setAttribute('viewBox',`0 0 ${L.cols*110+10} ${rows*110+10}`);svg.style.maxWidth=L.cols*210+'px';svg.style.maxHeight=rows*210+'px';
  svg.innerHTML=Array.from({length:L.pads},(_,i)=>`<g class="pad" data-i="${i}" role="button" tabindex="0" aria-label="${NAMES[i]} tile" transform="translate(${i%L.cols*110+60} ${(i/L.cols|0)*110+60})"><rect class="glow" x="-53" y="-53" width="106" height="106" rx="27" fill="none" stroke="#fff" stroke-width="6"/><rect class="rim" x="-47" y="-47" width="94" height="94" rx="22" fill="${COL[i]}" stroke="transparent" stroke-width="4"/>${mark(i,2.5)}</g>`).join('');
  if(via)watch(run);else ready()}
-function deal(){run++;tune=Echo.tune(L||{},rng(fresh()));len=L.start;at=0;miss=0;phase='idle';svg.classList.remove('go')}
+function deal(){run++;const base=Echo.level(L.n);[L.goal,tune]=ui.fresh(more=>{const goal=base.goal+more;return[goal,Echo.tune({...L,goal},rng(fresh()))]},d=>L.pads+':'+d[1].join());len=L.start;at=0;miss=0;phase='idle';svg.classList.remove('go')}
 function ready(){ui.status(`${L.goal} steps to remember by the end.`);ui.prompt('Start',()=>watch(run))}
 const light=async(i,ms,c='on')=>{const e=svg.children[i];e.classList.add(c);await wait(ms);e.classList.remove(c)};
 async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');for(const e of svg.children)e.classList.remove('on','no');ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status(`Watch: ${len} steps`);
