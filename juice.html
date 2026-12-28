@@ -74,7 +74,7 @@ function pour(i,j){
 function finish(){over=true;ui.win(`Cheers! Sorted in ${past.length} pours`)}
 function undo(){if(over||!past.length)return;cancelAnimationFrame(raf);g=past.pop();save();build()}
 function restart(){cancelAnimationFrame(raf);g=start.map(a=>[...a]);past=[];save();build()}
-function hint(){if(over)return;end();if(over)return;const k=JSON.stringify(g),s=plan.k==k?plan.s:Juice.solve(g);if(!s)return ui.status('I can\u2019t find a way out from here. Undo a few pours.');
+function hint(){if(over)return;end();if(over)return;const k=JSON.stringify(g),s=plan.k==k?plan.s:Juice.solve(g);if(!s)return ui.noHint('I can\u2019t find a way out from here. Undo a few pours.');
  // keep following one plan, so hints in a row never undo each other
  plan={k:JSON.stringify(Juice.pour(g,...s[0])),s:s.slice(1)};if(sel>=0){move(sel);sel=-1}pour(...s[0])}
 svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.g');if(x&&!e.button)tap(+x.dataset.i)});

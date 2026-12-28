@@ -29,15 +29,15 @@ function lay(){T=ui.fresh(more=>Flash.lay({...L,many:L.many+more},round,r),t=>L.
  let dots='';for(let c=0;c<L.cols*L.rows;c++)dots+=`<rect x="${c%L.cols*80+34}" y="${(c/L.cols|0)*80+34}" width="18" height="18" rx="9" fill="#d9604f"/>`;
  svg.innerHTML=dots+T.map((t,i)=>`<g class="n" data-i="${i}" role="button" tabindex="0" transform="translate(${t.c%L.cols*80+43} ${(t.c/L.cols|0)*80+43})"><rect x="-36" y="-32" width="72" height="72" rx="17" fill="#b8493a"/><rect class="f" x="-36" y="-36" width="72" height="72" rx="17" fill="#fff4ec"/><text y="14" font-size="40" fill="#3d100b">${t.v}</text></g>`).join('');label(false)}
 const label=on=>svg.querySelectorAll('.n').forEach((e,i)=>e.setAttribute('aria-label',on||e.classList.contains('done')?String(T[i].v):`Hidden number, row ${(T[i].c/L.cols|0)+1}, column ${T[i].c%L.cols+1}`));
-async function flash(id,again){if(id!==run)return;id=++run;phase='look';svg.classList.remove('go','show');ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status(again?'Take another look.':`Round ${round} of ${ROUNDS}: remember ${T.length} numbers.`);
+async function flash(id,again){if(id!==run)return;id=++run;phase='look';svg.classList.remove('go','show');ui.play();ui.tools(0,0);ui.hintOff(true);ui.status(again?'Take another look.':`Round ${round} of ${ROUNDS}: remember ${T.length} numbers.`);
  await ui.ready();if(id!==run)return;await wait(150);if(id!==run)return;svg.classList.add('show');label(true);await wait(L.time*T.length);if(id!==run)return;svg.classList.remove('show');label(false);
- phase='go';svg.classList.add('go');ui.tools(0,1);$('hint').disabled=false;ask()}
+ phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);ask()}
 const ask=()=>ui.status(at?`${at} of ${T.length} found`:'Now tap them, lowest first.');
 async function tap(i){if(phase!='go'||i<at)return;const e=svg.querySelector(`[data-i="${i}"]`);
  if(i==at){at++;e.classList.add('done');label(false);if(at<T.length)return ask();
   phase='idle';svg.classList.remove('go');if(round==ROUNDS)return ui.win(slips?'All three rounds done':'Perfect! Three rounds, no slips');
-  round++;ui.status('Got them all. Next round coming.');$('hint').disabled=true;const id=run;await wait(1000);if(id!==run)return;lay();return flash(id)}
- slips++;phase='idle';svg.classList.remove('go');$('hint').disabled=true;e.classList.add('bad');ui.status(`That was ${T[i].v}, but ${T[at].v} was next.`);const id=run;await wait(1300);if(id!==run)return;
+  round++;ui.status('Got them all. Next round coming.');ui.hintOff(true);const id=run;await wait(1000);if(id!==run)return;lay();return flash(id)}
+ slips++;phase='idle';svg.classList.remove('go');ui.hintOff(true);e.classList.add('bad');ui.status(`That was ${T[i].v}, but ${T[at].v} was next.`);const id=run;await wait(1300);if(id!==run)return;
  at=0;svg.querySelectorAll('.n').forEach(x=>x.classList.remove('bad','done'));flash(id,true)}
 svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.n');if(x&&!e.button)tap(+x.dataset.i)});
 svg.addEventListener('keydown',e=>{const x=e.target.closest('.n');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)tap(+x.dataset.i)}});

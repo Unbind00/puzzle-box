@@ -32,17 +32,17 @@ function deal(){run++;const base=Way.level(L.n);
  sit(path[0])}
 const sit=c=>{const[x,y]=xy(c);$('frog').style.transform=`translate(${x}px,${y}px)`},lit=(c,on)=>svg.children[c].classList.toggle('lit',on);
 const clear=()=>svg.querySelectorAll('.lily').forEach(e=>e.classList.remove('lit','bad'));
-async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');clear();ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status('Watch the frog.');svg.style.setProperty('--hop',L.hop*.0006+'s');
+async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');clear();ui.play();ui.tools(0,0);ui.hintOff(true);ui.status('Watch the frog.');svg.style.setProperty('--hop',L.hop*.0006+'s');
  sit(path[0]);lit(path[0],true);await ui.ready();if(id!==run)return;await wait(450);
  for(const c of path.slice(1)){if(id!==run)return;sit(c);lit(c,true);await wait(L.hop)}
  await wait(550);if(id!==run)return;clear();svg.style.setProperty('--hop','.3s');sit(path[0]);lit(path[0],true);await wait(320);if(id!==run)return;
- svg.style.setProperty('--hop','.14s');phase='go';svg.classList.add('go');miss=0;ui.tools(0,1);$('hint').disabled=false;ui.status(`Your turn. ${path.length-1} hops to the flower.`)}
+ svg.style.setProperty('--hop','.14s');phase='go';svg.classList.add('go');miss=0;ui.tools(0,1);ui.hintOff(false);ui.status(`Your turn. ${path.length-1} hops to the flower.`)}
 // true when the frog moved on
 function step(c){if(phase!='go'||path.slice(0,at+1).includes(c))return true;
  if(c==path[at+1]){at++;sit(c);lit(c,true);const left=path.length-1-at;
   if(!left){phase='idle';svg.classList.remove('go');ui.win(slips?`Home in ${at} hops`:`Home in ${at} hops, no slips`)}else ui.status(`${left} ${left==1?'hop':'hops'} to go`);return true}
  miss++;slips++;const e=svg.children[c],id=run;e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),450);
- if(miss>2){phase='idle';ui.status('Three slips. Watch the frog again.');$('hint').disabled=true;setTimeout(watch,1100,id)}else ui.status(`Splash! Not that one. ${3-miss} ${miss==2?'slip':'slips'} left.`);
+ if(miss>2){phase='idle';ui.status('Three slips. Watch the frog again.');ui.hintOff(true);setTimeout(watch,1100,id)}else ui.status(`Splash! Not that one. ${3-miss} ${miss==2?'slip':'slips'} left.`);
  return false}
 let drag=false,last=-1;
 const over=e=>{const x=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.lily');return x?+x.dataset.i:-1};

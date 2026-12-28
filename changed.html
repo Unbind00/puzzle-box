@@ -34,16 +34,16 @@ const cloth=on=>$('cloth').style.transform=on?'none':`translateY(-${T.rows*62+60
 function draw(s,ring=[]){$('things').innerHTML=s.map((t,i)=>{const x=i%T.cols*62+47,y=(i/T.cols|0)*62+47;
   return`<g class="slot" data-i="${i}" role="button" tabindex="0" aria-label="Row ${(i/T.cols|0)+1}, place ${i%T.cols+1}, ${t?NAMES[t.c]+' '+THINGS[t.k][0]:'empty'}" transform="translate(${x} ${y})"><rect class="hole" x="-29" y="-29" width="58" height="58" rx="14" fill="${ring.includes(i)?'#fff3cf':'#dba262'}" fill-opacity="${ring.includes(i)?1:.55}" ${ring.includes(i)?'stroke="#2f8f46" stroke-width="4"':''}/><g class="in">${t?`<ellipse cy="19" rx="16" ry="4" fill="#5a2f10" opacity=".3"/><g transform="scale(1.18)">${THINGS[t.k][1](COL[t.c])}</g>`:''}</g></g>`}).join('')}
 function study(){phase='study';svg.classList.remove('find');if(round==1)ui.status('Study the tray. Take your time.');ui.prompt(round==1?'Cover it':'Cover it again',cover)}
-async function cover(){const id=++run;phase='cover';ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status('Something is changing...');cloth(true);await wait(750);if(id!==run)return;
+async function cover(){const id=++run;phase='cover';ui.play();ui.tools(0,0);ui.hintOff(true);ui.status('Something is changing...');cloth(true);await wait(750);if(id!==run)return;
  next=Tray.change(T,L.n,r);draw(next.slots);await wait(550);if(id!==run)return;cloth(false);await wait(300);if(id!==run)return;find()}
-function find(){phase='find';svg.classList.add('find');ui.tools(0,1);$('hint').disabled=false;ui.status(`Change ${round} of ${ROUNDS}: tap where it happened.`)}
+function find(){phase='find';svg.classList.add('find');ui.tools(0,1);ui.hintOff(false);ui.status(`Change ${round} of ${ROUNDS}: tap where it happened.`)}
 press(i=>{if(phase!='find')return;
  if(!next.spots.includes(i)){miss++;ui.status('Nothing changed there. Keep looking.');const e=$('things').children[i].querySelector('.in');e.classList.remove('oops');void e.getBoundingClientRect();e.classList.add('oops');return}
  T.slots=next.slots;draw(T.slots,next.spots);svg.classList.remove('find');phase='idle';
  if(round==ROUNDS)return ui.win(`${next.say} ${miss?'Level done.':'Sharp eyes!'}`);
  round++;ui.status(next.say);study()});
 function restart(){deal()}
-async function hint(){if(phase!='find')return;const id=++run;phase='look';svg.classList.remove('find');ui.tools(0,0);$('hint').disabled=true;ui.status('This is how it was.');
+async function hint(){if(phase!='find')return;const id=++run;phase='look';svg.classList.remove('find');ui.tools(0,0);ui.hintOff(true);ui.status('This is how it was.');
  cloth(true);await wait(450);if(id!==run)return;draw(T.slots);cloth(false);await wait(2300);if(id!==run)return;cloth(true);await wait(450);if(id!==run)return;draw(next.slots);cloth(false);await wait(350);if(id!==run)return;find()}
 ui.start();
 }

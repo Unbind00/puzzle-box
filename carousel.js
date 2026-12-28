@@ -1,13 +1,23 @@
 // Carousel rules. Kept apart from the drawing so levels can be made and checked anywhere.
 // A position is just how many cases have left each chute: everything else follows from it.
 const Carousel={
+ // How many trolleys wait at once: two at first, then two or three. From level 15 every six levels in a row
+ // also have one level with a single trolley and one with four, never next to each other.
+ carts(n){
+  const r=rng(n*6607+5);if(n>32){r();r();r()}
+  const usual=n<10?2:r()<.5?2:3;if(n<15)return usual;
+  const k=n-15,s=rng((k/6|0)*7919+3),one=Math.floor(s()*5),far=[0,1,2,3,4].filter(i=>Math.abs(i-one)>1),four=far[Math.floor(s()*far.length)];
+  return k%6==one?1:k%6==four?4:usual;
+ },
  make(n){
   const r=rng(n*6607+5),late=n>32;
-  const K=late?6+Math.floor(r()*3):Math.min(8,3+Math.floor(n/4));
-  const M=Math.max(K,late?12+Math.floor(r()*5):Math.min(16,4+Math.floor(n*.4)));
-  const S=late?5+Math.floor(r()*2):Math.min(6,3+Math.floor(n/6));
-  const act=n<10?2:r()<.5?2:3,hide=n>14&&r()<.45;
-  const slack=(n<4?3:n<12?2:n<25?1:r()<.6?0:1)+(hide?1:0);
+  let K=late?6+Math.floor(r()*3):Math.min(8,3+Math.floor(n/4));
+  let M=Math.max(K,late?12+Math.floor(r()*5):Math.min(16,4+Math.floor(n*.4)));
+  let S=late?5+Math.floor(r()*2):Math.min(6,3+Math.floor(n/6));
+  if(n>9)r();const act=this.carts(n),hide=n>14&&r()<.45;
+  let slack=(n<4?3:n<12?2:n<25?1:r()<.6?0:1)+(hide?1:0);
+  if(act==1){K=Math.min(K,5);M=Math.min(M,10);S=Math.max(S,5)}
+  if(act==4){K=8;M=Math.min(18,M+4);S=6;slack=hide?1:0}
   for(;;){
    const carts=[];while(carts.length<M)carts.push(...shuffle([...Array(K).keys()],r).slice(0,M-carts.length));
    shuffle(carts,r);

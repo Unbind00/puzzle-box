@@ -51,7 +51,7 @@ $('ops').onclick=e=>{const b=e.target.closest('button');if(!b||over)return;if(se
 function undo(){if(over||!past.length)return;slots=past.pop().slots;sel=-1;op='';save();draw();text()}
 function restart(){slots=[...L.num];past=[];sel=-1;op='';save();draw();text()}
 function hint(){if(over)return;const s=plan.k==id()?plan.s:Make.reach(list(),L.target,slots.length,L.ops);
- if(!s||!s.length)return ui.status('I can\u2019t find a way from here. Undo a step.');
+ if(!s||!s.length)return ui.noHint('I can\u2019t find a way from here. Undo a step.');
  const[a,o,b]=s[0],i=slots.indexOf(a),j=slots.findIndex((v,k)=>v==b&&k!=i);join(i,o,j);plan={k:id(),s:s.slice(1)}}
 ui.start();
 }

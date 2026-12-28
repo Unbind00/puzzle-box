@@ -32,14 +32,14 @@ function open(n,_,via){L={n,...Echo.level(n)};deal();const rows=L.pads/L.cols;
 function deal(){run++;const base=Echo.level(L.n);[L.goal,tune]=ui.fresh(more=>{const goal=base.goal+more;return[goal,Echo.tune({...L,goal},rng(fresh()))]},d=>L.pads+':'+d[1].join());len=L.start;at=0;miss=0;phase='idle';svg.classList.remove('go')}
 function ready(){ui.status(`${L.goal} steps to remember by the end.`);ui.prompt('Start',()=>watch(run))}
 const light=async(i,ms,c='on')=>{const e=svg.children[i];e.classList.add(c);await wait(ms);e.classList.remove(c)};
-async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');for(const e of svg.children)e.classList.remove('on','no');ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status(`Watch: ${len} steps`);
+async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');for(const e of svg.children)e.classList.remove('on','no');ui.play();ui.tools(0,0);ui.hintOff(true);ui.status(`Watch: ${len} steps`);
  await ui.ready();if(id!==run)return;await wait(380);for(const i of tune.slice(0,len)){if(id!==run)return;await light(i,L.on);if(id!==run)return;await wait(L.on*.4)}
- if(id!==run)return;phase='go';svg.classList.add('go');ui.tools(0,1);$('hint').disabled=false;ui.status(`Your turn: 0 of ${len}`)}
+ if(id!==run)return;phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);ui.status(`Your turn: 0 of ${len}`)}
 press(async i=>{if(phase!='go')return;const id=run;
  if(i==tune[at]){light(i,190);at++;ui.status(`Your turn: ${at} of ${len}`);if(at<len)return;phase='idle';
   if(len==L.goal){svg.classList.add('go');return ui.win(miss?`Got all ${len} steps`:`Perfect! ${len} steps, no slips`)}
-  ui.status('Got it. One step longer now.');$('hint').disabled=true;len++;await wait(950);watch(id)}
- else{phase='idle';miss++;$('hint').disabled=true;ui.status('Not that one. Watch it again.');light(i,700,'no');await wait(250);if(id!==run)return;await light(tune[at],650);await wait(350);watch(id)}});
+  ui.status('Got it. One step longer now.');ui.hintOff(true);len++;await wait(950);watch(id)}
+ else{phase='idle';miss++;ui.hintOff(true);ui.status('Not that one. Watch it again.');light(i,700,'no');await wait(250);if(id!==run)return;await light(tune[at],650);await wait(350);watch(id)}});
 function restart(){deal();watch(run)}
 function hint(){if(phase=='go')watch(run)}
 ui.start();
