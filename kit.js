@@ -8,7 +8,8 @@ const MARK=['M0-8A8 8 0 1 1 0 8A8 8 0 1 1 0-8Z','M-7-7H7V7H-7Z','M0-8.5L9 7H-9Z'
 const mark=(c,s=1,x=0,y=0)=>`<path d="${MARK[c]}" transform="translate(${x} ${y}) scale(${s})" fill="${DARK.includes(c)?'#2a1a14':'#fff'}"/>`;
 
 // Works out a level early, while the player is still enjoying the last one, so Next level is instant.
-function ahead(o,n){if(!o.slow){o.slow=o.make;o.make=function(k){const v=this.next;this.next=null;return v&&v[0]==k?v[1]:this.slow(k)}}o.next=[n,o.slow(n)]}
+const EARLY=new WeakMap();
+function ahead(o,n){if(!EARLY.has(o)){const make=o.make;EARLY.set(o,{make,kept:null});o.make=function(k){const e=EARLY.get(o),v=e.kept;e.kept=null;return v&&v[0]==k?v[1]:make.call(o,k)}}const e=EARLY.get(o);e.kept=[n,e.make.call(o,n)]}
 // g: {key, back, pause(), open(level, saved, viaNext), undo(), restart(), hint(), tools: [[id, label], ...]}
 function kit(g){
  const T=g.tools||[['undo','Undo'],['restart','Restart'],['hint','Hint']];let act;
