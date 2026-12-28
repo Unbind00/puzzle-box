@@ -8,7 +8,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **Juice bar**: pour until every glass holds one juice
 - **Metro**: join matching stations and fill the whole map
 - **Loose ends**: turn rope pieces until every end is joined
-- **Parking jam** (being tested at `parking.html`, shown as coming soon): slide cars aside to free the red one
+- **Parking jam**: slide cars aside to free the red one
 
 ## Number Box
 
