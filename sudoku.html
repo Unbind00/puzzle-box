@@ -10,11 +10,11 @@
 #board g{cursor:pointer}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Sudoku grid"></svg><div id="pad"></div></main>
-<script src="kit.js"></script><script src="numbers.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="numbers.js"></script>
 <script>
 {
 const svg=$('board');let L,S,N,g,notes,past,sel,over,pen=false;
-const ui=kit({maker:Sudoku,key:'sudoku-v1',back:'number.html',help:'Fill every row, column and box with each number once. Turn on Notes to pencil in possible numbers.',open,undo,restart,hint});
+const ui=kit({maker:Sudoku,key:'sudoku-v1',back:'number.html',open,undo,restart,hint});
 const blank=()=>{g=[...L.clues];notes=g.map(()=>0)};
 function open(n,saved){
  L=Sudoku.make(n);N=L.N;S=Sudoku.shape(N);past=[];over=false;blank();sel=g.indexOf(0);pen=false;

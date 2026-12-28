@@ -21,11 +21,11 @@ main{gap:clamp(8px,2.2vh,20px)}
 #log{min-height:48px;text-align:center;font-size:16px;opacity:.92}
 </style></head><body>
 <main><div id="goal">Make<b id="target"></b></div><div id="nums"></div><div id="ops"></div><div id="log" aria-live="polite"></div></main>
-<script src="kit.js"></script><script src="numbers.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="numbers.js"></script>
 <script>
 {
 let L,slots,past,sel,op,over,plan;const SIGN={'+':'+','-':'\u2212','*':'\u00d7','/':'\u00f7'},WORD={'+':'plus','-':'minus','*':'times','/':'divided by'};
-const ui=kit({key:'make-v1',back:'number.html',help:'Tap a number, a sign, then another number to join them. Keep going until you make the target. You don\u2019t have to use every number.',open,undo,restart,hint});
+const ui=kit({key:'make-v1',back:'number.html',open,undo,restart,hint});
 const list=()=>slots.filter(v=>v!=null),id=()=>list().sort((a,b)=>a-b).join();
 function open(n,saved){L=Make.make(n);slots=[...L.num];past=[];over=false;sel=-1;op='';plan={k:id(),s:L.plan};
  if(saved){if(saved.slots.length!=slots.length||(saved.past.length&&saved.past[0].slots.join()!=slots.join()))throw 0;slots=saved.slots;past=saved.past}

@@ -10,11 +10,11 @@
 #board g{cursor:pointer}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Number grid"></svg></main>
-<script src="kit.js"></script><script src="numbers.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="numbers.js"></script>
 <script>
 {
 const svg=$('board');let L,N,m,past,over,at=-1; // marks: 0 none, 1 ringed to keep, 2 struck out
-const ui=kit({key:'cross-v1',back:'number.html',help:'Strike out numbers so what is left in every row and column adds up to its total. Tap once to strike, twice to ring a number you want to keep, three times to clear.',open,undo,restart,hint});
+const ui=kit({key:'cross-v1',back:'number.html',open,undo,restart,hint});
 function open(n,saved){L=Cross.make(n);N=L.N;m=Array(N*N).fill(0);past=[];over=false;at=-1;
  if(saved){if(saved.m.length!=N*N)throw 0;m=saved.m;past=saved.past||[]}
  const W=(N+1)*48+10;svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.style.maxWidth=W*1.75+'px';svg.style.maxHeight=W*1.75+'px';draw();text();check()}

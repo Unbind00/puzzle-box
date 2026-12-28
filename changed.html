@@ -14,7 +14,7 @@
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="What changed?"></svg></main>
-<script src="kit.js"></script><script src="memory.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="memory.js"></script>
 <script>
 {
 const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
@@ -22,7 +22,7 @@ const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
 const press=f=>{svg.addEventListener('pointerdown',e=>{const x=e.target.closest('[data-i]');if(x&&!e.button)f(+x.dataset.i)});
  svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-i]');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)f(+x.dataset.i)}})};
 const ROUNDS=3;let L,T,next,r,round,phase,run=0,miss;
-const ui=kit({key:'changed-v1',back:'memory.html',tools:[['restart','New tray'],['hint','Look again']],help:'Study the tray for as long as you like, then cover it. One thing changes. Tap the place where it changed. Three changes finish a level.',open,restart,hint});
+const ui=kit({key:'changed-v1',back:'memory.html',tools:[['restart','New tray'],['hint','Look again']],open,restart,hint});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function open(n){L={n};deal()}
 function deal(){run++;r=rng(fresh());T=ui.fresh(()=>Tray.make(L.n,r),t=>t.cols+':'+t.slots.map(x=>x?x.k+'.'+x.c:'').join());round=1;miss=0;

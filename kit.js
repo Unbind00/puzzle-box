@@ -9,16 +9,22 @@ const mark=(c,s=1,x=0,y=0)=>`<path d="${MARK[c]}" transform="translate(${x} ${y}
 
 // Works out a level early, while the player is still enjoying the last one, so Next level is instant.
 function ahead(o,n){if(!o.slow){o.slow=o.make;o.make=function(k){const v=this.next;this.next=null;return v&&v[0]==k?v[1]:this.slow(k)}}o.next=[n,o.slow(n)]}
-// g: {key, help, back, open(level, saved, viaNext), undo(), restart(), hint(), tools: [[id, label], ...]}
+// g: {key, back, pause(), open(level, saved, viaNext), undo(), restart(), hint(), tools: [[id, label], ...]}
 function kit(g){
  const T=g.tools||[['undo','Undo'],['restart','Restart'],['hint','Hint']];let act;
- document.body.insertAdjacentHTML('afterbegin',`<header><div><h1 id="title"></h1><a class="btn" href="${g.back||'color.html'}">Games</a><button id="levels">Levels</button></div><p id="status" aria-live="polite"></p></header>`);
- document.body.insertAdjacentHTML('beforeend',`<footer><div id="tools" style="grid-template-columns:repeat(${T.length},minmax(0,1fr))">${T.map(([i,t])=>`<button id="${i}">${t}</button>`).join('')}</div><button id="next" hidden>Next level</button></footer><dialog id="picker" aria-labelledby="ph"><div><h2 id="ph">Levels</h2><button id="close">Close</button></div><p>${g.help}</p><section id="list"></section></dialog>`);
+ document.body.insertAdjacentHTML('afterbegin',`<header><div><h1 id="title"></h1><a class="btn" href="${g.back||'color.html'}">Exit</a><button id="levels">Levels</button><button id="how" aria-label="How to play">?</button></div><p id="status" aria-live="polite"></p></header>`);
+ document.body.insertAdjacentHTML('beforeend',`<footer><div id="tools" style="grid-template-columns:repeat(${T.length},minmax(0,1fr))">${T.map(([i,t])=>`<button id="${i}">${t}</button>`).join('')}</div><button id="next" hidden>Next level</button></footer><dialog id="picker" aria-labelledby="ph"><div><h2 id="ph">Levels</h2><button id="close">Close</button></div><section id="list"></section></dialog>`);
+ const id=g.key.replace('-v1',''),[name,steps,done,tip]=HOW[id];
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="guide" aria-labelledby="gh"><div><i class="ico"><svg viewBox="-40 -40 80 80" aria-hidden="true"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="${ICONS[id].tile}" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>${ICONS[id].art}</svg></i><h2 id="gh"><small>How to play</small>${name}</h2></div><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><section><b>Level complete when</b>${done}</section><p>${tip}</p><button id="gotit">Got it</button></dialog>`);
  let S={level:1,done:[],state:null};
  try{const d=JSON.parse(localStorage.getItem(g.key));if(d)S={level:Math.max(1,Math.floor(+d.level)||1),done:Array.isArray(d.done)?d.done.filter(Number.isInteger):[],state:d.state||null}}catch{}
  const write=()=>{try{localStorage.setItem(g.key,JSON.stringify(S))}catch{}};
- const pick=$('picker'),hide=()=>pick.close?pick.close():pick.removeAttribute('open');
+ const pick=$('picker'),hide=()=>{pick.close?pick.close():pick.removeAttribute('open')};
+ // while a panel is open, games that play a pattern hold it and start it over afterwards
+ const isOpen=()=>document.querySelector('dialog[open]'),waiting=[],hold=()=>{g.pause&&g.pause()};
+ new MutationObserver(()=>{if(!isOpen())waiting.splice(0).forEach(f=>f())}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  const api={
+  ready:()=>isOpen()?new Promise(r=>waiting.push(r)):Promise.resolve(),
   status:t=>{if($('status').textContent!==t)$('status').textContent=t},
   tools:(u,r)=>{if($('undo'))$('undo').disabled=!u;$('restart').disabled=!r},
   // one big button in place of the tools, such as Start
@@ -44,7 +50,10 @@ function kit(g){
   const top=Math.max(60,...S.done,S.level)+20,done=new Set(S.done);
   $('list').innerHTML=Array.from({length:top},(_,i)=>`<button data-n="${i+1}" class="${done.has(i+1)?'done':''}"${i+1==S.level?' aria-current="true"':''} aria-label="Level ${i+1}${done.has(i+1)?', solved':''}">${i+1}</button>`).join('');
   if(pick.showModal)pick.showModal();else{pick.className='old';pick.setAttribute('open','')}
+  hold();
   $('list').querySelector('[aria-current]').scrollIntoView({block:'center'})};
+ const guide=$('guide'),shut=()=>guide.close?guide.close():guide.removeAttribute('open');
+ $('how').onclick=()=>{if(guide.showModal)guide.showModal();else{guide.className='old';guide.setAttribute('open','')}hold()};$('gotit').onclick=shut;guide.onclick=e=>{if(e.target==guide)shut()};
  $('close').onclick=hide;pick.onclick=e=>{if(e.target==pick)hide()};
  $('list').onclick=e=>{const n=+e.target.dataset.n;if(!n)return;hide();if(n!=S.level)api.go(n)};
  document.addEventListener('contextmenu',e=>e.preventDefault());

@@ -11,11 +11,11 @@
 #stage{touch-action:manipulation}
 </style></head><body>
 <main><svg id="stage" role="group" aria-label="Glasses of juice"></svg></main>
-<script src="kit.js"></script><script src="juice.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="juice.js"></script>
 <script>
 {
 const svg=$('stage'),W=46,U=33,H=4*U+12;let g,start,past,sel=-1,over,n,els=[],pos=[],anim=null,raf=0,plan={};
-const ui=kit({key:'juice-v1',help:'Tap a glass, then tap where to pour it. Juice only goes onto the same color, or into an empty glass. Finish with one juice in each glass.',open,undo,restart,hint});
+const ui=kit({key:'juice-v1',open,undo,restart,hint});
 const names=['red','blue','yellow','green','purple','orange','teal','pink','brown','lime','cream','grey'];
 function open(l,saved){
  n=l;start=Juice.make(l);g=start.map(a=>[...a]);past=[];

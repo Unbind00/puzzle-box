@@ -11,7 +11,7 @@
 #stage{touch-action:manipulation}
 </style></head><body>
 <main><svg id="stage" role="group" aria-label="Baggage carousel"></svg></main>
-<script src="kit.js"></script><script src="carousel.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="carousel.js"></script>
 <script>
 {
 // The belt runs clockwise round a rounded rectangle.
@@ -29,7 +29,7 @@ const bag=c=>c<0?`<path d="M-8-15V-21H8V-15" fill="none" stroke="#77706a" stroke
  `<path d="M-8-15V-21H8V-15" fill="none" stroke="#efe6d6" stroke-width="4"/><rect x="-22" y="-16" width="44" height="37" rx="8" fill="${COL[c]}"/><path d="M-16-16V21M16-16V21" stroke="${shade}" stroke-width="5"/><path d="M-14-13H14" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>${mark(c,.95,0,8)}`;
 const cartArt=c=>`<path d="M-38-30H-46" stroke="#efe6d6" stroke-width="5" stroke-linecap="round"/><rect x="-39" y="-34" width="78" height="54" rx="10" fill="${COL[c]}"/><rect x="-33" y="-10" width="66" height="25" rx="6" fill="rgba(0,0,0,.32)"/><circle cx="-23" cy="25" r="7" fill="#efe6d6"/><circle cx="23" cy="25" r="7" fill="#efe6d6"/><circle cx="-23" cy="25" r="2.5" fill="#1c1a17"/><circle cx="23" cy="25" r="2.5" fill="#1c1a17"/>${mark(c,1,0,-22)}`;
 const svg=$('stage');let L,p,taps,trays,carts,q,off=0,last=0,over,seen,G={},run=0;
-const ui=kit({maker:Carousel,key:'carousel-v1',help:'Tap a chute to send its front case onto the carousel. Trolleys load three cases of their own color. Don\u2019t let every tray fill up.',open,undo,restart,hint});
+const ui=kit({maker:Carousel,key:'carousel-v1',open,undo,restart,hint});
 
 function open(n,saved){
  L=Carousel.make(n);p=L.stacks.map(()=>0);taps=[];seen=new Set();

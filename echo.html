@@ -15,7 +15,7 @@
 .go .pad{opacity:.82}.go .pad.on{opacity:1}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Echo"></svg></main>
-<script src="kit.js"></script><script src="memory.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="memory.js"></script>
 <script>
 {
 const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
@@ -23,7 +23,7 @@ const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
 const press=f=>{svg.addEventListener('pointerdown',e=>{const x=e.target.closest('[data-i]');if(x&&!e.button)f(+x.dataset.i)});
  svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-i]');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)f(+x.dataset.i)}})};
 let L,tune,len,at,phase,run=0,miss;
-const ui=kit({key:'echo-v1',back:'memory.html',tools:[['restart','New pattern'],['hint','Watch again']],help:'Watch the tiles light up, then tap them in the same order. The pattern gets one step longer each round.',open,restart,hint});
+const ui=kit({pause(){if(phase=='watch')watch(run)},key:'echo-v1',back:'memory.html',tools:[['restart','New pattern'],['hint','Watch again']],open,restart,hint});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function open(n,_,via){L={n,...Echo.level(n)};deal();const rows=L.pads/L.cols;
  svg.setAttribute('viewBox',`0 0 ${L.cols*110+10} ${rows*110+10}`);svg.style.maxWidth=L.cols*210+'px';svg.style.maxHeight=rows*210+'px';
@@ -33,7 +33,7 @@ function deal(){run++;const base=Echo.level(L.n);[L.goal,tune]=ui.fresh(more=>{c
 function ready(){ui.status(`${L.goal} steps to remember by the end.`);ui.prompt('Start',()=>watch(run))}
 const light=async(i,ms,c='on')=>{const e=svg.children[i];e.classList.add(c);await wait(ms);e.classList.remove(c)};
 async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');for(const e of svg.children)e.classList.remove('on','no');ui.play();ui.tools(0,0);$('hint').disabled=true;ui.status(`Watch: ${len} steps`);
- await wait(380);for(const i of tune.slice(0,len)){if(id!==run)return;await light(i,L.on);if(id!==run)return;await wait(L.on*.4)}
+ await ui.ready();if(id!==run)return;await wait(380);for(const i of tune.slice(0,len)){if(id!==run)return;await light(i,L.on);if(id!==run)return;await wait(L.on*.4)}
  if(id!==run)return;phase='go';svg.classList.add('go');ui.tools(0,1);$('hint').disabled=false;ui.status(`Your turn: 0 of ${len}`)}
 press(async i=>{if(phase!='go')return;const id=run;
  if(i==tune[at]){light(i,190);at++;ui.status(`Your turn: ${at} of ${len}`);if(at<len)return;phase='idle';

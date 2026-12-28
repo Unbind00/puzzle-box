@@ -16,7 +16,7 @@
 @keyframes hop{45%{transform:scale(1.13)}}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Pairs"></svg></main>
-<script src="kit.js"></script><script src="memory.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script><script src="memory.js"></script>
 <script>
 {
 const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
@@ -24,7 +24,7 @@ const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
 const press=f=>{svg.addEventListener('pointerdown',e=>{const x=e.target.closest('[data-i]');if(x&&!e.button)f(+x.dataset.i)});
  svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-i]');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)f(+x.dataset.i)}})};
 let L,S,up,timer;
-const ui=kit({key:'pairs-v1',back:'memory.html',tools:[['restart','Shuffle'],['hint','Peek']],help:'Turn over two cards at a time to find the matching monsters. Peek shows every card for a moment.',open,restart,hint});
+const ui=kit({key:'pairs-v1',back:'memory.html',tools:[['restart','Shuffle'],['hint','Peek']],open,restart,hint});
 const deal=n=>({seed:ui.fresh(()=>fresh(),s=>{const m=Monster.make(n,rng(s));return m.deck.map(i=>Object.values(m.set[i]).join('')).join()}),got:[],turns:0,peeks:0});
 function open(n,saved){S=saved||deal(n);L={n,...Monster.make(n,rng(S.seed))};if(S.got.some(i=>!(i<L.set.length)))throw 0;up=[];clearTimeout(timer);build()}
 function build(){svg.setAttribute('viewBox',`0 0 ${L.cols*84+4} ${L.rows*84+4}`);svg.style.maxWidth=L.cols*130+'px';svg.style.maxHeight=L.rows*130+'px';

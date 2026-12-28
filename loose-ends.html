@@ -21,7 +21,7 @@
 .won .t{cursor:default}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Puzzle board"></svg></main>
-<script src="kit.js"></script>
+<script src="icons.js"></script><script src="how.js"></script><script src="kit.js"></script>
 <script>
 {
 const KEY='loose-ends-v1';
@@ -81,7 +81,7 @@ function piece(m){
 
 
 let S,G,past,won,wonAt=0;const board=$('board');
-const ui=kit({key:KEY,help:'Tap a piece to turn it. Hold a piece to pin it in place.',open,undo,restart,hint});
+const ui=kit({key:KEY,open,undo,restart,hint});
 const look=n=>LOOKS[Math.floor((n-1)/10)%LOOKS.length];
 const label=i=>{const a=turn(G.m[i],S.rot[i]);return`Row ${(i/G.w|0)+1}, column ${i%G.w+1}, opens ${['up','right','down','left'].filter((_,b)=>a>>b&1).join(', ')}${S.pins.includes(i)?', pinned':''}`};
 function open(n,saved){
