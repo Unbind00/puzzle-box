@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Critter Chomp</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css">
+<style>
+@font-face{font-family:Digits;font-weight:900;font-display:swap;src:url(../../../shared/fonts/nunito-latin-900-normal.woff2) format('woff2')}
+:root{--bg:#93dcc6;--ink:#0c3a33;--band:#0d4238;--bandink:#dcfff3;--btn:#0d4238;--btnink:#e6fff7;--hit:#ffd45c}
+#stage{touch-action:manipulation}
+.tap{cursor:pointer;outline:none}
+.tap:focus-visible .ring{stroke:var(--hit);stroke-width:4}
+</style></head><body>
+<main><svg id="stage" role="group" aria-label="Candy picture and critters"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="candy.js"></script><script src="levels.js"></script><script src="rules.js"></script>
+<script>
+{
+const NS='http://www.w3.org/2000/svg',el=(h,p)=>{const g=document.createElementNS(NS,'g');g.innerHTML=h;p.append(g);return g};
+// each color: name, light, dark, and what grows on that critter's head
+const LINE='#1d2b2a',KIND={
+ b:['blue','#3f8cf0','#2461b8','M-9-17C-13-27-7-31-6-25M9-17C13-27 7-31 6-25'],o:['orange','#ff8a2b','#c65a0c','M-15-10L-17-23L-6-17ZM15-10L17-23L6-17Z'],
+ w:['cream','#fff3dc','#d9bf93','M0-16V-25M-5-16L-9-23M5-16L9-23'],k:['plum','#54306e','#351a4a','M-12-13Q-20-20-14-27Q-13-20-5-17ZM12-13Q20-20 14-27Q13-20 5-17Z'],
+ r:['red','#ee4545','#ad2424','M0-16Q-7-27 1-29Q7-24 0-16Z'],g:['green','#3dbb5f','#1f8240','M0-16C-12-18-12-28-3-27C0-26 0-20 0-16C0-22 4-28 10-26C12-20 6-16 0-16Z'],
+ y:['yellow','#ffcf33','#cf9608','M-11-14L-10-25L-4-18L0-27L4-18L10-25L11-14Z'],p:['pink','#f77fb8','#c24a86','M-13-12C-24-14-20-28-9-19ZM13-12C24-14 20-28 9-19Z']};
+const art=(c,n)=>{
+ if(!c)return`<ellipse cy="20" rx="17" ry="4" fill="#0c3a33" opacity=".22"/><path d="M-19 4C-19-12-11-19 0-19S19-12 19 4S12 19 0 19S-19 18-19 4Z" fill="#7f968f" stroke="#2c4a43" stroke-width="2.5"/><text y="9" text-anchor="middle" font-family="Sniglet" font-weight="800" font-size="26" fill="#fff">?</text>`;
+ const[,a,d,top]=KIND[c],thin=c=='w'||c=='b',dark=c=='w'||c=='y',foot=x=>`<ellipse cx="${x}" cy="18" rx="6" ry="3.8" fill="${d}" stroke="${LINE}" stroke-width="2.3"/>`,eye=x=>`<circle cx="${x}" cy="-7" r="5.2" fill="#fff" stroke="${LINE}" stroke-width="1.6"/>`;
+ return`<ellipse cy="20" rx="17" ry="4" fill="#0c3a33" opacity=".25"/>${foot(-8)+foot(8)}<path d="${top}" fill="${thin?'none':d}" stroke="${LINE}" stroke-width="${thin?5:2.5}" stroke-linecap="round" stroke-linejoin="round"/>${thin?`<path d="${top}" fill="none" stroke="${d}" stroke-width="2.2" stroke-linecap="round"/>`:''}
+ <path d="M-19 3C-19-12-11-18 0-18S19-12 19 3S12 18 0 18S-19 17-19 3Z" fill="${a}" stroke="${LINE}" stroke-width="2.5"/><path d="M-13-6C-11-12-6-14-2-14" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>${eye(-6.5)+eye(6.5)}<g class="look"><circle cx="-6.5" cy="-7" r="2.6" fill="${LINE}"/><circle cx="6.5" cy="-7" r="2.6" fill="${LINE}"/></g>
+ <text class="n" y="13.5" text-anchor="middle" font-family="Digits,Nunito" font-weight="900" font-size="17" fill="${dark?'#4a3210':'#fff'}"${dark?'':` stroke="${d}" stroke-width="3" paint-order="stroke" stroke-linejoin="round"`}>${n}</text>`};
+const svg=$('stage'),W=264,X=63,Y=43,SPOT=384,FRONT=455;
+let L,g,past,over,K,PATH,G={},cells,crew,fx,run=0,last=0,part=0,PACE;
+// new twists, explained on a card the first time a player meets one. The pictures are in shared/twists.js
+const NEWS={
+ hide:{name:'Mystery critters',text:'A \u201c?\u201d shows its color when it reaches the front.',on:L=>L.lanes.flat().some(c=>c.hide)},
+ 21:{name:'Linked critters',text:'They go together, and each keeps a spot until both are full.',on:L=>L.lanes.flat().some(c=>c.tie)},
+ 25:{name:'Wrapped candy',text:'It takes two bites. The first only takes the wrapper off.',on:L=>L.cells.some(c=>c>='A'&&c<='Z')},
+ 35:{name:'Walls',text:'Eat the candy beside them to break them.',on:L=>L.cells.some(c=>c>='1'&&c<='3')},
+ 45:{name:'Big blocks',text:'The number is how many bites they need.',on:L=>(L.bars||[]).length>0}};
+const ui=kit({news:NEWS,hard:Chomp.hard,maker:Chomp,key:'chomp-v1',open,undo,restart,hint});
+
+function open(n,saved){
+ L=Chomp.make(n);L.lv=n;g=Chomp.start(L);past=[];
+ if(saved){const s=unpack(saved.g),sum=x=>Chomp.total(L,x),ammo=x=>[...x.spots,...x.w].reduce((a,c)=>a+(c?c.n:0),0)+L.lanes.reduce((a,l,i)=>a+l.slice(x.lanes[i]).reduce((b,c)=>b+c.n,0),0);
+  if(s.b.length!=g.b.length||s.spots.length!=L.spots||s.lanes.length!=L.lanes.length||sum(s)!=ammo(s)||s.bars.length!=g.bars.length||s.b.some((c,i)=>{const o=L.cells[i];return c!='.'&&c!=o&&c!=o.toLowerCase()&&!(c>='1'&&c<=o&&o<='3')}))throw 0;
+  g=s;past=(saved.past||[]).map(unpack)}
+ build();ui.meet(L);
+}
+// where step t of a walk is, including the hop onto the path and the parts of a step in between
+function where(x,t){
+ if(t<0){const u=Math.min(1,Math.max(0,(t-x.t0)/-x.t0)),[a,b]=x.from.at||home(x.from),[c,d]=PATH[0];return[a+(c-a)*u,b+(d-b)*u-Math.sin(u*Math.PI)*26]}
+ const i=Math.min(PATH.length-1,Math.floor(t)),j=Math.min(PATH.length-1,i+1),u=t-i;return[PATH[i][0]+(PATH[j][0]-PATH[i][0])*u,PATH[i][1]+(PATH[j][1]-PATH[i][1])*u]}
+const laneX=i=>195+(i-(L.lanes.length-1)/2)*(L.lanes.length>3?88:104),spotX=i=>195+(i-(L.spots-1)/2)*58;
+const home=f=>'spot'in f?[spotX(f.spot),SPOT+2]:[laneX(f.lane),FRONT];
+function build(){
+ const N=L.n;K=W/N;over=false;fx=[];part=0;crew=new Map();
+ PACE=3500/(4*N+4); // milliseconds a step: a full walk takes about three and a half seconds
+ const lo=-26,hi=W+26,mid=i=>i*K+K/2,c=15;
+ PATH=[];for(let i=0;i<N;i++)PATH.push([mid(i),hi]);PATH.push([W+c,W+c]);for(let i=N-1;i>=0;i--)PATH.push([hi,mid(i)]);PATH.push([W+c,-c]);
+ for(let i=N-1;i>=0;i--)PATH.push([mid(i),lo]);PATH.push([-c,-c]);for(let i=0;i<N;i++)PATH.push([lo,mid(i)]);PATH.push([-c,W+c]);
+ PATH=PATH.map(([x,y])=>[x+X,y+Y-3]);
+ const R=`M${X-6} ${Y-26}H${X+W+6}Q${X+W+26} ${Y-26} ${X+W+26} ${Y-6}V${Y+W+6}Q${X+W+26} ${Y+W+26} ${X+W+6} ${Y+W+26}H${X-6}Q${X-26} ${Y+W+26} ${X-26} ${Y+W+6}V${Y-6}Q${X-26} ${Y-26} ${X-6} ${Y-26}Z`;
+ svg.setAttribute('viewBox','0 0 390 568');svg.style.maxWidth=390*1.4+'px';
+ svg.innerHTML=`<path d="${R}" fill="none" stroke="#0d4238" stroke-width="42"/><path d="${R}" fill="none" stroke="#f0c98d" stroke-width="36"/><path d="${R}" fill="none" stroke="#d9a75f" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/><rect x="${X-6}" y="${Y-6}" width="${W+12}" height="${W+12}" rx="4" fill="#0d4238"/><rect x="${X-2}" y="${Y-2}" width="${W+4}" height="${W+4}" rx="6" fill="#e9fbf4"/>`;
+ G.dots=el('',svg);G.candy=el('',svg);G.spots=el('',svg);G.lanes=el('',svg);G.bars=el('',svg);G.crew=el('',svg);G.fly=el('',svg);for(const k of['bars','crew','fly'])G[k].setAttribute('pointer-events','none');
+ let dots='';for(let i=0;i<N*N;i++)dots+=`<circle cx="${X+(i%N+.5)*K}" cy="${Y+(Math.floor(i/N)+.5)*K}" r="${Math.min(1.8,K*.09)}" fill="#9ccfc0"/>`;G.dots.innerHTML=dots;
+ cells=L.cells.map((c,i)=>{const e=el('',G.candy);e.setAttribute('transform',`translate(${X+i%N*K} ${Y+Math.floor(i/N)*K})`);return e});
+ // big blocks lie over their squares
+ G.blocks=L.bars.map(x=>{const i=x.cells[0],e=el(block(x),G.candy);e.setAttribute('transform',`translate(${X+i%N*K} ${Y+Math.floor(i/N)*K})`);return e});
+ G.spots.innerHTML=g.spots.map((_,i)=>`<g class="tap" data-spot="${i}" role="button" tabindex="0"><rect class="ring" x="${spotX(i)-25}" y="${SPOT-20}" width="50" height="46" rx="13" fill="#0d4238" fill-opacity=".2" stroke="#0d4238" stroke-width="2.5"/><rect x="${spotX(i)-29}" y="${SPOT-23}" width="58" height="52" fill="transparent"/></g>`).join('');
+ G.lanes.innerHTML=`<rect x="8" y="417" width="374" height="149" rx="22" fill="#0d4238"/>`+L.lanes.map((_,i)=>`<g class="tap" data-lane="${i}" role="button" tabindex="0"><rect class="ring" x="${laneX(i)-34}" y="423" width="68" height="60" rx="17" fill="#dcfff3"/><rect x="${laneX(i)-43}" y="418" width="86" height="147" fill="transparent"/><text class="more" x="${laneX(i)+25}" y="562" font-family="Digits,Nunito" font-weight="900" font-size="13" fill="#9fd9c7"></text></g>`).join('');
+ lineUp(true);text();if(Chomp.won(g))finish();wake();
+}
+const f2=v=>(v*K).toFixed(2);
+// a wrapped candy, a piece of wall, or a plain candy
+const wrapped=(c,a,d)=>`<path d="M${f2(.04)} ${f2(.16)}L${f2(.3)} ${f2(.5)}L${f2(.04)} ${f2(.84)}ZM${f2(.96)} ${f2(.16)}L${f2(.7)} ${f2(.5)}L${f2(.96)} ${f2(.84)}Z" fill="${d}" stroke="${LINE}" stroke-width="${f2(.055)}" stroke-linejoin="round"/><circle cx="${f2(.5)}" cy="${f2(.5)}" r="${f2(.33)}" fill="${a}" stroke="${LINE}" stroke-width="${f2(.065)}"/><path d="M${f2(.36)} ${f2(.68)}L${f2(.62)} ${f2(.27)}M${f2(.52)} ${f2(.74)}L${f2(.74)} ${f2(.4)}" stroke="${c=='W'?d:'#fff'}" stroke-width="${f2(.085)}" stroke-linecap="round"/>`;
+const stone=c=>`<rect x=".5" y=".5" width="${K-1}" height="${K-1}" rx="${f2(.12)}" fill="${c>1?'#56646b':'#7d8c93'}" stroke="${LINE}" stroke-width="${f2(.07)}"/><path d="M${f2(.14)} ${f2(.18)}H${f2(.86)}" stroke="#fff" stroke-opacity=".35" stroke-width="${f2(.1)}" stroke-linecap="round"/>`+(c>1?`<text x="${f2(.5)}" y="${f2(.82)}" text-anchor="middle" font-family="Digits,Nunito" font-weight="900" font-size="${f2(.72)}" fill="#fff">${c}</text>`:`<path d="M${f2(.62)} ${f2(.1)}L${f2(.42)} ${f2(.42)}L${f2(.62)} ${f2(.56)}L${f2(.4)} ${f2(.92)}M${f2(.42)} ${f2(.42)}L${f2(.14)} ${f2(.56)}" fill="none" stroke="${LINE}" stroke-width="${f2(.08)}" stroke-linejoin="round"/>`);
+const block=x=>{const[,a,d]=KIND[x.c],w=x.w*K,h=x.h*K,dark=x.c=='w'||x.c=='y',z=Math.min(K*1.25,Math.min(w,h)*.8);return`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="${f2(.3)}" fill="${d}" stroke="${LINE}" stroke-width="2"/><rect x="2" y="2" width="${w-4}" height="${h-4-K*.16}" rx="${f2(.26)}" fill="${a}"/><path d="M${K*.35} ${K*.28}H${w-K*.35}" stroke="#fff" stroke-opacity=".6" stroke-width="${f2(.12)}" stroke-linecap="round"/><text class="k" x="${w/2}" y="${h/2+z*.36}" text-anchor="middle" font-family="Digits,Nunito" font-weight="900" font-size="${z}" fill="${dark?'#4a3210':'#fff'}"${dark?'':` stroke="${d}" stroke-width="${z*.17}" paint-order="stroke" stroke-linejoin="round"`}></text>`};
+const candy=c=>{if(c<='3')return stone(+c);if(!KIND[c.toLowerCase()])return'';const[,a,d]=KIND[c.toLowerCase()],s=K-1.6,r=K*.25;if(c<'a')return wrapped(c,a,d);return`<rect x=".8" y=".8" width="${s}" height="${s}" rx="${r}" fill="${d}"/><rect x=".8" y=".8" width="${s}" height="${s-K*.125}" rx="${r}" fill="${a}"/><path d="M${K*.23} ${K*.25}H${K*.5}" stroke="#fff" stroke-opacity="${c=='w'?.95:.6}" stroke-width="${K*.12}" stroke-linecap="round"/>`};
+// Gives every critter its place. now puts them straight there instead of letting them shuffle over.
+function lineUp(now){
+ const N=L.n;cells.forEach((e,i)=>{const c=g.b[i],was=e.shown;if(was===c)return;e.shown=c;
+  // walls crumble when they go and crack when they are only hit
+  if(!now&&was>='1'&&was<='3'&&c<was){const x=X+(i%N+.5)*K,y=Y+(Math.floor(i/N)+.5)*K;fx.push({f:crumble,t:0,ms:c=='.'?420:220,big:c=='.',x,y,el:el('',G.fly)})}
+  if(c!='.')e.innerHTML=candy(c);e.style.display=c=='.'?'none':''});
+ G.blocks.forEach((e,i)=>{const k=g.bars[i];if(e.k===k)return;const was=e.k;e.k=k;e.style.display=k?'':'none';e.querySelector('.k').textContent=k;
+  if(!now&&was&&!k){const x=L.bars[i];for(const q of x.cells)fx.push({f:crumble,t:0,ms:460,big:1,color:KIND[x.c][1],x:X+(q%N+.5)*K,y:Y+(Math.floor(q/N)+.5)*K,el:el('',G.fly)})}});
+ const seen=new Set(),put=(c,x,y,s,o,show=true)=>{seen.add(c.id);let a=crew.get(c.id);if(!a){a={el:el('',G.crew),x,y,s:o?s:s*.8,o:0};crew.set(c.id,a);if(now)a.o=o}
+  const k=show?c.c:'';if(a.k!==k){a.k=k;a.el.innerHTML='<g class="b">'+art(k,c.n)+'</g>';a.n=c.n}if(show&&a.n!=c.n){a.n=c.n;a.el.querySelector('.n').textContent=c.n}
+  a.tx=x;a.ty=y;a.ts=s;a.to=o;a.walk=null;if(now){a.x=x;a.y=y;a.s=s;a.o=o}return a};
+ L.lanes.forEach((l,i)=>{for(let j=Math.min(l.length,g.lanes[i]+4)-1;j>=g.lanes[i];j--){const d=j-g.lanes[i],c=l[j];
+   const a=put(c,laneX(i),d?479+d*33-(d>1?2:0):FRONT,[1.12,.8,.7,.6][d],[1,1,.75,0][d],!d||!c.hide);if(d==3)a.ty=560;a.el.parentNode==G.crew&&d&&G.crew.prepend(a.el)}
+  const t=G.lanes.querySelectorAll('.more')[i],m=l.length-g.lanes[i]-3;t.textContent=m>0?'+'+m:''});
+ g.spots.forEach((c,i)=>{if(c)put(c,spotX(i),SPOT+2,.92,1)});
+ for(const x of g.w){const a=put(x,0,0,.98,1);a.walk=x;const[px,py]=where(x,x.t);a.tx=px;a.ty=py;if(now||a.x==0){a.x=px;a.y=py}}
+ for(const[id,a]of crew)if(!seen.has(id)){crew.delete(id);if(now)a.el.remove();else{a.gone=1;fx.push({a,t:0,f:pop})}}
+ // yellow bars between linked pairs, wherever they are
+ G.pairs=[];const by={},add=c=>{if(c&&c.tie)(by[c.tie]??=[]).push(c.id)};L.lanes.forEach((l,i)=>l.slice(g.lanes[i],g.lanes[i]+3).forEach(add));g.spots.forEach(add);g.w.forEach(add);for(const k in by)if(by[k].length==2)G.pairs.push(by[k]);
+ label();wake();
+}
+function label(){
+ G.spots.querySelectorAll('.tap').forEach((e,i)=>{const c=g.spots[i];e.setAttribute('aria-label',c?`Waiting: ${KIND[c.c][0]}, can eat ${c.n}`:'Empty waiting spot')});
+ G.lanes.querySelectorAll('.tap').forEach((e,i)=>{const c=Chomp.front(L,g,i);e.setAttribute('aria-label',c?`Line ${i+1}: ${KIND[c.c][0]}, can eat ${c.n}${c.tie?', linked':''}`:`Line ${i+1}, empty`)})}
+// little animations: each f gets its record and how far along it is, 0 to 1
+const pop=(q,u)=>{q.a.el.setAttribute('transform',`translate(${q.a.x} ${q.a.y-u*16}) scale(${q.a.s*(1+u*.5)})`);q.a.el.setAttribute('opacity',1-u);if(u>=1)q.a.el.remove()};
+const crumble=(q,u)=>{if(!q.bits)q.bits=[[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.3]].slice(0,q.big?5:3).map(([a,b])=>`<rect x="-2.500" y="-2.500" width="5" height="5" rx="1.500" fill="${q.color||'#7d8c93'}" stroke="${LINE}" stroke-width=".8" data-a="${a}" data-b="${b}"/>`).join(''),q.el.innerHTML=q.bits;
+ for(const e of q.el.children)e.setAttribute('transform',`translate(${q.x+e.dataset.a*(3+u*12)} ${q.y+e.dataset.b*(3+u*10)+u*u*16}) rotate(${u*140*e.dataset.a})`);q.el.setAttribute('opacity',1-u*u);if(u>=1)q.el.remove()};
+const nibble=(q,u)=>{const v=u*u,x=q.x+(q.a.x-q.x)*v,y=q.y+(q.a.y+4-q.y)*v;q.el.setAttribute('transform',`translate(${x} ${y}) scale(${1-.7*v}) translate(${-K/2} ${-K/2})`);if(u>=1){q.el.remove();q.a.bump=1}};
+function ate(x,i){
+ const a=crew.get(x.id),n=L.n,was=L.cells[i],paper=g.b[i]!='.'&&was<'a',part=!KIND[was.toLowerCase()];if(!a)return;
+ a.n=x.n;a.el.querySelector('.n').textContent=x.n;
+ const e=el(paper?`<path d="M${K*.2} ${K*.3}L${K*.8} ${K*.2}L${K*.7} ${K*.8}L${K*.25} ${K*.7}Z" fill="#fff" stroke="${LINE}" stroke-width="1"/>`:part?`<circle cx="${K/2}" cy="${K/2}" r="${K*.3}" fill="${KIND[x.c][1]}" stroke="${LINE}" stroke-width="1"/>`:candy(x.c),G.fly);fx.push({f:nibble,a,el:e,t:0,x:X+(i%n+.5)*K,y:Y+(Math.floor(i/n)+.5)*K,ms:170});
+ }
+// someone is full and goes home
+function full(x){const a=crew.get(x.id);if(!a)return;crew.delete(x.id);a.walk=null;a.tx=a.x;a.ty=a.y;fx.push({f:pop,a,t:-170,ms:260})}
+function tick(){
+ Chomp.step(L,g,ate,full);
+ if(Chomp.won(g)){lineUp();finish();return}
+ if(g.w.length)for(const x of g.w){const a=crew.get(x.id);if(a)a.walk=x}
+ lineUp();
+ if(!g.w.length){save();text()}
+}
+function wake(){if(!run){last=0;run=requestAnimationFrame(frame)}}
+function frame(now){
+ run=0;const dt=last?Math.min(60,now-last):16;last=now;let busy=false;
+ if(g.w.length&&!over){busy=true;part+=dt/PACE;while(part>=1&&g.w.length){part--;tick()}if(!g.w.length)part=0}
+ for(const a of crew.values()){
+  if(a.walk){const[x,y]=where(a.walk,a.walk.t+part);a.x=x;a.y=y;a.s+=(.98-a.s)*.2;a.o=1}
+  else{const k=1-Math.pow(.985,dt);a.x+=(a.tx-a.x)*k;a.y+=(a.ty-a.y)*k;a.s+=(a.ts-a.s)*k;a.o+=(a.to-a.o)*k;if(Math.abs(a.tx-a.x)+Math.abs(a.ty-a.y)>.3||Math.abs(a.to-a.o)>.02||Math.abs(a.ts-a.s)>.01)busy=true;else{a.x=a.tx;a.y=a.ty;a.s=a.ts;a.o=a.to}}
+  draw(a,dt);if(a.bump>0||a.no>0)busy=true}
+ for(const q of fx){q.t+=dt;const ms=q.ms||260;if(q.t>=0)q.f(q,Math.min(1,q.t/ms));else if(q.a)draw(q.a,dt)}
+ fx=fx.filter(q=>q.t<(q.ms||260));if(fx.length)busy=true;
+ bars();
+ if(busy)run=requestAnimationFrame(frame);
+}
+function draw(a,dt){
+ if(a.bump>0)a.bump=Math.max(0,a.bump-dt/160);if(a.no>0)a.no=Math.max(0,a.no-dt/360);
+ const b=a.bump||0,step=a.walk&&a.walk.t>=0?Math.sin((a.walk.t+part)*K/9):0,x=a.x+(a.no?Math.sin(a.no*20)*4*a.no:0);
+ a.el.setAttribute('transform',`translate(${x.toFixed(2)} ${(a.y-Math.abs(step)*2).toFixed(2)}) rotate(${(step*4).toFixed(1)}) scale(${(a.s*(1+b*.14)).toFixed(3)} ${(a.s*(1-b*.1)).toFixed(3)})`);
+ a.el.setAttribute('opacity',a.o.toFixed(2));
+ // walkers look at the picture
+ const e=a.el.querySelector('.look');if(e){let lx=0,ly=0;if(a.walk&&a.walk.t>=0){const dx=195-a.x,dy=Y+W/2-a.y;Math.abs(dx)>Math.abs(dy)?lx=Math.sign(dx)*2:ly=Math.sign(dy)*2}const k=lx+' '+ly;if(a.eye!=k){a.eye=k;e.setAttribute('transform',`translate(${k})`)}}
+}
+function bars(){
+ const h=G.pairs.map(p=>{const[a,b]=p.map(i=>crew.get(i));if(!a||!b)return'';const d=`M${a.x} ${a.y+4}L${b.x} ${b.y+4}`,o=Math.min(a.o,b.o);return`<g opacity="${o}"><path d="${d}" stroke="${LINE}" stroke-width="9"/><path d="${d}" stroke="#ffd45c" stroke-width="4.5"/></g>`}).join('');
+ if(G.barsWas!=h){G.barsWas=h;G.bars.innerHTML=h}}
+const pack=x=>({...x,b:x.b.join('')}),unpack=x=>({...x,b:[...x.b]});
+const save=()=>ui.store({g:pack(Chomp.copy(g)),past:past.map(pack)});
+function shake(ids){for(const id of ids){const a=crew.get(id);if(a)a.no=1}wake()}
+function text(){
+ ui.tools(past.length,past.length);if(over)return;
+ const walking=g.w.length,ties=L.lanes.flat().some(c=>c.tie),hid=L.lanes.flat().some(c=>c.hide);
+ const stuck=Chomp.stuck(L,g);ui.stuck(stuck);
+ ui.status(stuck?'Nobody waiting can eat, and there’s no room for more.':
+  !past.length&&Chomp.hard(L.lv)?'Plan a few critters ahead.':
+  !past.length?(ties?'Linked critters stay together until both are full.':hid?'A “?” shows its color when it reaches the front.':'Tap a critter to send it around.'):
+  !walking&&Chomp.free(g)==1?'Careful, only one waiting spot is left.':'Clear every candy.');
+}
+function go(m){
+ if(over)return false;
+ const lane='lane'in m,c=lane?Chomp.front(L,g,m.lane):g.spots[m.spot];if(!c)return false;
+ if(lane){const team=Chomp.group(L,g,m.lane);
+  if(!team.length){shake([c.id]);ui.status('Its partner has to reach the front first.');return false}
+  if(Chomp.free(g)<team.length){shake([c.id]);ui.status(Chomp.stuck(L,g)?'Nobody waiting can eat, and there’s no room for more.':g.w.length?'Wait for a free spot.':team.length>1?'A linked pair needs two free spots.':'No free spots. Send someone who’s waiting.');return false}}
+ else{const team=Chomp.both(g,m.spot).map(i=>g.spots[i]);
+  if(!team.length){shake([c.id]);ui.status('Wait for its partner to come back.');return false}
+  if(!g.w.length&&!team.some(c=>Chomp.bite(L,g,c))){shake(team.map(c=>c.id));ui.status(team.length>1?'Neither of them can reach any candy yet.':'It can’t reach any '+KIND[c.c][0]+' candy yet.');return false}}
+ const before=Chomp.copy(g);if(!Chomp.tap(L,g,m))return false;
+ past.push(before);if(past.length>80)past.shift();
+ // start the hop from where the critter is on screen
+ for(const x of g.w)if(!x.from.at){const a=crew.get(x.id);x.from={...x.from,at:a?[+a.x.toFixed(1),+a.y.toFixed(1)]:home(x.from)};if(a)G.crew.append(a.el)}
+ lineUp();save();text();return true;
+}
+function undo(){if(!past.length)return;g=past.pop();over=false;part=0;fx.forEach(q=>{q.el&&q.el.remove();q.a&&q.a.gone!==undefined&&q.a.el.remove();q.f==pop&&q.a.el.remove()});fx=[];lineUp();save();text()}
+function restart(){g=Chomp.start(L);past=[];over=false;ui.store(null);build()}
+function hint(){
+ if(over)return ui.noHint();
+ if(g.w.length)return ui.noHint('Wait until everyone is back, then ask again.');
+ const s=Chomp.solve(L,g);if(!s)return ui.noHint('I can’t find a way from here. '+ui.back('Undo a step or two.'));
+ if(!s.length||!go(s[0]))ui.noHint();
+}
+function finish(){over=true;ui.store(null);ui.win(Chomp.hard(L.lv)?'Yum! You beat a hard one.':'Yum! Every candy is gone.')}
+svg.addEventListener('pointerdown',e=>{const t=e.target.closest('.tap');if(!t||e.button)return;t.dataset.lane!=null?go({lane:+t.dataset.lane}):go({spot:+t.dataset.spot})});
+svg.addEventListener('keydown',e=>{const t=e.target.closest('.tap');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();t.dataset.lane!=null?go({lane:+t.dataset.lane}):go({spot:+t.dataset.spot})}});
+ui.start();
+}
+</script></body></html>

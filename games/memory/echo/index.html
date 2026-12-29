@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Echo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css">
+<style>
+:root{--bg:#2a1f57;--ink:#f0ebff;--band:#17103a;--bandink:#e7deff;--btn:#17103a;--btnink:#f0ebff;--hit:#ffd45c}
+#board{touch-action:manipulation}
+.pad{cursor:pointer;outline:none;opacity:.5;transition:opacity .16s}
+.pad.on{opacity:1;transition:none}
+.pad.on .glow{opacity:1}.glow{opacity:0}
+.pad.no .glow{opacity:1;stroke:#ff5b4d}
+.pad:focus-visible .rim{stroke:#fff}
+.go .pad{opacity:.82}.go .pad.on{opacity:1}
+</style></head><body>
+<main><svg id="board" role="group" aria-label="Echo"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script>
+{
+const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
+// taps and Enter both act on the nearest element that has a number
+const press=f=>{svg.addEventListener('pointerdown',e=>{const x=e.target.closest('[data-i]');if(x&&!e.button)f(+x.dataset.i)});
+ svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-i]');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)f(+x.dataset.i)}})};
+let L,tune,len,at,phase,run=0,miss;
+const ui=kit({pause(){if(phase=='watch')watch(run)},key:'echo-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],open,restart,hint});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function open(n,_,via){L={n,...Echo.level(n)};deal();const rows=L.pads/L.cols;
+ svg.setAttribute('viewBox',`0 0 ${L.cols*110+10} ${rows*110+10}`);svg.style.maxWidth=L.cols*210+'px';svg.style.maxHeight=rows*210+'px';
+ svg.innerHTML=Array.from({length:L.pads},(_,i)=>`<g class="pad" data-i="${i}" role="button" tabindex="0" aria-label="${NAMES[i]} tile" transform="translate(${i%L.cols*110+60} ${(i/L.cols|0)*110+60})"><rect class="glow" x="-53" y="-53" width="106" height="106" rx="27" fill="none" stroke="#fff" stroke-width="6"/><rect class="rim" x="-47" y="-47" width="94" height="94" rx="22" fill="${COL[i]}" stroke="transparent" stroke-width="4"/>${mark(i,2.5)}</g>`).join('');
+ if(via)watch(run);else ready()}
+function deal(){run++;const base=Echo.level(L.n);[L.goal,tune]=ui.fresh(more=>{const goal=base.goal+more;return[goal,Echo.tune({...L,goal},rng(fresh()))]},d=>L.pads+':'+d[1].join());len=L.start;at=0;miss=0;phase='idle';svg.classList.remove('go')}
+function ready(){ui.status(`${L.goal} steps to remember by the end.`);ui.prompt('Start',()=>watch(run))}
+const light=async(i,ms,c='on')=>{const e=svg.children[i];e.classList.add(c);await wait(ms);e.classList.remove(c)};
+async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');for(const e of svg.children)e.classList.remove('on','no');ui.play();ui.tools(0,0);ui.hintOff(true);ui.status(`Watch: ${len} steps`);
+ await ui.ready();if(id!==run)return;await wait(380);for(const i of tune.slice(0,len)){if(id!==run)return;await light(i,L.on);if(id!==run)return;await wait(L.on*.4)}
+ if(id!==run)return;phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);ui.status(`Your turn: 0 of ${len}`)}
+press(async i=>{if(phase!='go')return;const id=run;
+ if(i==tune[at]){light(i,190);at++;ui.status(`Your turn: ${at} of ${len}`);if(at<len)return;phase='idle';
+  if(len==L.goal){svg.classList.add('go');return ui.win(miss?`Got all ${len} steps`:`Perfect! ${len} steps, no slips`)}
+  ui.status('Got it. One step longer now.');ui.hintOff(true);len++;await wait(950);watch(id)}
+ else{phase='idle';miss++;ui.hintOff(true);ui.status('Not that one. Watch it again.');light(i,700,'no');await wait(250);if(id!==run)return;await light(tune[at],650);await wait(350);watch(id)}});
+function restart(){deal();watch(run)}
+function hint(){if(phase=='go')watch(run)}
+ui.start();
+}
+</script>
+</body></html>

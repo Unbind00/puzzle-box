@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cross out</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css"><link rel="stylesheet" href="../../../shared/numbers.css">
+<style>
+:root{--bg:#f59ab5;--ink:#3b1023;--band:#3b1023;--bandink:#ffd9e4;--btn:#3b1023;--btnink:#ffe9ef;--hit:#ffd45c}
+#board text{font-family:Digits,ui-rounded,system-ui,sans-serif;font-weight:900;text-anchor:middle}
+#board g{cursor:pointer}
+</style></head><body>
+<main><svg id="board" role="group" aria-label="Number grid"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script>
+{
+const svg=$('board');let L,N,m,past,over,at=-1; // marks: 0 none, 1 ringed to keep, 2 struck out
+const ui=kit({key:'cross-v1',back:'../../../number.html',open,undo,restart,hint});
+function open(n,saved){L=Cross.make(n);N=L.N;m=Array(N*N).fill(0);past=[];over=false;at=-1;
+ if(saved){if(saved.m.length!=N*N)throw 0;m=saved.m;past=saved.past||[]}
+ const W=(N+1)*48+10;svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.style.maxWidth=W*1.75+'px';svg.style.maxHeight=W*1.75+'px';draw();text();check()}
+const line=(a,row)=>Array.from({length:N},(_,b)=>row?a*N+b:b*N+a),sum=c=>c.reduce((s,i)=>s+(m[i]==2?0:L.num[i]),0);
+const met=()=>[0,1].flatMap(r=>Array.from({length:N},(_,a)=>sum(line(a,!r))==(r?L.cols:L.rows)[a]));
+function chip(a,row){const t=(row?L.rows:L.cols)[a],s=sum(line(a,row)),x=(row?N:a)*48+(row?10:0),y=(row?a:N)*48+(row?0:10),ok=s==t;
+ return`<rect x="${x+2}" y="${y+2}" width="44" height="44" rx="22" fill="${ok?'#ffd45c':'#3b1023'}"/><text x="${x+24}" y="${y+(ok?31:26)}" font-size="${ok?20:18}" fill="${ok?'#3b1023':'#fff'}">${t}</text>${ok?'':`<text x="${x+24}" y="${y+39}" font-size="11" fill="#ffb3c8">${s}</text>`}`}
+function draw(){let h='';
+ L.num.forEach((v,i)=>{const x=i%N*48,y=(i/N|0)*48,k=m[i];
+  h+=`<g data-i="${i}" role="button" tabindex="0" aria-label="${v}, row ${(i/N|0)+1}, column ${i%N+1}${k==2?', struck out':k?', keeping':''}"><rect x="${x+2}" y="${y+2}" width="44" height="44" rx="11" fill="${k==2?'#e57f9f':'#fff6f8'}"/>${k==1||over&&k!=2?`<circle cx="${x+24}" cy="${y+24}" r="18" fill="none" stroke="#3b1023" stroke-width="3"/>`:''}<text x="${x+24}" y="${y+32.5}" font-size="25" fill="#3b1023" opacity="${k==2?.42:1}">${v}</text>${k==2?`<path d="M${x+11} ${y+37}L${x+37} ${y+11}" stroke="#3b1023" stroke-width="4" stroke-linecap="round"/>`:''}</g>`});
+ for(let a=0;a<N;a++)h+=chip(a,true)+chip(a,false);svg.innerHTML=h;if(at>=0)svg.querySelector(`[data-i="${at}"]`)?.focus({preventScroll:true})}
+function text(){if(over)return;ui.tools(past.length,m.some(Boolean));const c=met().filter(Boolean).length;
+ ui.status(!past.length&&L.n==1?'Tap a number to strike it out.':!past.length&&L.n==2?'Big numbers show the total you need.':`${c} of ${N*2} totals match`)}
+const save=()=>ui.store({m,past:past.slice(-120)});
+function check(){if(met().every(Boolean)){over=true;draw();ui.win('Every total adds up')}}
+function put(i,v){past.push([...m]);m[i]=v;save();draw();text();check()}
+const tap=i=>{if(!over)put(i,[2,0,1][m[i]])};
+function undo(){if(over||!past.length)return;m=past.pop();save();draw();text()}
+function restart(){past=[];m=m.map(()=>0);save();draw();text()}
+function hint(){
+ if(over)return;const w=m.findIndex((k,i)=>k&&(k==1)!=L.keep[i]);
+ if(w>=0){const k=m[w];put(w,0);return over||ui.status(k==2?`The ${L.num[w]} you struck needs to stay.`:`The ${L.num[w]} you ringed has to go.`)}
+ let best=null;
+ for(const row of[true,false])for(let a=0;a<N;a++){const c=line(a,row),t=(row?L.rows:L.cols)[a];let and=(1<<N)-1,or=0;
+  for(let q=0;q<1<<N;q++){let s=0,ok=true;c.forEach((i,b)=>{const on=q>>b&1;if(m[i]&&(m[i]==1)!=!!on)ok=false;if(on)s+=L.num[i]});if(ok&&s==t){and&=q;or|=q}}
+  c.forEach((i,b)=>{if(m[i])return;const z=!(or>>b&1),y=and>>b&1,nm=`${row?'Row':'Column'} ${a+1}`;if(z&&(!best||best.v==1))best={i,v:2,say:`${nm} can\u2019t reach ${t} with the ${L.num[i]}.`};else if(y&&!best)best={i,v:1,say:`${nm} needs the ${L.num[i]} to reach ${t}.`}})}
+ if(best){put(best.i,best.v);if(!over)ui.status(best.say)}}
+svg.addEventListener('pointerdown',e=>{const x=e.target.closest('g');if(x&&!e.button){at=-1;tap(+x.dataset.i)}});
+svg.addEventListener('keydown',e=>{const x=e.target.closest('g');if(!x)return;const i=+x.dataset.i,d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[e.key];
+ if(d){e.preventDefault();svg.querySelector(`[data-i="${i+d}"]`)?.focus()}else if(e.key=='Enter'||e.key==' '){e.preventDefault();at=i;if(!e.repeat)tap(i)}});
+ui.start();
+}
+</script>
+</body></html>
