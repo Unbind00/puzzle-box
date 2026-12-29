@@ -1,0 +1,10 @@
+// What the home page's What's new card says, newest first. To announce an update, add an entry at the top with the next
+// number. games lists each game that changed, by its id in games.js, with one short line about what is new. also is optional.
+const UPDATES=[
+ {n:1,games:{
+   make:'1,000 levels. Use every number, hit up to four targets.',
+   juice:'Short glasses, hidden colors, corks and orders.',
+   metro:'Parks, rivers, stops and crossings.',
+   'loose-ends':'Linked pieces, one rope, two dyes and open edges.',
+   parking:'Planters, one-way and towed cars, and a gate.'},
+  also:['Also new: 5 undos per level, and a clear warning if you get stuck.']}];

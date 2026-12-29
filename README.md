@@ -5,10 +5,10 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 ## Color Box
 
 - **Carousel**: send bags round a belt to matching trolleys without jamming it
-- **Juice bar**: pour until every glass holds one juice
-- **Metro**: join matching stations and fill the whole map
-- **Loose ends**: turn rope pieces until every end is joined
-- **Parking jam**: slide cars aside to free the red one
+- **[Juice bar](games/color/juice-bar/README.md)**: pour until every glass holds one juice
+- **[Metro](games/color/metro/README.md)**: join matching stations and fill the whole map
+- **[Loose ends](games/color/loose-ends/README.md)**: turn rope pieces until every end is joined
+- **[Parking jam](games/color/parking-jam/README.md)**: slide cars aside to free the red one
 - **Light beams**: turn mirrors to light every gem
 - **Critter Chomp** (coming soon): send critters round a candy picture to eat their own color
 
@@ -16,7 +16,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 
 - **Sudoku**: each number once in every row, column and box
 - **Cross out**: strike numbers until every total matches
-- **Number crunch**: join numbers to hit the target
+- **[Number crunch](games/number/number-crunch/README.md)**: join numbers to hit the target
 - **Pyramid**: each stone is the sum of the two below
 - **Kakuro**: make every line add up to its clue
 - **Balance**: work out what each shape weighs
@@ -30,8 +30,58 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **Number flash**: tap hidden numbers in order
 - **Shell game**: follow the ball as the cups move
 
-Progress is saved on the device. `kit.js` and `kit.css` are shared, `how.js` holds the How to play text; each game's rules are in its own `.js` file. Critter Chomp's pictures are in `candy.js` and its tuned levels in `chomp-levels.js`, which `node tune.js 1 500` works out.
+A game with a link has its own page covering its rules, twists and difficulty. The others get one as they are reworked.
+
+Progress is saved on the device.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `index.html`, `color.html`, `number.html`, `memory.html` | The home page and the page for each box |
+| `games/color/`, `games/number/`, `games/memory/` | The games in each box, with one folder per game, named after the game |
+| `shared/` | What every game uses: the header, buttons, saving, hints and undos (`kit.js`), How to play text (`how.js`), icons, pictures for new twists (`twists.js`), the check for levels that can't be finished any more (`judge.js`), the game list (`games.js`), what the What's new card says (`updates.js`), styles and fonts |
+| `sw.js` | Keeps a copy of the app on the phone so it works offline. It lists every file |
+
+Inside a game's folder:
+
+| File | What it does |
+|---|---|
+| `index.html` | The game's page: drawing, taps and messages |
+| `rules.js` | How the game works and how its levels are made |
+| `levels.js` | Ready-made levels, for games that have them |
+| `tune.js` | The tool that made those levels. The app never loads it |
+| `README.md` | The rules and difficulty in plain words. Added as each game is reworked, and linked from the list at the top of this page |
+
+Critter Chomp's levels come from `node games/color/critter-chomp/tune.js 1 500`.
 
 ## Adding a game
 
-Add it to the list in `games.js`, and the home page and box pages update themselves. It also needs an icon in `icons.js`, instructions in `how.js`, and its files listed in `sw.js`.
+1. Add it to the list in `shared/games.js`. The home page and box pages update themselves.
+2. Put its files in its box's folder in `games/`, in a folder with the game's name in lower case and dashes for spaces.
+3. Add an icon in `shared/icons.js` and instructions in `shared/how.js`. If the game brings in twists as it goes, give it a `NEWS` list and draw each one in `shared/twists.js`. Load `twists.js`, pass `news` to `kit` and call `ui.meet(L)` after opening a level, and the card that explains each twist shows by itself.
+4. List its files in `sw.js`.
+
+## When a level can't be solved any more
+
+In games where a wrong move can make a level impossible, a red "Can't be solved from here" bar shows over the buttons, the board fades, and Undo stands out (or Restart, when the undos are used up). It stays until the level can be solved again. It works in Juice bar, Number crunch, Parking jam, Carousel and Critter Chomp. Metro and Loose ends don't need it, because every move there can be taken back by playing on.
+
+Most games show it right after the move that caused it. Number crunch waits until there is at most one step left, so that guessing and undoing doesn't pay.
+
+To add it to a game, give its `rules.js` a `dead(L, position)` that answers true, false, or null for not sure, pass `judge` with the name of the rules to `kit`, and call `ui.check(L, position)` after every change. `dead` must only say true when it is certain. It runs in the background (`shared/judge.js`), so it can't make the game stutter.
+
+## Labels on a game
+
+`pills` in `shared/games.js` sets the labels in the menu: `fresh` (Newly released), `harder` (Difficulty changed) and `mechanics` (New mechanics). `soon:true` shows Coming soon and keeps the game closed.
+
+## Telling players about an update
+
+The home page shows a What's new card once after an update. To announce one, add an entry at the top of the list in `shared/updates.js`, with the next number and a short line for each game that changed.
+
+Someone who missed a few updates sees them together. Someone new to the app doesn't get the card. The What's new button on the home page opens it any time.
+
+Before it, a "Games are changing" note says the app is in beta. That one shows each time the app is opened, to everyone. Its words are in `shared/menu.js`.
+
+## Hints and undos
+
+Every level comes with 3 hints, and 5 undos in the games that have Undo. Restarting gives the undos back but not the hints, and the button turns into a red Confirm first. The memory games have New puzzle instead, which deals a different one and asks the same way. Both numbers are at the top of `shared/kit.js` (`HINTS` and `UNDOS`).

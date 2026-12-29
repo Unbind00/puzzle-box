@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Switcheroo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css">
+<style>
+:root{--bg:#eebc52;--ink:#3b2008;--band:#4a2a0e;--bandink:#ffe9bf;--btn:#4a2a0e;--btnink:#fff0d2;--hit:#fff7e2}
+#board{touch-action:manipulation}
+#cloth{transition:transform .38s ease-in-out}
+.slot{outline:none}.find .slot{cursor:pointer}
+.slot:focus-visible .hole{stroke:#3b2008;stroke-width:3}
+.oops{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+</style></head><body>
+<main><svg id="board" role="group" aria-label="Switcheroo"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script>
+{
+const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
+// taps and Enter both act on the nearest element that has a number
+const press=f=>{svg.addEventListener('pointerdown',e=>{const x=e.target.closest('[data-i]');if(x&&!e.button)f(+x.dataset.i)});
+ svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-i]');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)f(+x.dataset.i)}})};
+const ROUNDS=3;let L,T,next,r,round,phase,run=0,miss;
+const ui=kit({key:'changed-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],open,restart,hint});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function open(n){L={n};deal()}
+function deal(){run++;r=rng(fresh());T=ui.fresh(()=>Tray.make(L.n,r),t=>t.cols+':'+t.slots.map(x=>x?x.k+'.'+x.c:'').join());round=1;miss=0;
+ const W=T.cols*62+32,H=T.rows*62+32;svg.setAttribute('viewBox',`-2 -2 ${W+4} ${H+10}`);svg.style.maxWidth=W*1.9+'px';svg.style.maxHeight=H*1.9+'px';
+ let ch='';for(let x=0;x<W;x+=26)for(let y=0;y<H+4;y+=26)if((x/26+y/26)%2==0)ch+=`<rect x="${x}" y="${y}" width="26" height="26"/>`;
+ svg.innerHTML=`<defs><clipPath id="t"><rect width="${W}" height="${H}" rx="24"/></clipPath></defs><rect y="6" width="${W}" height="${H}" rx="24" fill="#6b3a14"/><rect width="${W}" height="${H}" rx="24" fill="#a8622a"/><rect x="10" y="10" width="${W-20}" height="${H-20}" rx="17" fill="#c98544"/><path d="M26 ${H*.3}H${W*.4}M${W*.5} ${H*.62}H${W-28}M34 ${H*.86}H${W*.45}" stroke="#b87338" stroke-width="3" stroke-linecap="round"/><g id="things"></g><g clip-path="url(#t)" pointer-events="none"><g id="cloth"><rect width="${W}" height="${H}" fill="#fff3ee"/><g fill="#d8412f">${ch}</g><path d="M0 ${H-3}H${W}" stroke="#a82a1c" stroke-width="6"/></g></g>`;
+ cloth(false);draw(T.slots);study()}
+const cloth=on=>$('cloth').style.transform=on?'none':`translateY(-${T.rows*62+60}px)`;
+function draw(s,ring=[]){$('things').innerHTML=s.map((t,i)=>{const x=i%T.cols*62+47,y=(i/T.cols|0)*62+47;
+  return`<g class="slot" data-i="${i}" role="button" tabindex="0" aria-label="Row ${(i/T.cols|0)+1}, place ${i%T.cols+1}, ${t?NAMES[t.c]+' '+THINGS[t.k][0]:'empty'}" transform="translate(${x} ${y})"><rect class="hole" x="-29" y="-29" width="58" height="58" rx="14" fill="${ring.includes(i)?'#fff3cf':'#dba262'}" fill-opacity="${ring.includes(i)?1:.55}" ${ring.includes(i)?'stroke="#2f8f46" stroke-width="4"':''}/><g class="in">${t?`<ellipse cy="19" rx="16" ry="4" fill="#5a2f10" opacity=".3"/><g transform="scale(1.18)">${THINGS[t.k][1](COL[t.c])}</g>`:''}</g></g>`}).join('')}
+function study(){phase='study';svg.classList.remove('find');if(round==1)ui.status('Study the tray. Take your time.');ui.prompt(round==1?'Cover it':'Cover it again',cover)}
+async function cover(){const id=++run;phase='cover';ui.play();ui.tools(0,0);ui.hintOff(true);ui.status('Something is changing...');cloth(true);await wait(750);if(id!==run)return;
+ next=Tray.change(T,L.n,r);draw(next.slots);await wait(550);if(id!==run)return;cloth(false);await wait(300);if(id!==run)return;find()}
+function find(){phase='find';svg.classList.add('find');ui.tools(0,1);ui.hintOff(false);ui.status(`Change ${round} of ${ROUNDS}: tap where it happened.`)}
+press(i=>{if(phase!='find')return;
+ if(!next.spots.includes(i)){miss++;ui.status('Nothing changed there. Keep looking.');const e=$('things').children[i].querySelector('.in');e.classList.remove('oops');void e.getBoundingClientRect();e.classList.add('oops');return}
+ T.slots=next.slots;draw(T.slots,next.spots);svg.classList.remove('find');phase='idle';
+ if(round==ROUNDS)return ui.win(`${next.say} ${miss?'Level done.':'Sharp eyes!'}`);
+ round++;ui.status(next.say);study()});
+function restart(){deal()}
+async function hint(){if(phase!='find')return;const id=++run;phase='look';svg.classList.remove('find');ui.tools(0,0);ui.hintOff(true);ui.status('This is how it was.');
+ cloth(true);await wait(450);if(id!==run)return;draw(T.slots);cloth(false);await wait(2300);if(id!==run)return;cloth(true);await wait(450);if(id!==run)return;draw(next.slots);cloth(false);await wait(350);if(id!==run)return;find()}
+ui.start();
+}
+</script>
+</body></html>
