@@ -11,43 +11,60 @@
 .m .bar{transition:transform .16s ease-out}
 .m:focus-visible .tile{stroke:#fff;stroke-width:3}
 #light{pointer-events:none}
-.gem .on{opacity:0;transition:opacity .15s}.gem.lit .on{opacity:1}
-.gem.lit .cut{opacity:1}.gem .cut{opacity:.38;transition:opacity .15s}
+.gem .on{opacity:0;transition:opacity .15s}.gem.lit .on{opacity:.42}
+.gem .cut{opacity:.38;transition:opacity .15s}.gem .cut.bright{opacity:1}
+.nest{fill:#3a3157}.owl .up,.owl.woke .nap{display:none}.owl.woke .up{display:inline}.owl.woke .nest{fill:#d3122a}
+.owl.woke{animation:hoot .4s}@keyframes hoot{30%{translate:0 -7px}60%{translate:0 2px}}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Light beams"></svg></main>
-<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="../../../shared/twists.js"></script><script src="rules.js"></script><script src="levels.js"></script>
 <script>
 {
-const svg=$('board'),Z=60,NAME=['red','blue','yellow','green','purple','orange','teal','pink'],GLOW=COL.slice();GLOW[1]='#5b96ff';GLOW[3]='#46d067';
-let L,m,spin,past,over;
-const ui=kit({key:'beams-v1',maker:Beams,open,undo,restart,hint});
+const svg=$('board'),Z=60,NAME=['red','blue','yellow','green','purple','orange','teal','pink'],GLOW=COL.slice(),LINK={A:'#ffd45c',B:'#7fe3d4',C:'#ffb3d9'};GLOW[1]='#5b96ff';GLOW[3]='#46d067';
+let L,m,spin,past,over,lost;
+const ui=kit({key:'beams-v1',maker:Beams,open,undo,restart,hint,news:Beams.NEWS,hard:Beams.hard});
+const CUT='M-12-20H12L23-6L0 23L-23-6Z';
+// a gem. One with two colors is split down the middle, and each half lights up on its own
+function gem(c){const g=L.gem[c],half=(d,q)=>`<path class="cut" data-q="${q}" d="${d}" fill="${GLOW[q]}"/>`;
+ return`<circle class="on" r="28" fill="${g.length>1?'#b06bff':GLOW[g[0]]}"/>`+(g.length>1?half('M0-20H-12L-23-6L0 23Z',g[0])+half('M0-20H12L23-6L0 23Z',g[1])+`<path d="${CUT}M0-20V23" fill="none" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>`+mark(g[0],.5,-9,-4)+mark(g[1],.5,9,-4)
+  :half(CUT,g[0])+`<path d="${CUT}" fill="none" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/><path d="M-12-20L-7-6L0 23L7-6L12-20M-23-6H23" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.800"/>`+mark(g[0],.62,0,1))}
+const OWL=`<rect class="nest" x="-28" y="-28" width="56" height="56" rx="10"/><path d="M-16-18L-9-12H9L16-18V8Q16 21 0 21Q-16 21-16 8Z" fill="#b98a5e"/><ellipse cy="11" rx="9" ry="8" fill="#ecd2ae"/><g class="up"><circle cx="-7" cy="-3" r="7" fill="#fff"/><circle cx="7" cy="-3" r="7" fill="#fff"/><circle cx="-7" cy="-3" r="3.500" fill="#1b1520"/><circle cx="7" cy="-3" r="3.500" fill="#1b1520"/></g><g class="nap" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-12-4Q-7 2-2-4M2-4Q7 2 12-4" stroke="#1b1520" stroke-width="2.800"/><path d="M14-25H22L14-16H22" stroke="#dfe6ff" stroke-width="2.500"/></g><path d="M-3 3H3L0 8Z" fill="#f7a928"/>`;
+const PLAIN='<rect x="-25" y="-4.500" width="50" height="9" rx="4.500" fill="#8fa0c9"/><rect x="-23" y="-3.500" width="46" height="4" rx="2" fill="#fff"/>',SPLIT='<rect x="-25" y="-5.500" width="50" height="11" rx="5.500" fill="#171d33" stroke="#9fe8ff" stroke-width="2.500"/><path d="M-17 0H17" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 7.300"/>';
 function open(n,saved){
- L=Beams.make(n);m={...L.start};past=[];over=false;
- if(saved){const k=Object.keys(m);if(k.length!=Object.keys(saved.m).length||k.some(c=>!(saved.m[c]==0||saved.m[c]==1)))throw 0;m=saved.m;past=saved.past||[]}
+ L=Beams.make(n);m={...L.start};past=[];over=lost=false;
+ if(saved){if(saved.text!=L.text)throw 0;m=saved.m;past=saved.past||[]}
  spin={};for(const c in m)spin[c]=m[c]?-45:45;
  const W=L.w*Z,H=L.h*Z;svg.setAttribute('viewBox',`-7 -7 ${W+14} ${H+14}`);svg.style.maxWidth=W*1.6+'px';svg.style.maxHeight=H*1.6+'px';
  let h=`<rect x="-7" y="-7" width="${W+14}" height="${H+14}" rx="16" fill="#171d33"/>`;
- L.kind.forEach((k,c)=>{const x=c%L.w*Z,y=(c/L.w|0)*Z;h+=k==2?`<rect x="${x+3}" y="${y+3}" width="54" height="54" rx="9" fill="#66708f"/><path d="M${x+3} ${y+21}H${x+57}M${x+3} ${y+39}H${x+57}M${x+30} ${y+3}V${y+21}M${x+18} ${y+21}V${y+39}M${x+44} ${y+21}V${y+39}M${x+30} ${y+39}V${y+57}" stroke="#454e6c" stroke-width="3"/>`:`<rect x="${x+2}" y="${y+2}" width="56" height="56" rx="8" fill="#222a45"/>`});
+ L.kind.forEach((k,c)=>{const x=c%L.w*Z,y=(c/L.w|0)*Z;h+=k==2?`<rect x="${x+3}" y="${y+3}" width="54" height="54" rx="9" fill="#66708f"/><path d="M${x+3} ${y+21}H${x+57}M${x+3} ${y+39}H${x+57}M${x+30} ${y+3}V${y+21}M${x+18} ${y+21}V${y+39}M${x+44} ${y+21}V${y+39}M${x+30} ${y+39}V${y+57}" stroke="#454e6c" stroke-width="3"/>`:`<rect x="${x+2}" y="${y+2}" width="56" height="56" rx="8" fill="#222a45"/>`;
+  if(k==6)h+=`<rect x="${x+5}" y="${y+5}" width="50" height="50" rx="8" fill="${GLOW[L.tint[c]]}" fill-opacity=".3" stroke="${GLOW[L.tint[c]]}" stroke-width="4" role="img" aria-label="${NAME[L.tint[c]]} glass"/>`});
  h+='<g id="light"></g>';
- L.kind.forEach((k,c)=>{const x=c%L.w*Z+30,y=(c/L.w|0)*Z+30;
-  if(k==1)h+=`<g class="m" data-c="${c}" role="button" tabindex="0" transform="translate(${x} ${y})"><rect class="tile" x="-26" y="-26" width="52" height="52" rx="12" fill="#fff" fill-opacity=".1"/><g class="bar"><rect x="-25" y="-4.500" width="50" height="9" rx="4.500" fill="#8fa0c9"/><rect x="-23" y="-3.500" width="46" height="4" rx="2" fill="#fff"/></g><rect x="-30" y="-30" width="60" height="60" fill="transparent"/></g>`;
-  if(k==4){const g=L.gem[c];h+=`<g class="gem" data-g="${c}" role="img" transform="translate(${x} ${y})"><circle class="on" r="28" fill="${GLOW[g]}" opacity=".4"/><g class="cut"><path d="M-12-20H12L23-6L0 23L-23-6Z" fill="${GLOW[g]}" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/><path d="M-12-20L-7-6L0 23L7-6L12-20M-23-6H23" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.800"/></g>${mark(g,.62,0,1)}</g>`}});
+ L.kind.forEach((k,c)=>{const x=c%L.w*Z+30,y=(c/L.w|0)*Z+30,g=L.link[c],at=`transform="translate(${x} ${y})"`;
+  if(k==1||k==5)h+=`<g class="m" data-c="${c}" role="button" tabindex="0" ${at}><rect class="tile" x="-26" y="-26" width="52" height="52" rx="12" fill="#fff" fill-opacity=".1"${g?` stroke="${LINK[g]}" stroke-width="3.500"`:''}/><g class="bar">${k==5?SPLIT:PLAIN}</g>${g?`<g class="tag"><rect x="-10" y="-10" width="20" height="20" rx="6" fill="${LINK[g]}"/><text y="5.500" text-anchor="middle" font-family="Nunito,system-ui" font-weight="900" font-size="16" fill="#171d33">${g}</text></g>`:''}<rect x="-30" y="-30" width="60" height="60" fill="transparent"/></g>`;
+  if(k==4)h+=`<g class="gem" data-g="${c}" role="img" ${at}>${gem(c)}</g>`;
+  if(k==6)h+=`<g ${at}><rect x="-27" y="-27" width="21" height="21" rx="6" fill="${GLOW[L.tint[c]]}"/>${mark(L.tint[c],.75,-16.5,-16.5)}</g>`;
+  if(k==7)h+=`<g class="owl" data-o="${c}" role="img" ${at}>${OWL}</g>`});
  for(const l of L.lamps){const x=l.c%L.w*Z+30,y=(l.c/L.w|0)*Z+30;h+=`<g transform="translate(${x} ${y})" role="img" aria-label="${NAME[l.col]} lamp"><g transform="rotate(${l.d*90-90})"><path d="M4-12L27-17V17L4 12Z" fill="#dfe6ff"/><rect x="-24" y="-17" width="34" height="34" rx="11" fill="${GLOW[l.col]}" stroke="#fff" stroke-width="2.500"/></g>${mark(l.col,.8,l.d==1?-7:l.d==3?7:0,l.d==0?7:l.d==2?-7:0)}</g>`}
- svg.innerHTML=h;draw();check()}
+ svg.innerHTML=h;check();ui.meet(L)}
 function draw(){
  const t=Beams.trace(L,m),mid=c=>[c%L.w*Z+30,(c/L.w|0)*Z+30];
- $('light').innerHTML=t.paths.map(p=>{const q=p.p.map(mid);if(p.end!='gem'){const[dx,dy]=Beams.step[p.d],[x,y]=q[q.length-1];q.push([x+dx*(p.end=='wall'?28:32),y+dy*(p.end=='wall'?28:32)])}const d='M'+q.map(a=>a.join(' ')).join('L');return`<path d="${d}" fill="none" stroke="${GLOW[p.col]}" stroke-opacity=".32" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${GLOW[p.col]}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.200" stroke-linejoin="round"/>`}).join('');
- svg.querySelectorAll('.m').forEach(e=>{const c=e.dataset.c;e.querySelector('.bar').style.transform=`rotate(${spin[c]}deg)`;e.setAttribute('aria-label',`Mirror, row ${(c/L.w|0)+1}, column ${c%L.w+1}, leaning ${m[c]?'right':'left'}`)});
- svg.querySelectorAll('.gem').forEach(e=>{const on=!!t.lit[e.dataset.g];e.classList.toggle('lit',on);e.setAttribute('aria-label',`${NAME[L.gem[e.dataset.g]]} gem, ${on?'lit':'dark'}`)});
- return Object.keys(t.lit).length}
-function check(){const k=draw(),N=L.lamps.length;ui.tools(past.length,past.length);
- if(k==N){over=true;ui.win(N==1?'The gem is glowing':'Every gem is glowing')}else ui.status(!past.length&&L.n==1?'Tap the mirrors to steer the light to the gem.':!past.length&&L.n==3?'Each gem needs light of its own color.':`${k} of ${N} gems lit`)}
-const save=()=>ui.store({m,past:past.slice(-300)});
-function flip(c){past.push(+c);m[c]=1-m[c];spin[c]+=90;save();check()}
-const tap=c=>{if(!over)flip(c)};
-function undo(){if(over||!past.length)return;const c=past.pop();m[c]=1-m[c];spin[c]-=90;save();check()}
-function restart(){m={...L.start};past=[];for(const c in m)while((((spin[c]-(m[c]?-45:45))%180)+180)%180)spin[c]+=90;save();check()}
-function hint(){if(over)return;const bad=L.need.filter(c=>m[c]!=L.sol[c]);if(bad.length){flip(bad[0]);if(!over)ui.status(`Turned the mirror in row ${(bad[0]/L.w|0)+1}, column ${bad[0]%L.w+1}.`)}}
+ $('light').innerHTML=t.segs.map(p=>{const q=p.p.map(mid);if(p.end!='on'){const[dx,dy]=Beams.step[p.d],[x,y]=q[q.length-1],r=p.end=='wall'?28:32;q.push([x+dx*r,y+dy*r])}const d='M'+q.map(a=>a.join(' ')).join('L');return`<path d="${d}" fill="none" stroke="${GLOW[p.col]}" stroke-opacity=".32" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${GLOW[p.col]}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.200" stroke-linejoin="round"/>`}).join('');
+ svg.querySelectorAll('.m').forEach(e=>{const c=+e.dataset.c,g=L.link[c];e.querySelector('.bar').style.transform=`rotate(${spin[c]}deg)`;if(g)e.querySelector('.tag').setAttribute('transform',`translate(${m[c]?-16:16} -16)`);
+  e.setAttribute('aria-label',`${L.kind[c]==5?'Splitter':'Mirror'}, row ${(c/L.w|0)+1}, column ${c%L.w+1}, leaning ${m[c]?'right':'left'}${g?`, linked ${g}`:''}`)});
+ svg.querySelectorAll('.gem').forEach(e=>{const c=e.dataset.g,on=t.lit[c];e.classList.toggle('lit',on);e.querySelectorAll('.cut').forEach(x=>x.classList.toggle('bright',!!t.got[c]?.has(+x.dataset.q)));e.setAttribute('aria-label',`${L.gem[c].map(q=>NAME[q]).join(' and ')} gem, ${on?'lit':'dark'}`)});
+ svg.querySelectorAll('.owl').forEach(e=>{const up=t.woke.has(+e.dataset.o);e.classList.toggle('woke',up);e.setAttribute('aria-label',up?'Owl, awake':'Owl, asleep')});
+ return t}
+function check(){const t=draw(),N=Object.keys(L.gem).length,k=Object.values(t.lit).filter(Boolean).length;lost=t.woke.size>0;ui.tools(past.length,past.length);
+ if(lost){ui.status('Light reached the owl.');ui.stuck(true,['You woke the owl','Restart to try again'])}
+ else if(t.won){over=true;ui.win(N==1?'The gem is glowing':'Every gem is glowing')}
+ else ui.status(!past.length&&L.n==1?'Tap the mirrors to steer the light to the gem.':!past.length&&L.n==3?'Each gem needs light of its own color.':!past.length&&Beams.hard(L.n)?'Work back from the gems.':`${k} of ${N} gems lit`)}
+const save=()=>ui.store({text:L.text,m,past:past.slice(-300)});
+// turns the mirror in square c, and the ones linked to it. way is -1 when undoing, so they swing back
+function flip(c,way=1){for(const q of Beams.group(L,c)){m[q]=1-m[q];spin[q]+=90*way}save();check()}
+const tap=c=>{if(over||lost)return;past.push(+c);flip(+c)};
+function undo(){if(over||lost||!past.length)return;flip(past.pop(),-1)}
+function restart(){m={...L.start};past=[];lost=false;for(const c in m)while((((spin[c]-(m[c]?-45:45))%180)+180)%180)spin[c]+=90;save();check()}
+function hint(){if(over||lost)return;const c=Beams.hint(L,m);if(c<0)return ui.noHint('I can\u2019t find a safe tap from here.');tap(c);if(!over)ui.status(`Turned the mirror in row ${(c/L.w|0)+1}, column ${c%L.w+1}.`)}
 svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.m');if(x&&!e.button)tap(x.dataset.c)});
 svg.addEventListener('keydown',e=>{const x=e.target.closest('.m');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)tap(x.dataset.c)}});
 ui.start();
