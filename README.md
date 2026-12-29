@@ -10,6 +10,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **Loose ends**: turn rope pieces until every end is joined
 - **Parking jam**: slide cars aside to free the red one
 - **Light beams**: turn mirrors to light every gem
+- **Critter Chomp** (coming soon): send critters round a candy picture to eat their own color
 
 ## Number Box
 
@@ -29,7 +30,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **Number flash**: tap hidden numbers in order
 - **Shell game**: follow the ball as the cups move
 
-Progress is saved on the device. `kit.js` and `kit.css` are shared, `how.js` holds the How to play text; each game's rules are in its own `.js` file.
+Progress is saved on the device. `kit.js` and `kit.css` are shared, `how.js` holds the How to play text; each game's rules are in its own `.js` file. Critter Chomp's pictures are in `candy.js` and its tuned levels in `chomp-levels.js`, which `node tune.js 1 500` works out.
 
 ## Adding a game
 

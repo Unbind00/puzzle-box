@@ -10,7 +10,8 @@ const BOXES=[
    {id:'metro',name:'Metro',about:'Join matching stations and fill the map',back:'#fbfaf5',ink:'#16244f'},
    {id:'loose-ends',name:'Loose ends',about:'Turn the ropes until every end is joined',back:'#c03a26',ink:'#fff6ea'},
    {id:'parking',name:'Parking jam',about:'Slide cars aside to free the red one',back:'#7cc46a',ink:'#12300f'},
-   {id:'beams',name:'Light beams',about:'Turn mirrors to light every gem',back:'#2b3553',ink:'#eef2ff'}]},
+   {id:'beams',name:'Light beams',about:'Turn mirrors to light every gem',back:'#2b3553',ink:'#eef2ff'},
+   {id:'chomp',name:'Critter Chomp',about:'Send hungry critters to eat the candy picture',back:'#93dcc6',ink:'#0c3a33',soon:true}]},
  {id:'number',name:'Number Box',about:'Logic and math puzzles',back:'#2456b8',ink:'#f4f8ff',
   block:[['#fff','1','#c93a24'],['#ffd45c','2','#16244f'],['#ff9a6b','3','#16244f']],
   games:[
