@@ -7,5 +7,4 @@ const UPDATES=[
    metro:'Parks, rivers, stops and crossings.',
    'loose-ends':'Linked pieces, one rope, two dyes and open edges.',
    parking:'Planters, one-way and towed cars, and a gate.'},
-  also:['Also new: 5 undos per level, and a clear warning if you get stuck.',
-   'Start a game over: Levels, then Reset progress.']}];
+  also:['Also new: 5 undos per level, and a clear warning if you get stuck.']}];

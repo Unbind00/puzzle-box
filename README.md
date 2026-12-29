@@ -80,6 +80,8 @@ The home page shows a What's new card once after an update. To announce one, add
 
 Someone who missed a few updates sees them together. Someone new to the app doesn't get the card. The What's new button on the home page opens it any time.
 
+Before it, a "Games are changing" note says the app is in beta. That one shows each time the app is opened, to everyone. Its words are in `shared/menu.js`.
+
 ## Hints and undos
 
 Every level comes with 3 hints, and 5 undos in the games that have Undo. Restarting gives the undos back but not the hints, and the button turns into a red Confirm first. The memory games have New puzzle instead, which deals a different one and asks the same way. Both numbers are at the top of `shared/kit.js` (`HINTS` and `UNDOS`).
