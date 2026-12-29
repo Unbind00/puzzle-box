@@ -9,7 +9,7 @@ const BOXES=[
  {id:'color',name:'Color Box',about:'Sort, connect and untangle',back:'#c93a24',ink:'#fff6ea',
   block:[['#f9c922','circle','#c03a26'],['#2f74ea','star','#fff'],['#2fae4e','heart','#fff']],
   games:[
-   {id:'carousel',name:'Carousel',about:'Send bags round the belt to the right trolley',back:'#f6c21c',ink:'#1c1a17'},
+   {id:'carousel',name:'Carousel',about:'Send bags round the belt to the right trolley',back:'#f6c21c',ink:'#1c1a17',pills:['harder','mechanics']},
    {id:'juice',name:'Juice bar',about:'Pour until every glass holds one juice',back:'#5b1d4f',ink:'#ffeef6',pills:['harder','mechanics']},
    {id:'metro',name:'Metro',about:'Join matching stations and fill the map',back:'#fbfaf5',ink:'#16244f',pills:['harder','mechanics']},
    {id:'loose-ends',name:'Loose ends',about:'Turn the ropes until every end is joined',back:'#c03a26',ink:'#fff6ea',pills:['harder','mechanics']},

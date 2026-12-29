@@ -1,6 +1,8 @@
 // What the home page's What's new card says, newest first. To announce an update, add an entry at the top with the next
 // number. games lists each game that changed, by its id in games.js, with one short line about what is new. also is optional.
 const UPDATES=[
+ {n:3,games:{
+   carousel:'Trolley sizes, tied bags, locked chutes, mixed trolleys and last calls.'}},
  {n:2,games:{
    beams:'Splitters, linked mirrors, two-color gems, colored glass and a sleeping owl.'}},
  {n:1,games:{
