@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Juice bar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css">
+<style>
+:root{--bg:#5b1d4f;--ink:#ffeef6;--band:#36102f;--bandink:#ffd3e6;--btn:#36102f;--btnink:#ffeef6;--hit:#ffb54d}
+.g{cursor:pointer;outline:none}
+.g:focus-visible .rim{stroke:var(--hit)}
+#stage{touch-action:manipulation;flex:1;min-height:0}
+main{flex-direction:column;gap:6px}
+#order{flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:#36102f;font-size:16px}
+#order svg{width:34px;height:34px;flex:none}
+#order .off{opacity:.45}
+.cork{transition:transform .35s ease-in,opacity .35s ease-in}
+.cork.out{transform:translateY(-46px) rotate(24deg);opacity:0}
+</style></head><body>
+<main><div id="order" hidden></div><svg id="stage" role="group" aria-label="Glasses of juice"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script><script src="levels.js"></script>
+<script>
+{
+const svg=$('stage'),W=46,U=33,H=4*U+12;let L,g,start,past,sel=-1,over,n,els=[],pos=[],anim=null,raf=0,plan={};
+const ui=kit({judge:'Juice',news:Juice.NEWS,hard:Juice.hard,maker:Juice,key:'juice-v1',open,undo,restart,hint});
+const names=['red','blue','yellow','green','purple','orange','teal','pink','brown','lime','cream','grey'];
+function open(l,saved){
+ n=l;L=Juice.make(l);start=L.g;g=start.map(a=>[...a]);past=[];
+ if(saved){if(saved.text!=L.text)throw 0;g=saved.g;past=saved.past||[]}
+ build();ui.meet(L)}
+// how far below the usual rim a glass starts: a short one is only half as tall
+const drop=i=>L.cap[i]==2?2*U:0;
+function build(){
+ cancelAnimationFrame(raf);anim=null;sel=-1;over=false;
+ const N=g.length,rows=N>5?2:1,top=Math.ceil(N/rows),cw=62,rh=H+62;
+ svg.setAttribute('viewBox',`0 0 ${top*cw+10} ${rows*rh+6}`);svg.style.maxWidth=(top*cw+10)*1.5+'px';svg.style.maxHeight=(rows*rh)*1.7+'px';
+ svg.innerHTML=Array.from({length:rows},(_,r)=>`<rect x="-400" y="${(r+1)*rh-12}" width="1800" height="9" fill="#8c3a78"/><rect x="-400" y="${(r+1)*rh-3}" width="1800" height="5" fill="#36102f"/>`).join('');
+ pos=g.map((_,i)=>{const r=Math.floor(i/top),k=r?N-top:top;return[5+((i%top)+.5+(top-k)/2)*cw,(r+1)*rh-12-H]});
+ els=g.map((_,i)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.setAttribute('class','g');e.dataset.i=i;e.setAttribute('role','button');e.setAttribute('tabindex','0');
+  e.innerHTML=`<rect x="-31" y="-34" width="62" height="${H+44}" fill="transparent"/><g class="top"></g><path d="M${-22+drop(i)*.03} ${drop(i)}L-18 ${H-6}Q-18 ${H} -12 ${H}H12Q18 ${H} 18 ${H-6}L${22-drop(i)*.03} ${drop(i)}Z" fill="#fff" fill-opacity=".13"/><g class="liq"></g><path class="rim" d="M${-23+drop(i)*.03} ${drop(i)-2}L-19 ${H-6}Q-18 ${H+1} -12 ${H+1}H12Q18 ${H+1} 19 ${H-6}L${23-drop(i)*.03} ${drop(i)-2}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 ${drop(i)+12}L-12 ${H-26}" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/><g class="plug"></g>`;
+  svg.append(e);return e});
+ g.forEach((_,i)=>{paint(i);move(i)});plugs(true);orders();text();
+ if(Juice.done(g))finish();else ui.check(L,g);
+}
+const move=(i,dx=0,dy=0,rot=0)=>els[i].setAttribute('transform',`translate(${pos[i][0]+dx} ${pos[i][1]+dy}) rotate(${rot})`);
+// corks, with how many colors are still to be finished before each one comes out
+function plugs(now){els.forEach((e,i)=>{const n=Juice.locked(L,g,i),p=e.querySelector('.plug');if(p.n===n)return;const was=p.n;p.n=n;e.querySelector('.liq').setAttribute('opacity',n?.55:1);
+ if(n)p.innerHTML=`<g class="cork"><path d="M-17-16H17L15 14H-15Z" fill="#d9a066" stroke="#7a4a1e" stroke-width="2.500" stroke-linejoin="round"/><path d="M-9-9H-5M4-11H9M-10 7H-6M7 6H10" stroke="#a87038" stroke-width="2.500" stroke-linecap="round"/><text y="7" text-anchor="middle" font-size="20" font-weight="800" font-family="Sniglet,system-ui" fill="#4a2508">${n}</text></g>`;
+ else if(was&&!now)p.firstChild.classList.add('out');else p.innerHTML='';
+ label(i)})}
+function orders(){const o=$('order'),f=Juice.finished(g);o.hidden=!L.order.length;if(o.hidden)return;
+ o.innerHTML='<span>'+(L.order.every(c=>f.includes(c))?'Order served!':'Finish first:')+'</span>'+L.order.map(c=>`<svg viewBox="-17 -17 34 34" role="img" aria-label="${names[c]}${f.includes(c)?', served':''}"><circle r="15" fill="${COL[c]}" stroke="#fff" stroke-width="2"/>${f.includes(c)?'<path d="M-7 0L-2 6L8-6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 0L-2 6L8-6" fill="none" stroke="#1b7a3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>':mark(c,.9)}</svg>`).join('')}
+// Draws measures; amt lets the top run be part-poured.
+function paint(i,list=g[i],amt=null){
+ let y=H-3,h='';const base=H-3,half=y=>18+4*(1-y/H)-1.6;const run=[];
+ list.forEach((c,k)=>{const a=amt&&k>=amt.from?amt.v:1;if(a<=0)return;run.push([c,a])});
+ let out='';run.forEach(([c,a],k)=>{const y1=y-U*a,b=k==0;
+  out+=`<path d="M${-half(y1)} ${y1}H${half(y1)}L${half(y)} ${b?y-5:y+.6}${b?`Q${half(y)-1} ${y} 11 ${y}H-11Q${-half(y)+1} ${y} ${-half(y)} ${y-5}`:`H${-half(y)}`}Z" fill="${c>99?'#8f8299':COL[c]}"/>`;
+  if(c>99)h+=`<path d="M${-half(y1)+1} ${y1}H${half(y1)-1}" stroke="#6f6379" stroke-width="1.500"/><text y="${(y+y1)/2+7}" text-anchor="middle" font-size="20" font-weight="800" font-family="Sniglet,system-ui" fill="#fff">?</text>`;
+  else if(a>.6)h+=`<g opacity=".6">${mark(c,.8,0,(y+y1)/2)}</g>`;y=y1});
+ if(run.length)out+=`<ellipse cx="0" cy="${y}" rx="${half(y)}" ry="3.2" fill="${COL[run[run.length-1][0]]}"/><ellipse cx="0" cy="${y}" rx="${half(y)}" ry="3.2" fill="#fff" fill-opacity=".32"/>`;
+ els[i].querySelector('.liq').innerHTML=out+h;
+ const f=!amt&&Juice.full(list);
+ els[i].querySelector('.top').innerHTML=f?`<path d="M4 20L11-26L22-30" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M4 20L11-26L22-30" fill="none" stroke="${COL[0]}" stroke-width="5" stroke-dasharray="5 6"/><circle cx="-19" cy="-4" r="13" fill="#f58220"/><circle cx="-19" cy="-4" r="10" fill="#ffd08a"/><path d="M-19-13V5M-28-4H-10M-25.5-10.5L-12.5 2.5M-12.5-10.5L-25.5 2.5" stroke="#f58220" stroke-width="1.8"/>`:'';
+ label(i)}
+function label(i){const n=Juice.locked(L,g,i),list=g[i];els[i].setAttribute('aria-label',`${L.cap[i]==2?'Short glass':'Glass'} ${i+1}, `+(n?`corked until ${n} more ${n==1?'color is':'colors are'} finished, `:'')+(list.length?'from the top: '+[...list].reverse().map(c=>c>99?'hidden':names[c]).join(', '):'empty'))}
+function text(){if(over)return;const d=g.filter(Juice.full).length,t=new Set(g.flat().map(c=>c%100)).size;ui.tools(past.length,past.length);
+ ui.status(!past.length&&n==1?(sel<0?'Tap a glass to pick it up.':'Now tap where to pour it.'):!past.length&&Juice.hard(n)?'Plan a few pours ahead.':!past.length&&n==2?'Empty glasses are handy. Don\u2019t fill them too soon.':`${d} of ${t} juices sorted`)}
+const save=()=>ui.store({text:L.text,g,past:past.slice(-60)});
+function end(){if(!anim)return;cancelAnimationFrame(raf);const a=anim;anim=null;a.stream?.remove();paint(a.i);paint(a.j);move(a.i);move(a.j);plugs();orders();text();if(Juice.done(g))finish();else ui.check(L,g)}
+function tap(i){
+ if(over)return;end();if(over)return;
+ const shut=Juice.locked(L,g,i);if(shut){if(sel>=0){move(sel);sel=-1}return ui.status(`Corked. It opens after ${shut} more ${shut==1?'color is':'colors are'} finished.`)}
+ if(sel<0){if(g[i].length&&!Juice.full(g[i])){sel=i;move(i,0,-16)}return text()}
+ const s=sel;sel=-1;
+ if(s==i){move(s);return text()}
+ if(!Juice.can(L,g,s,i)){move(s);if(g[i].length<L.cap[i]&&g[s].at(-1)==(g[i].at(-1)??g[s].at(-1))&&Juice.early(L,g,s,i))return ui.status(`Not yet. Finish ${names[Juice.next(L,g)]} first.`);if(g[i].length&&!Juice.full(g[i])){sel=i;move(i,0,-16)}return text()}
+ pour(s,i)}
+function pour(i,j){
+ past.push(g.map(a=>[...a]));const from=g[i],to=g[j],nx=Juice.pour(L,g,i,j),k=nx[j].length-to.length;g=nx;save();text();
+ const side=pos[i][0]<pos[j][0]||(pos[i][0]==pos[j][0]&&pos[j][0]<200)?-1:1,tx=pos[j][0]-pos[i][0]+side*13,ty=pos[j][1]+drop(j)-pos[i][1]-46,rot=side*-62;
+ svg.append(els[i]);
+ const st=document.createElementNS('http://www.w3.org/2000/svg','rect');st.setAttribute('width',5);st.setAttribute('x',pos[j][0]-2.5);st.setAttribute('rx',2.5);st.setAttribute('fill',COL[from[from.length-1]]);st.setAttribute('height',0);svg.insertBefore(st,svg.children[4]||null);
+ anim={i,j,stream:st};let t0=0;const A=190,B=150+k*85,C=190,ez=t=>t*t*(3-2*t),topY=pos[j][1]+drop(j)-28;
+ const f=t=>{if(!t0)t0=t;const d=t-t0;
+  if(d<A){const e=ez(d/A);move(i,tx*e,-16+(ty+16)*e,rot*e)}
+  else if(d<A+B){const v=(d-A)/B;move(i,tx,ty,rot);paint(i,from,{from:from.length-k,v:1-v});paint(j,nx[j],{from:to.length,v});
+   st.setAttribute('y',topY);st.setAttribute('height',Math.max(0,pos[j][1]+H-3-(to.length+k*v)*U-topY))}
+  else if(d<A+B+C){const e=1-ez((d-A-B)/C);st.setAttribute('height',0);move(i,tx*e,ty*e,rot*e)}
+  else return end();
+  raf=requestAnimationFrame(f)};
+ raf=requestAnimationFrame(f)}
+function finish(){over=true;ui.win(`Cheers! Sorted in ${past.length} pours`)}
+function undo(){if(over||!past.length)return;cancelAnimationFrame(raf);g=past.pop();save();build()}
+function restart(){cancelAnimationFrame(raf);g=start.map(a=>[...a]);past=[];save();build()}
+function hint(){if(over)return;end();if(over)return;const k=JSON.stringify(g),s=plan.k==k?plan.s:Juice.solve(L,g);if(!s)return ui.noHint('I can\u2019t find a way out from here. '+ui.back('Undo a few pours.'));
+ // keep following one plan, so hints in a row never undo each other
+ plan={k:JSON.stringify(Juice.pour(L,g,...s[0])),s:s.slice(1)};if(sel>=0){move(sel);sel=-1}pour(...s[0])}
+svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.g');if(x&&!e.button)tap(+x.dataset.i)});
+svg.addEventListener('keydown',e=>{const x=e.target.closest('.g');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)tap(+x.dataset.i)}});
+ui.start();
+}
+</script>
+</body></html>
