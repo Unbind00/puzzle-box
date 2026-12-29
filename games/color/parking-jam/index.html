@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Parking jam</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css">
+<style>
+:root{--bg:#7cc46a;--ink:#12300f;--band:#1c4a26;--bandink:#e6f8dd;--btn:#1c4a26;--btnink:#eefbe8;--hit:#ffd45c}
+#board{touch-action:none}
+.car{cursor:grab;outline:none;transition:transform .16s ease-out}
+.car.held{cursor:grabbing;transition:none}
+.car:focus-visible .edge{stroke:#fff;stroke-width:4}
+.car.away{transition:transform .7s ease-in,opacity .25s .5s;opacity:0;pointer-events:none}
+.bar{transition:transform .16s ease-out;pointer-events:none}.bar.held{transition:none}
+.arm{transition:transform .35s ease-in-out}.gate.open .arm{transform:scaleY(.1)}
+.way{transition:opacity .3s}.gate:not(.open)~.way.red{opacity:.3}
+.pad{transition:opacity .3s}.lit .pad{opacity:.45}
+</style></head><body>
+<main><svg id="board" role="group" aria-label="Parking jam"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script><script src="levels.js"></script>
+<script>
+{
+const svg=$('board'),Z=60,GONE=Parking.GONE;let L,p,past,over,plan,held=null,mix=[];
+const ui=kit({judge:'Parking',news:Parking.NEWS,hard:Parking.hard,maker:Parking,key:'parking-v1',open,undo,restart,hint});
+// red and blue are kept for the cars that have to leave, and so are stripes
+const PAINT=['#4f5a6b','#f7c51e','#8a45c9','#17a5a0','#f58220','#f4ead9','#ff8fbd','#3d7d4c','#8a5a3a','#9fb4c8','#5b4ad0','#c7e04a','#a8326f','#2a7f9e','#eaa27c','#7f8a2a'],NAME=['dark grey','yellow','purple','teal','orange','cream','pink','green','brown','grey','violet','lime','plum','petrol','peach','olive'];
+function art(c,i){ // drawn pointing right from 0,0, then turned for the ones that go up and down
+ const w=c.len*Z-10,h=Z-14,f=c.out?i?'#2f6fe0':'#e0332b':PAINT[mix[(i-1)%PAINT.length]],dark='#1d2430';
+ const glass=(x,w)=>`<rect x="${x}" y="8" width="${w}" height="${h-16}" rx="4" fill="${dark}" opacity=".82"/>`;
+ const wheels=[14,w-26].map(x=>`<rect x="${x}" y="-3" width="13" height="${h+6}" rx="3" fill="${dark}"/>`).join('');
+ const body=c.len==3?`<rect x="${w-42}" width="42" height="${h}" rx="9" fill="${f}"/>${glass(w-24,10)}<rect y="-1" width="${w-46}" height="${h+2}" rx="5" fill="${f}"/><rect x="5" y="4" width="${w-56}" height="${h-8}" rx="3" fill="#fff" opacity=".28"/><path d="M${(w-46)*.36} 4V${h-4}M${(w-46)*.68} 4V${h-4}" stroke="#000" stroke-opacity=".16" stroke-width="3"/>`
+  :`<rect width="${w}" height="${h}" rx="13" fill="${f}"/>${glass(w-40,13)}${glass(12,8)}<rect x="22" y="6" width="${w-64}" height="${h-12}" rx="6" fill="#fff" opacity=".22"/>${!c.out?'':`<path d="M0 ${h/2-6}H11M0 ${h/2+6}H11M${w-25} ${h/2-6}H${w-3}M${w-25} ${h/2+6}H${w-3}" stroke="#fff" stroke-width="5"/>`}`;
+ return`<g ${c.down?`transform="translate(${Z} 0) rotate(90)"`:''}><g transform="translate(5 7)"><rect x="2" y="5" width="${w}" height="${h}" rx="12" fill="#000" opacity=".22"/>${wheels}<g>${body}</g><circle cx="${w-4}" cy="9" r="3.5" fill="#fff6c9"/><circle cx="${w-4}" cy="${h-9}" r="3.5" fill="#fff6c9"/><rect class="edge" width="${w}" height="${h}" rx="12" fill="none"/></g></g><rect width="${c.down?Z:c.len*Z}" height="${c.down?c.len*Z:Z}" fill="transparent"/>`}
+const key=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${f}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6" r="5"/><path d="M-1 0H12V5M6.5 0V4"/></g>`;
+const badge=(x,y)=>`<circle cx="${x}" cy="${y}" r="15" fill="#ffd45c" stroke="#1d2430" stroke-width="3"/>`+key(x-2,y,.8,'#1d2430');
+const planter=q=>`<g transform="translate(${q%L.N*Z} ${(q/L.N|0)*Z})"><rect x="4" y="7" width="52" height="51" rx="10" fill="#000" opacity=".25"/><rect x="4" y="3" width="52" height="52" rx="10" fill="#d9cdb2" stroke="#a8997a" stroke-width="2"/><rect x="11" y="10" width="38" height="38" rx="6" fill="#6b4423"/><circle cx="22" cy="22" r="11" fill="#2f7d3b"/><circle cx="38" cy="24" r="11" fill="#3c9449"/><circle cx="29" cy="37" r="12" fill="#348a41"/><circle cx="20" cy="20" r="3" fill="#ffb3d1"/><circle cx="39" cy="22" r="3" fill="#ffe07a"/><circle cx="29" cy="37" r="3" fill="#fff"/></g>`;
+// a whole vehicle with its arrow or key badge. It is turned round when it faces left or up
+function vehicle(c,i){
+ const w=(c.down?1:c.len)*Z,h=(c.down?c.len:1)*Z,back=c.one<0||c.up;let o=`<g ${back?`transform="rotate(180 ${w/2} ${h/2})"`:''}>${art(c,i)}</g>`;
+ if(c.one){const a='M-20 0H14M2-12L15 0L2 12';o+=`<g transform="translate(${w/2} ${h/2}) rotate(${(c.down?90:0)+(c.one<0?180:0)})" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="${a}" stroke="#1d2430" stroke-width="15"/><path d="${a}" stroke="#fff" stroke-width="7.5"/></g>`}
+ return o+(L.gate&&L.gate.car==i?`<g pointer-events="none">${badge(w/2,h/2)}</g>`:'')}
+// the bar between two towed cars. It is drawn where they start and slides along with them
+function towbar(c,d){const at=c=>c.down?c.y:c.x,m=(Math.max(at(c),at(d))+Math.min(at(c)+c.len,at(d)+d.len))/2*Z,P=c=>c.down?`${c.x*Z+30} ${m}`:`${m} ${c.y*Z+30}`,l=`M${P(c)}L${P(d)}`;
+ return`<path d="${l}" stroke="#1d2430" stroke-width="17" stroke-linecap="round"/><path d="${l}" stroke="#ffd45c" stroke-width="9" stroke-linecap="round"/><path d="M${P(c)}h.1M${P(d)}h.1" stroke="#1d2430" stroke-width="10" stroke-linecap="round"/>`}
+function open(n,saved){
+ L=Parking.make(n);p=Parking.start(L);past=[];over=false;held=null;plan={};mix=shuffle([...PAINT.keys()],rng(n*77+5));
+ if(saved){if(saved.text!=L.text||saved.p.length!=p.length)throw 0;p=saved.p;past=saved.past||[]}
+ const N=L.N,S=Z*N,y=L.cars[0].y*Z,b=L.cars[1].out?L.cars[1]:null,top=b&&b.up?34:16,low=b&&!b.up?34:16;
+ svg.setAttribute('viewBox',`-16 ${-top} ${S+48} ${S+top+low}`);svg.style.maxWidth=(S+48)*1.6+'px';svg.style.maxHeight=(S+top+low)*1.6+'px';
+ let o=`<rect x="-13" y="-13" width="${S+26}" height="${S+26}" rx="16" fill="#e9e2d0"/><rect x="-3" y="-3" width="${S+6}" height="${S+6}" rx="8" fill="#4b515c"/><rect x="${S-4}" y="${y-1}" width="600" height="${Z+2}" fill="#4b515c"/>`;
+ if(b){const x=b.x*Z;o+=`<rect x="${x-1}" y="${b.up?-34:S-4}" width="${Z+2}" height="38" fill="#4b515c"/><path d="${b.up?`M${x+20} -10L${x+30} -20L${x+40} -10`:`M${x+20} ${S+10}L${x+30} ${S+20}L${x+40} ${S+10}`}" fill="none" stroke="#8fbaff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`}
+ let bays='';for(let k=1;k<N;k++)bays+=`M${k*Z} 8V${S-8}`;o+=`<path d="${bays}" stroke="#fff" stroke-opacity=".16" stroke-width="2.5" stroke-dasharray="26 34" stroke-dashoffset="-9"/>`;
+ if(L.gate){const c=L.cars[L.gate.car],v=L.gate.v,x=(c.down?c.x:v)*Z,q=(c.down?v:c.y)*Z,w=(c.down?1:c.len)*Z,h=(c.down?c.len:1)*Z;
+  o+=`<g class="pad"><rect x="${x+4}" y="${q+4}" width="${w-8}" height="${h-8}" rx="10" fill="#ffd45c" fill-opacity=".3" stroke="#ffd45c" stroke-width="4" stroke-dasharray="9 6"/>${key(x+w/2-3,q+h/2,1.5,'#ffd45c')}</g>`}
+ o+=L.rocks.map(planter).join('')+L.cars.map((c,i)=>`<g class="car" data-i="${i}" role="button" tabindex="0">${vehicle(c,i)}</g>`).join('')+L.cars.map((c,i)=>c.tie>i?`<g class="bar" data-b="${i}">${towbar(c,L.cars[c.tie])}</g>`:'').join('');
+ if(L.gate)o+=`<g class="gate"><g class="arm" style="transform-origin:${S+7}px ${y}px"><rect x="${S+1}" y="${y+1}" width="12" height="58" rx="3" fill="#fff"/>${[0,1,2,3].map(k=>`<rect x="${S+1}" y="${y+1+k*16}" width="12" height="8" fill="#d3122a"/>`).join('')}</g>${badge(S+7,y-12)}</g>`;
+ o+=`<path class="way red" d="M${S+15} ${y+21}L${S+25} ${y+30}L${S+15} ${y+39}" fill="none" stroke="${b?'#ff8a7d':'#ffd45c'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+ svg.innerHTML=o;place();text();if(Parking.won(L,p))finish(true);else ui.check(L,p);ui.meet(L)}
+const el=i=>svg.querySelector(`[data-i="${i}"]`),name=i=>L.cars[i].out?i?'blue':'red':NAME[mix[(i-1)%PAINT.length]];
+// moves a car on screen, and the bar when it is towed
+function put(i,v,drag){const c=L.cars[i],e=el(i),out=v==GONE,to=out?c.up?-3:L.N+1:v;e.classList.toggle('away',out);e.style.transform=c.down?`translate(${c.x*Z}px,${to*Z}px)`:`translate(${to*Z}px,${c.y*Z}px)`;
+ if(c.tie>=0){const b=svg.querySelector(`[data-b="${Math.min(i,c.tie)}"]`),d=(v-(c.down?c.y:c.x))*Z;b.classList.toggle('held',!!drag);b.style.transform=c.down?`translate(0,${d}px)`:`translate(${d}px,0)`}}
+function place(){const ok=Parking.open(L,p);svg.querySelector('.gate')?.classList.toggle('open',ok);svg.classList.toggle('lit',ok);
+ L.cars.forEach((c,i)=>{put(i,p[i]);el(i).setAttribute('aria-label',`${name(i)} ${c.len>2?'truck':'car'}, ${c.one?'only moves '+(c.down?c.one<0?'up':'down':c.one<0?'left':'right'):c.down?'moves up and down':'moves left and right'}${c.tie>=0?`, towed with the ${name(c.tie)} one`:''}${L.gate&&L.gate.car==i?', opens the gate':''}${p[i]==GONE?', gone':''}`)})}
+function text(){if(over)return;ui.tools(past.length,past.length);
+ ui.status(!past.length&&L.n==1?'Drag cars to clear a way out for the red one.':!past.length&&Parking.hard(L.n)?'Work back from the exit.':`${past.length} ${past.length==1?'move':'moves'} so far. It can be done in ${L.best}.`)}
+const save=()=>ui.store({text:L.text,p,past:past.slice(-300)});
+function go(i,v){if(v==p[i]){place();return}past.push([...p]);p=Parking.go(L,p,i,v);save();place();text();if(Parking.won(L,p))finish();else ui.check(L,p)}
+function finish(quiet){over=true;const n=past.length,who=L.cars[1].out?'Both cars are out':'The red car is out';ui.win(quiet&&!n?who:n<=L.best?`Out in ${n} moves, the fewest possible!`:`Out in ${n} moves. The fewest is ${L.best}.`)}
+function undo(){if(over||!past.length)return;p=past.pop();save();place();text();ui.check(L,p)}
+function restart(){p=Parking.start(L);past=[];save();place();text()}
+function hint(){if(over)return;const k=p.join(),s=plan.k==k?plan.s:Parking.solve(L,p);if(!s||!s.length)return ui.noHint();const[i,v]=s[0];plan={k:Parking.go(L,p,i,v).join(),s:s.slice(1)};go(i,v)}
+const pt=e=>{const m=svg.getScreenCTM();return L.cars[held.i].down?(e.clientY-m.f)/m.d:(e.clientX-m.e)/m.a};
+svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.car');if(!x||over||held||e.button)return;e.preventDefault();const i=+x.dataset.i;if(p[i]==GONE)return;held={i,id:e.pointerId,room:Parking.room(L,p,i),v:p[i],all:Parking.team(L,i)};held.from=pt(e);held.all.forEach(j=>el(j).classList.add('held'));try{svg.setPointerCapture(e.pointerId)}catch{}});
+svg.addEventListener('pointermove',e=>{if(!held||e.pointerId!=held.id)return;const[a,b]=held.room;held.v=Math.max(a,Math.min(b,p[held.i]+(pt(e)-held.from)/Z));held.all.forEach(j=>put(j,p[j]+held.v-p[held.i],true))});
+const drop=e=>{if(!held||e.pointerId!=held.id)return;const h=held;held=null;h.all.forEach(j=>el(j).classList.remove('held'));go(h.i,Math.round(h.v))};
+svg.addEventListener('pointerup',drop);svg.addEventListener('pointercancel',drop);
+svg.addEventListener('keydown',e=>{const x=e.target.closest('.car');if(!x||over||p[+x.dataset.i]==GONE)return;const i=+x.dataset.i,d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!d||L.cars[i].down!=/Up|Down/.test(e.key))return;e.preventDefault();const[a,b]=Parking.room(L,p,i),v=p[i]+d;if(v>=a&&v<=b)go(i,v)});
+ui.start();
+}
+</script>
+</body></html>
