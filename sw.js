@@ -1,6 +1,6 @@
 // Keeps a copy of the games on the phone. Online it always checks for a newer version first.
 const C='puzzle-box-22',FILES=[
- './','index.html','color.html','number.html','memory.html','manifest.webmanifest','icon-180.png','icon-512.png','shared/kit.js','shared/kit.css','shared/how.js','shared/icons.js','shared/twists.js','shared/judge.js','shared/games.js','shared/menu.js','shared/menu.css','shared/numbers.css','shared/fonts/nunito-latin-700-normal.woff2','shared/fonts/nunito-latin-900-normal.woff2','shared/fonts/sniglet-latin-800-normal.woff2',
+ './','index.html','color.html','number.html','memory.html','manifest.webmanifest','icon-180.png','icon-512.png','shared/kit.js','shared/kit.css','shared/how.js','shared/icons.js','shared/twists.js','shared/judge.js','shared/games.js','shared/updates.js','shared/menu.js','shared/menu.css','shared/numbers.css','shared/fonts/nunito-latin-700-normal.woff2','shared/fonts/nunito-latin-900-normal.woff2','shared/fonts/sniglet-latin-800-normal.woff2',
  'games/color/carousel/','games/color/carousel/rules.js','games/color/carousel/belts.js',
  'games/color/juice-bar/','games/color/juice-bar/rules.js','games/color/juice-bar/levels.js',
  'games/color/metro/','games/color/metro/rules.js','games/color/metro/levels.js',

@@ -40,7 +40,7 @@ Progress is saved on the device.
 |---|---|
 | `index.html`, `color.html`, `number.html`, `memory.html` | The home page and the page for each box |
 | `games/color/`, `games/number/`, `games/memory/` | The games in each box, with one folder per game, named after the game |
-| `shared/` | What every game uses: the header, buttons, saving, hints and undos (`kit.js`), How to play text (`how.js`), icons, pictures for new twists (`twists.js`), the check for levels that can't be finished any more (`judge.js`), the game list (`games.js`), styles and fonts |
+| `shared/` | What every game uses: the header, buttons, saving, hints and undos (`kit.js`), How to play text (`how.js`), icons, pictures for new twists (`twists.js`), the check for levels that can't be finished any more (`judge.js`), the game list (`games.js`), what the What's new card says (`updates.js`), styles and fonts |
 | `sw.js` | Keeps a copy of the app on the phone so it works offline. It lists every file |
 
 Inside a game's folder:
@@ -73,6 +73,12 @@ To add it to a game, give its `rules.js` a `dead(L, position)` that answers true
 ## Labels on a game
 
 `pills` in `shared/games.js` sets the labels in the menu: `fresh` (Newly released), `harder` (Difficulty changed) and `mechanics` (New mechanics). `soon:true` shows Coming soon and keeps the game closed.
+
+## Telling players about an update
+
+The home page shows a What's new card once after an update. To announce one, add an entry at the top of the list in `shared/updates.js`, with the next number and a short line for each game that changed.
+
+Someone who missed a few updates sees them together. Someone new to the app doesn't get the card. The What's new button on the home page opens it any time.
 
 ## Hints and undos
 
