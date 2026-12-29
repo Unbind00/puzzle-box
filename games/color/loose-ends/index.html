@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Loose ends</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css">
+<style>
+:root{--bg:#c03a26;--ink:#fff6ea;--edge:#7f2012;--cord:#fff0dc;--band:#7f2012;--bandink:#fff6ea;--btn:#7f2012;--btnink:#fff6ea}
+#board{touch-action:manipulation}
+#board path,#board circle{fill:none}
+.t{cursor:pointer;outline:none}
+.r{transition:transform .16s ease-out}
+.e{stroke:var(--edge);stroke-width:29}
+.c{stroke:var(--c,var(--cord));stroke-width:20;transition:stroke .5s}
+.w{stroke:var(--edge);stroke-width:20;stroke-dasharray:2.4 7.6;opacity:.3}
+#board .k{fill:var(--c,var(--cord));stroke:var(--edge);stroke-width:4.5;transition:fill .5s}
+#board .peg{fill:var(--edge)}
+.p{fill:transparent}
+.pair .p{fill:var(--edge);fill-opacity:.25;stroke:var(--edge);stroke-width:5}
+.pin .p{fill:var(--edge);fill-opacity:.85}
+.t:focus-visible .p{stroke:var(--ink);stroke-width:3}
+.won .t{cursor:default}
+#board .dye{fill:var(--dye);transition:none}
+#board .frame{fill:none;stroke:var(--edge);stroke-width:7;stroke-linejoin:round}
+#board .gate{stroke:var(--edge);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#board .twin rect{fill:var(--cord);stroke:var(--edge);stroke-width:3}#board .twin path{fill:var(--tag)}
+</style></head><body>
+<main><svg id="board" role="group" aria-label="Puzzle board"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script><script src="levels.js"></script>
+<script>
+{
+const KEY='loose-ends-v1';
+// saves from before this game used the shared parts kept the board at the top level
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.rot&&!d.state)localStorage.setItem(KEY,JSON.stringify({level:d.level,done:d.done,state:{rot:d.rot,pins:d.pins||[],turns:d.turns||0}}))}catch{}
+// bg, edge, cord, ink, colours a finished loop can take. One set per ten levels.
+const LOOKS=[
+ ['#c03a26','#7f2012','#fff0dc','#fff6ea',['#ffd45c','#9fe3e6','#ffb3c7','#d9f08a']],
+ ['#0f6a70','#07424a','#fbf3dd','#f7fbf2',['#ffb08a','#ffe07a','#a9ecd9','#f5b8e0']],
+ ['#74305f','#471a3b','#ffe6da','#fff1ec',['#ffc65c','#8fdcf0','#ff9fa6','#cdea8c']],
+ ['#f2b632','#d08c14','#4a2508','#3b1c04',['#b3261e','#0d5a78','#6b1f63','#1f5a34']],
+ ['#2a50bd','#173077','#fdf1dc','#f6f8ff',['#ffd25a','#ffa79a','#9ff0dc','#f3b4f0']],
+ ['#5a3a2c','#331e15','#ffe9c9','#fff4e4',['#ff9d6b','#8fd8d0','#ffd865','#f2aec0']]];
+// the two dyes for each look, and turn is short for a piece turned r quarters
+const DYES=[['#ffc21a','#56c8f5'],['#ff8a5c','#cba8ff'],['#ffb52e','#5fd3f3'],['#d92b1f','#1f6fd6'],['#ffc933','#ff7f9f'],['#ff8a4c','#5fd0c5']];
+const turn=(m,r)=>Loose.turn(m,r),loose=(g,rot)=>Loose.loose(g,rot);
+// Drawing: each piece is centred on 0,0 in a 100-unit square.
+// linked pieces carry the same tag, in the corner no rope can reach. The picture in shared/twists.js shows it too.
+// The symbols are the four that are easiest to tell apart when small: circle, triangle, plus and star
+const twin=i=>{const k=G.links.findIndex(p=>p.includes(i));return k<0?'':`<g class="twin"><rect x="24" y="-55" width="31" height="31" rx="10"/><path d="${MARK[[0,2,6,3][k]]}" transform="translate(39.5 -39.5) scale(1.2)"/></g>`};
+function piece(m,col=-1){
+ const L={1:'M0 0V-50.6',2:'M0 0H50.6',4:'M0 0V50.6',8:'M0 0H-50.6'},on=[1,2,4,8].filter(d=>m&d),k=on.length;
+ let d,dot='';
+ if(k==1){d=L[m];dot=col<0?'<circle class="k" r="19"/><circle class="peg" r="6.5"/>':`<circle class="k dye" r="21"/>${col?'<path class="peg" style="fill:var(--edge)" d="M-8-8H8V8H-8Z"/>':'<circle class="peg" r="8.500"/>'}`}
+ else if(m==5)d='M0 -50.6V50.6';else if(m==10)d='M-50.6 0H50.6';
+ else if(k==2)d={3:'M0 -50.6V-50A50 50 0 0 0 50 0H50.6',6:'M50.6 0H50A50 50 0 0 0 0 50V50.6',12:'M0 50.6V50A50 50 0 0 0 -50 0H-50.6',9:'M-50.6 0H-50A50 50 0 0 0 0 -50V-50.6'}[m];
+ else{d=(m&5)==5?'M0 -50.6V50.6':'M-50.6 0H50.6';d+=on.filter(b=>(m&5)==5?b&10:b&5).map(b=>L[b]).join('');dot='<circle class="k" r="16"/>'}
+ return['e','c','w'].map(c=>`<path class="${c}" d="${d}"/>`).join('')+dot;
+}
+
+
+let S,G,past,won,wonAt=0;const board=$('board');
+const ui=kit({news:Loose.NEWS,hard:Loose.hard,key:KEY,open,undo,restart,hint});
+const dye=n=>DYES[Math.floor((n-1)/10)%LOOKS.length],look=n=>LOOKS[Math.floor((n-1)/10)%LOOKS.length];
+const label=i=>{const a=turn(G.m[i],S.rot[i]);return`Row ${(i/G.w|0)+1}, column ${i%G.w+1}, opens ${['up','right','down','left'].filter((_,b)=>a>>b&1).join(', ')}${S.pins.includes(i)?', pinned':''}${G.links.some(p=>p.includes(i))?', turns with its partner':''}${G.col[i]<0?'':', dyed '+'AB'[G.col[i]]}`};
+function open(n,saved){
+ G=Loose.make(n);won=false;past=[];S={rot:[...G.start],pins:[],turns:0};
+ if(saved){if(saved.text!=G.text||saved.rot.length!=G.m.length||!saved.rot.every(Number.isInteger))throw 0;S={rot:saved.rot,pins:saved.pins||[],turns:saved.turns||0}}
+ const[bg,edge,cord,ink,cs]=look(n),st=document.documentElement.style;
+ for(const[k,v]of Object.entries({bg,edge,cord,ink,band:edge,bandink:ink,btn:edge,btnink:ink,tag:cs[0]=='#b3261e'?'#ffd45c':edge,hit:cs[0],hitink:cs[0]=='#b3261e'?'#fff':'#1b1520'}))st.setProperty('--'+k,v);
+ const pad=G.wrap?34:14,W=G.w*100+pad*2,H=G.h*100+pad*2,dy=dye(n);board.setAttribute('viewBox',`${-pad} ${-pad} ${W} ${H}`);board.style.maxWidth=W*1.05+'px';board.style.maxHeight=H*1.05+'px';
+ let pegs='';for(let y=0;y<=G.h;y++)for(let x=0;x<=G.w;x++)pegs+=`<circle class="peg" cx="${x*100}" cy="${y*100}" r="4"/>`;
+ // a closed board has a frame. An open one has an arrow at each place a rope can leave
+ let rim=`<rect class="frame" x="-8" y="-8" width="${G.w*100+16}" height="${G.h*100+16}" rx="10"/>`;
+ if(G.wrap){rim='';const a=(x,y,r)=>rim+=`<path class="gate" d="M-9-5L0 4L9-5" transform="translate(${x} ${y}) rotate(${r})"/>`;for(let x=0;x<G.w;x++){a(x*100+50,-20,180);a(x*100+50,G.h*100+20,0)}for(let y=0;y<G.h;y++){a(-20,y*100+50,90);a(G.w*100+20,y*100+50,-90)}}
+ board.innerHTML=rim+pegs+G.m.map((m,i)=>`<g class="t${twin(i)?' pair':''}" data-i="${i}" style="${G.col[i]<0?'':'--dye:'+dy[G.col[i]]}" tabindex="0" role="button" transform="translate(${i%G.w*100+50} ${(i/G.w|0)*100+50})"><rect class="p" x="-46" y="-46" width="92" height="92" rx="16"/><g class="r">${piece(m,G.col[i])}</g>${twin(i)}<rect x="-50" y="-50" width="100" height="100" fill="transparent"/></g>`).join('');
+ st.setProperty('--dye1',dy[0]);st.setProperty('--dye2',dy[1]);draw();ui.meet(G)}
+function draw(){
+ board.querySelectorAll('.t').forEach((t,i)=>{t.querySelector('.r').style.transform=`rotate(${S.rot[i]*90}deg)`;t.classList.toggle('pin',S.pins.includes(i));t.setAttribute('aria-label',label(i))});
+ const c=loose(G,S.rot),R=Loose.ropes(G,S.rot),clash=R.some(r=>Loose.dyes(G,r).size>1);won=Loose.done(G,S.rot);
+ if(!won)tint(R);board.classList.toggle('won',won);ui.tools(past.length,S.turns);
+ if(won){wonAt=Date.now();colour();return ui.win(`All joined up in ${S.turns} ${S.turns==1?'turn':'turns'}`)}
+ ui.status(!S.turns&&G.n==1?'Tap a piece to turn it. Leave no loose ends.':!S.turns&&G.n==2?'Every end needs a partner.':!S.turns&&G.n==3?'Hold a piece to pin it in place.':!S.turns&&Loose.hard(G.n)?'Look for pieces with only one way to go.':!c&&clash?'Two different dyes are on the same rope.':!c?`No loose ends, but there are ${R.length} separate ropes. Join them into one.`:`${c} loose ends${clash&&S.turns?', and two dyes have met':''}`)}
+// while playing, dye runs along everything joined to a dyed end
+function tint(R){const ts=board.querySelectorAll('.t'),cs=dye(G.n);for(const r of R){const d=[...Loose.dyes(G,r)];r.forEach(i=>d.length==1?ts[i].style.setProperty('--c',cs[d[0]]):ts[i].style.removeProperty('--c'))}}
+function colour(){ // each separate loop gets its own colour, or its dye
+ const cs=look(G.n)[4],dy=dye(G.n),ts=board.querySelectorAll('.t');Loose.ropes(G,S.rot).forEach((r,k)=>{const d=[...Loose.dyes(G,r)];r.forEach(i=>ts[i].style.setProperty('--c',d.length?dy[d[0]]:cs[k%cs.length]))})}
+const mark1=()=>{past.push({rot:[...S.rot],pins:[...S.pins],turns:S.turns});if(past.length>400)past.shift()};
+const store=()=>ui.store({...S,text:G.text});
+function after(){if(Loose.done(G,S.rot))S.pins=[];store();draw()}
+function tap(i){
+ if(won){if(Date.now()-wonAt>700)$('next').click();return}
+ if(S.pins.includes(i))return ui.status('That piece is pinned. Hold it to release.');
+ mark1();Loose.group(G,i).forEach(j=>S.rot[j]++);S.turns++;after()}
+function pin(i){if(won)return;mark1();const all=Loose.group(G,i);S.pins=S.pins.includes(i)?S.pins.filter(p=>!all.includes(p)):[...S.pins,...all];after()}
+function undo(){if(won||!past.length)return;S=past.pop();store();draw()}
+function restart(){past=[];S={rot:S.rot.map((r,i)=>{while((r-G.start[i])%4)r--;return r}),pins:[],turns:0};store();draw()}
+function hint(){
+ const bad=G.m.map((_,i)=>i).filter(i=>turn(G.m[i],S.rot[i])!=G.m[i]);if(!bad.length||won)return;
+ const i=bad[Math.floor(Math.random()*bad.length)];all=Loose.group(G,i),right=()=>all.every(j=>turn(G.m[j],S.rot[j])==G.m[j]);mark1();do all.forEach(j=>S.rot[j]++);while(!right());
+ S.turns++;S.pins=[...new Set([...S.pins,...all])];after()}
+const held=new Map(),drop=e=>{const h=held.get(e.pointerId);if(h){clearTimeout(h.t);held.delete(e.pointerId)}return h};
+board.addEventListener('pointerdown',e=>{const t=e.target.closest('.t');if(!t||e.button)return;const i=+t.dataset.i,h={i,x:e.clientX,y:e.clientY};
+ h.t=setTimeout(()=>{held.delete(e.pointerId);pin(i)},430);held.set(e.pointerId,h)});
+addEventListener('pointerup',e=>{const h=drop(e);if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)<30)tap(h.i)});
+addEventListener('pointercancel',drop);
+board.addEventListener('keydown',e=>{const t=e.target.closest('.t');if(!t)return;const i=+t.dataset.i,go={ArrowLeft:-1,ArrowRight:1,ArrowUp:-G.w,ArrowDown:G.w}[e.key];
+ if(go){e.preventDefault();board.querySelector(`[data-i="${i+go}"]`)?.focus()}
+ else if(e.key=='Enter'||e.key==' '){e.preventDefault();if(!e.repeat)tap(i)}else if(e.key=='p')pin(i)});
+ui.start();
+}
+</script>
+</body></html>
