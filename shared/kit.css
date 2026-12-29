@@ -69,6 +69,8 @@ header.tough~main{padding-top:22px}
 footer{position:relative}
 main{transition:filter .3s}
 .dead main{filter:grayscale(.8) brightness(.75)}
+/* a move that loses the level outright: the board stays in color, so what went wrong is plain to see */
+.lost main{filter:brightness(.8)}
 #stuck{position:absolute;left:16px;right:16px;bottom:calc(100% - 2px);z-index:2;padding:9px 14px;border-radius:16px;background:#d3122a;color:#fff;box-shadow:0 0 0 3px #fff,0 6px 18px rgba(0,0,0,.4);text-align:center;font-size:15px;line-height:1.25;pointer-events:none;animation:nope .45s}
 #stuck:empty{display:none}
 #stuck b{display:block;font:800 20px/1.2 Sniglet,ui-rounded,system-ui,sans-serif}

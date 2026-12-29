@@ -9,7 +9,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **[Metro](games/color/metro/README.md)**: join matching stations and fill the whole map
 - **[Loose ends](games/color/loose-ends/README.md)**: turn rope pieces until every end is joined
 - **[Parking jam](games/color/parking-jam/README.md)**: slide cars aside to free the red one
-- **Light beams**: turn mirrors to light every gem
+- **[Light beams](games/color/light-beams/README.md)**: turn mirrors to light every gem
 - **Critter Chomp** (coming soon): send critters round a candy picture to eat their own color
 
 ## Number Box
@@ -65,6 +65,8 @@ Critter Chomp's levels come from `node games/color/critter-chomp/tune.js 1 500`.
 ## When a level can't be solved any more
 
 In games where a wrong move can make a level impossible, a red "Can't be solved from here" bar shows over the buttons, the board fades, and Undo stands out (or Restart, when the undos are used up). It stays until the level can be solved again. It works in Juice bar, Number crunch, Parking jam, Carousel and Critter Chomp. Metro and Loose ends don't need it, because every move there can be taken back by playing on.
+
+In Light beams, waking an owl loses the level outright. The same bar says "You woke the owl", and only Restart works. A game does that with `ui.stuck(true, [what happened, what to do])`.
 
 Most games show it right after the move that caused it. Number crunch waits until there is at most one step left, so that guessing and undoing doesn't pay.
 

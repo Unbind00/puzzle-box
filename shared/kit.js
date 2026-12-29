@@ -30,11 +30,11 @@ function kit(g){
  document.body.insertAdjacentHTML('beforeend',`<dialog id="guide" aria-labelledby="gh"><div><i class="ico"><svg viewBox="-40 -40 80 80" aria-hidden="true"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="${ICONS[id].tile}" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>${ICONS[id].art}</svg></i><h2 id="gh"><small>How to play</small>${name}</h2></div><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><aside id="here"></aside><section><b>Level complete when</b>${done}</section><p>${tip} ${label=='Hint'?`You get ${HINTS} hints on each level.`:`You can use ${label} ${HINTS} times on each level.`}${limited?` You also get ${UNDOS} undos. Restarting gives them back.`:''}</p><button id="gotit">Got it</button></dialog>`);
  if(g.news)document.body.insertAdjacentHTML('beforeend','<dialog id="twist" aria-labelledby="th"><h2 id="th"></h2><section></section><button>Got it</button></dialog>');
  const card=k=>`<article><svg viewBox="-60 -40 120 80" aria-hidden="true">${PICS[id][k]}</svg><h3>${g.news[k].name}</h3><p>${g.news[k].text}</p></article>`;let here=[];
- let S={level:1,done:[],state:null,used:0,undone:0,met:[]},can=false,off=false,free=false,dead=false,judge=null,asked=0,open=0;
+ let S={level:1,done:[],state:null,used:0,undone:0,met:[]},can=false,off=false,free=false,dead=false,lost=false,judge=null,asked=0,open=0;
  try{const d=JSON.parse(localStorage.getItem(g.key));if(d)S={level:Math.max(1,Math.floor(+d.level)||1),done:Array.isArray(d.done)?d.done.filter(Number.isInteger):[],state:d.state||null,used:Math.max(0,Math.floor(+d.used)||0),undone:Math.max(0,Math.floor(+d.undone)||0),met:Array.isArray(d.met)?d.met.map(String):[]}}catch{}
  const write=()=>{try{localStorage.setItem(g.key,JSON.stringify(S))}catch{}};
  const hints=()=>{const n=Math.max(0,HINTS-S.used);$('hint').innerHTML=`${label}<b>${n}</b>`;$('hint').disabled=off||dead||!n;$('hint').setAttribute('aria-label',`${label}, ${n} left`)};
- const undos=()=>{if(!limited)return;const n=Math.max(0,UNDOS-S.undone);$('undo').innerHTML=`Undo<b>${n}</b>`;$('undo').disabled=!can||!n;$('undo').setAttribute('aria-label',`Undo, ${n} left`)};
+ const undos=()=>{if(!limited)return;const n=Math.max(0,UNDOS-S.undone);$('undo').innerHTML=`Undo<b>${n}</b>`;$('undo').disabled=!can||lost||!n;$('undo').setAttribute('aria-label',`Undo, ${n} left`)};
  const pick=$('picker'),hide=()=>{pick.close?pick.close():pick.removeAttribute('open')};
  // while a panel is open, games that play a pattern hold it and start it over afterwards
  const isOpen=()=>document.querySelector('dialog[open]'),waiting=[],hold=()=>{g.pause&&g.pause()};
@@ -50,9 +50,10 @@ function kit(g){
   play:()=>{$('tools').hidden=false;$('next').hidden=true},
   // hintOff(true) greys the button for a moment. noHint(message) is for a hint that could not help, so it isn't used up
   hintOff:x=>{off=x;hints()},
-  // shows or hides the bar that says a level can't be finished any more
-  stuck:x=>{dead=!!x;hints();document.body.classList.toggle('dead',dead);document.body.classList.toggle('spent',S.undone>=UNDOS);
-   $('stuck').innerHTML=dead?`<b>Can\u2019t be solved from here</b>${S.undone<UNDOS?'Undo your last move or restart':'You\u2019re out of undos, so restart'}`:''},
+  // Shows or hides the bar that says a level can't be finished any more. why is for a move that loses the level outright, as
+  // [what happened, what to do]. Undo doesn't work then, only Restart.
+  stuck:(x,why)=>{dead=!!x;lost=dead&&!!why;hints();undos();document.body.classList.toggle('dead',dead);document.body.classList.toggle('lost',lost);document.body.classList.toggle('spent',lost||S.undone>=UNDOS);
+   $('stuck').innerHTML=lost?`<b>${why[0]}</b>${why[1]}`:dead?`<b>Can\u2019t be solved from here</b>${S.undone<UNDOS?'Undo your last move or restart':'You\u2019re out of undos, so restart'}`:''},
   check:(L,s)=>{const id=++asked,here=()=>setTimeout(()=>{if(id==asked)api.stuck((0,eval)(g.judge).dead(L,s))},50);
    try{if(judge&&open&&Date.now()-open>800){judge.terminate();judge=null} // still busy with an older position
     if(!judge){judge=new Worker(new URL('judge.js',HERE));judge.postMessage({file:new URL('rules.js',location.href).href,name:g.judge})}
