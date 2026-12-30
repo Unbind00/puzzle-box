@@ -19,7 +19,7 @@ const BOXES=[
  {id:'number',name:'Number Box',about:'Logic and math puzzles',back:'#2456b8',ink:'#f4f8ff',
   block:[['#fff','1','#c93a24'],['#ffd45c','2','#16244f'],['#ff9a6b','3','#16244f']],
   games:[
-   {id:'sudoku',name:'Sudoku',about:'Each number once in every row, column and box',back:'#2c3590',ink:'#f1f3ff'},
+   {id:'sudoku',name:'Sudoku',about:'Each number once in every row, column and box',back:'#2c3590',ink:'#f1f3ff',pills:['harder']},
    {id:'cross',name:'Cross out',about:'Strike numbers until every total matches',back:'#f59ab5',ink:'#3b1023'},
    {id:'make',name:'Number crunch',about:'Join numbers to hit the target',back:'#0f6a70',ink:'#f3fbf5',pills:['harder','mechanics']},
    {id:'pyramid',name:'Pyramid',about:'Each stone is the sum of the two below',back:'#f0823a',ink:'#3d1a05'},
