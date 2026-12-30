@@ -19,7 +19,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **[Number crunch](games/number/number-crunch/README.md)**: join numbers to hit the target
 - **[Pyramid](games/number/pyramid/README.md)**: each stone is the sum of the two below
 - **[Kakuro](games/number/kakuro/README.md)**: make every line add up to its clue
-- **Balance**: work out what each shape weighs
+- **[Balance](games/number/balance/README.md)**: work out what each shape weighs
 
 ## Memory Box
 
@@ -53,7 +53,7 @@ Inside a game's folder:
 | `tune.js` | The tool that made those levels. The app never loads it |
 | `README.md` | The rules and difficulty in plain words. Added as each game is reworked, and linked from the list at the top of this page |
 
-The levels of Critter Chomp, Sudoku, Kakuro, Cross out and Pyramid come from the `tune.js` in each game's folder. Their READMEs say how.
+The levels of Critter Chomp, Sudoku, Kakuro, Cross out, Pyramid and Balance come from the `tune.js` in each game's folder. Their READMEs say how.
 
 ## Adding a game
 
@@ -64,7 +64,7 @@ The levels of Critter Chomp, Sudoku, Kakuro, Cross out and Pyramid come from the
 
 ## When a level can't be solved any more
 
-In games where a wrong move can make a level impossible, a red "Can't be solved from here" bar shows over the buttons, the board fades, and Undo stands out (or Restart, when the undos are used up). It stays until the level can be solved again. It works in Juice bar, Number crunch, Parking jam, Carousel and Critter Chomp. Metro and Loose ends don't need it, because every move there can be taken back by playing on. Sudoku, Kakuro, Cross out and Pyramid don't have it either: a wrong number or strike can always be taken back, and pointing it out would give the answer away.
+In games where a wrong move can make a level impossible, a red "Can't be solved from here" bar shows over the buttons, the board fades, and Undo stands out (or Restart, when the undos are used up). It stays until the level can be solved again. It works in Juice bar, Number crunch, Parking jam, Carousel and Critter Chomp. Metro and Loose ends don't need it, because every move there can be taken back by playing on. Sudoku, Kakuro, Cross out, Pyramid and Balance don't have it either: a wrong number or strike can always be taken back, and pointing it out would give the answer away.
 
 In Light beams, waking an owl loses the level outright. The same bar says "You woke the owl", and only Restart works. Carousel does the same when a last call trolley leaves before it is full. A game does that with `ui.stuck(true, [what happened, what to do])`.
 
@@ -78,9 +78,9 @@ To add it to a game, give its `rules.js` a `dead(L, position)` that answers true
 
 ## Telling players about an update
 
-The home page shows a What's new card once after an update. To announce one, add an entry at the top of the list in `shared/updates.js`, with the next number and a short line for each game that changed.
+The home page shows a What's new card once after an update. To announce one, add an entry at the top of the list in `shared/updates.js`, with the next number and a short line for each game that changed. News that isn't about one game goes in `more`, and shows under the title Across the box.
 
-Someone who missed a few updates sees them together. Someone new to the app doesn't get the card. The What's new button on the home page opens it any time.
+The card lists every update and scrolls, and it is the same size every time. Updates someone hasn't seen yet are under Latest. Someone new to the app doesn't get the card by itself. The What's new button on the home page opens it any time.
 
 Before it, a "Games are changing" note says the app is in beta. That one shows each time the app is opened, to everyone. Its words are in `shared/menu.js`.
 

@@ -8,50 +8,82 @@
 :root{--bg:#f3e7c9;--ink:#3a2c14;--band:#4a3a1a;--bandink:#ffeec4;--btn:#4a3a1a;--btnink:#fff3d6;--hit:#ffc93c;--key:#fff;--keyink:#3a2c14}
 #board text{font-family:Digits,ui-rounded,system-ui,sans-serif;font-weight:900;text-anchor:middle}
 #board .beam,#board .pan{transition:transform .35s ease-out}
+#board .look{stroke:#f2a900;stroke-width:4}
 #ans{display:flex;gap:7px;width:100%;max-width:460px;padding:0 6px;flex:none}
 #ans button{flex:1;min-height:56px;padding:0;background:#fffaf0;color:#3a2c14;border:3px solid transparent;font:900 24px Digits,ui-rounded,system-ui,sans-serif;gap:5px}
 #ans svg{flex:none;width:26px;height:26px}
+#ans.many{gap:5px}#ans.many button{flex-direction:column;gap:1px;font-size:20px;line-height:1;min-width:0}#ans.many svg{width:23px;height:23px}
 #ans [aria-pressed=true]{border-color:#e08a00;background:#ffe7a8}
 #ans .right{background:#ffd96a}
 </style></head><body>
 <main><svg id="board" role="img" aria-label="Weighing scales"></svg><div id="ans"></div><div id="pad"></div></main>
-<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script><script src="levels.js"></script>
 <script>
 {
-const svg=$('board');let L,v,past,sel,fresh,over;
-const ui=kit({key:'balance-v1',back:'../../../number.html',open,undo,restart,hint});
+const svg=$('board'),INK='#3a2c14';let L,v,past,sel,fresh,over,look;
+const ui=kit({key:'balance-v1',back:'../../../number.html',maker:Balance,news:Balance.NEWS,hard:Balance.hard,open,undo,restart,hint});
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-v="${d}">${d}</button>`).join('')+'<button id="wipe" class="word" style="grid-column:span 4">Erase</button>';
-const art=(s,k,x=0,y=0)=>`<path d="${MARK[L.names[s]]}" transform="translate(${x} ${y}) scale(${k})" fill="${COL[L.names[s]]}" stroke="#3a2c14" stroke-width="${1.6/k}" stroke-linejoin="round"/>`,name=s=>SHAPES[L.names[s]];
-const total=z=>z.reduce((t,q,s)=>t+q*(v[s]||0),0),known=e=>e.a.every((q,s)=>!q&&!e.b[s]||v[s]!=null);
-// how far a scale leans: negative is heavier on the left. It stays level until every shape on it has a number
-const lean=e=>known(e)?Math.max(-1,Math.min(1,(total(e.b)+e.k-total(e.a))/4)):0;
+const art=(s,k,x=0,y=0)=>`<path d="${MARK[L.names[s]]}" transform="translate(${x} ${y}) scale(${k})" fill="${COL[L.names[s]]}" stroke="${INK}" stroke-width="${1.6/k}" stroke-linejoin="round"/>`,name=s=>SHAPES[L.names[s]];
+// a shape, the worn weight or an iron weight, standing at x, y. The worn one shows its number once the level is solved
+const thing=(q,k,x,y)=>{if(q!='?'&&q.k==null)return art(q,k,x,y-11*k);const f=q=='?'?'#8d5a9e':'#5b6472',num=n=>`<text y="8" font-size="${n>9?12.500:15}" fill="#fff">${n}</text>`;
+ return`<g transform="translate(${x} ${y-11*k}) scale(${k})"><path d="M-8-8H8L11.500 11H-11.500Z" fill="${f}" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round"/><path d="M-4-8Q-4-13 0-13T4-8" fill="none" stroke="${f}" stroke-width="3"/>${q=='?'?`<g class="worn"><path d="M-6 6L3-4M-2 8L7-2M-5 0L-1-4" stroke="#e6d3ec" stroke-width="1.800" stroke-linecap="round"/></g>`:num(q.k)}</g>`};
+// where each kind of shape starts and ends, so that the gaps between things can all be the same
+const ENDS=(()=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.style.cssText='position:absolute;visibility:hidden';s.innerHTML=MARK.map(d=>`<path d="${d}"/>`).join('');document.body.append(s);const e=[...s.children].map(c=>{const b=c.getBBox();return[b.x-.8,b.x+b.width+.8]});s.remove();return e})(),
+ ends=q=>q=='?'||q.k!=null?[-12.300,12.300]:ENDS[L.names[q]];
+// a pan w wide each way that hangs from 0,0, with everything on it side by side
+const pan=(o,w=36)=>{const GAP=3.500,e=o.map(ends),all=e.reduce((a,[l,r])=>a+r-l,GAP*(o.length-1)),k=Math.min(1.2,(2*w-1)/all);let at=-all*k/2;const xs=e.map(([l,r])=>{const x=at-l*k;at+=(r-l+GAP)*k;return x});
+ return`<path d="M0 0L${6-w} 38M0 0L${w-6} 38" stroke="#a87b1c" stroke-width="2"/><path d="M${-w} 38H${w}Q${w-6} 50 0 50T${-w} 38Z" fill="#d9a02e" stroke="#8a6212" stroke-width="2"/>`+o.map((q,j)=>thing(q,k,xs[j],37)).join('')};
+const beam=(a,w,b=a)=>`<path d="M${-a} 0H${b}" stroke="#d9a02e" stroke-width="${w}" stroke-linecap="round"/>`,hung=(x,h)=>`<g transform="translate(${x} 0)"><g class="pan" data-x="${x}">${h}</g></g>`;
+const knob=(R=8,y=0)=>`<circle cy="${y}" r="${R}" fill="#f6c21c" stroke="#8a6212" stroke-width="2"/>`;
+// H high and W wide. One with a small scale or three pans is wide and has a row to itself. A far pan hangs twice as far out
+// as the other one, so the post stands to the side there
+function scale(q,i,W,H){const f=q.findIndex(s=>s.far),px=f<0?0:f?-24:24,arm=f>=0?76:W>200?92:46;let h;
+ if(q.length>2)h=`<path d="M0 3V24M0 25L-116 40M0 25L116 40M0 25V40" stroke="#a87b1c" stroke-width="3"/><path d="M-122 41H122" stroke="#d9a02e" stroke-width="7" stroke-linecap="round"/>${knob(8,25)}`
+   +q.map((s,j)=>`<g transform="translate(${(j-1)*118} 43)"><g class="pan"><circle r="4" fill="#8a6212"/>${pan(s.near,44)}</g></g>`).join('')+[-59,59].map(x=>`<text x="${x}" y="80" font-size="21" fill="#8a7443">=</text>`).join('');
+ else{const side=(s,d)=>s.hang?hung(d*arm,`<path d="M0 0V13" stroke="#a87b1c" stroke-width="3"/><g transform="translate(0 14)" class="small"><g class="beam">${beam(44,5.5)}</g>${knob(5.5)}${s.hang.map((o,z)=>hung(z?44:-44,pan(o,34))).join('')}</g>`)
+   :s.far?hung(d*76,`<circle r="4" fill="#8a6212"/><rect x="-13" y="-22" width="26" height="16" rx="8" fill="#2f6fe0"/><text y="-9.500" font-size="12.500" fill="#fff">\u00d72</text>`+pan(s.far,34)):f>=0?hung(d*38,pan(s.near,29)):hung(d*arm,pan(s.near,W>200?48:s.near.length>2?42:36));
+  h=`<path d="M${px} 28V${H-11}" stroke="#b98a22" stroke-width="7"/><path d="M${px-26} ${H-6}Q${px-22} ${H-15} ${px} ${H-15}T${px+26} ${H-6}Z" fill="#b98a22"/><g transform="translate(${px} 29)" class="main" data-arm="${arm}"><g class="beam">${f<0?beam(arm,7):f?beam(38,7,76):beam(76,7,38)}</g>${f<0?'':`<circle cx="${f?38:-38}" r="3" fill="#8a6212"/>`}${knob()}${side(q[0],-1)}${side(q[1],1)}</g>`}
+ return`<rect class="card" x="${-W/2+3}" y="2" width="${W-6}" height="${H-4}" rx="15" fill="#fffaf0"/>${h}<g class="mark" transform="translate(${q.length>2?28:px} ${q.length>2?17:11})"></g><text x="${-W/2+14}" y="${H-9}" font-size="13" fill="#8a7443">${L.scales.length>1?i+1:''}</text>`}
+const TICK='<circle r="9" fill="#2f8a43"/><path d="M-4 0L-1 3.500L5-3.500" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>',CROSS='<circle r="9" fill="#c22a1e"/><path d="M-3.500-3.500L3.500 3.500M3.500-3.500L-3.500 3.500" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/>';
 function open(n,saved){
- L=Balance.make(n);v=Array(L.S).fill(null);past=[];over=false;fresh=true;
- if(saved){if(saved.v.length!=L.S||saved.eq!=JSON.stringify(L.eq))throw 0;v=saved.v;past=saved.past||[]}
- sel=Math.max(0,v.indexOf(null));const N=L.eq.length,cols=N>3?2:1,rows=Math.ceil(N/cols),W=190,H=124;
- svg.setAttribute('viewBox',`0 0 ${cols*W} ${rows*H}`);svg.style.maxWidth=cols*W*1.9+'px';svg.style.maxHeight=rows*H*1.9+'px';
- svg.innerHTML=L.eq.map((e,i)=>{const x=(i%cols)*W+W/2+(N%cols&&i==N-1?W/2:0),y=(i/cols|0)*H,side=(z,k)=>{const o=z.flatMap((q,s)=>Array(q).fill(s));if(k)o.push('k');const n=o.length,per=n>3?2:n,s=n>3?1:n>2?1.05:1.25,g=n>3?22:n>2?23:27;
-   return o.map((t,j)=>{const row=j/per|0,m=Math.min(per,n-row*per),X=(j%per-(m-1)/2)*g,Y=-11*s-row*21;return t=='k'?`<g transform="translate(${X} ${Y})"><path d="M-9-8H9L13 11H-13Z" fill="#5b6472" stroke="#3a2c14" stroke-width="1.600" stroke-linejoin="round"/><path d="M-4-8Q-4-13 0-13T4-8" fill="none" stroke="#5b6472" stroke-width="3"/><text y="8" font-size="${k>9?13:15}" fill="#fff">${k}</text></g>`:art(t,s,X,Y)}).join('')};
-  const pan=(X,k,h)=>`<g class="pan ${k}"><path d="M${X} 34L${X-30} 76M${X} 34L${X+30} 76" stroke="#a87b1c" stroke-width="2"/><path d="M${X-36} 76H${X+36}Q${X+30} 88 ${X} 88T${X-36} 76Z" fill="#d9a02e" stroke="#8a6212" stroke-width="2"/><g transform="translate(${X} 75)">${h}</g></g>`;
-  return`<g class="scale" transform="translate(${x} ${y})"><rect x="${-W/2+3}" y="3" width="${W-6}" height="${H-6}" rx="16" fill="#fffaf0"/><path d="M0 32V108" stroke="#b98a22" stroke-width="7"/><path d="M-26 114Q-22 104 0 104T26 114Z" fill="#b98a22"/><g class="beam" style="transform-origin:0 32px"><path d="M-46 34H46" stroke="#d9a02e" stroke-width="7" stroke-linecap="round"/></g><circle cy="33" r="8" fill="#f6c21c" stroke="#8a6212" stroke-width="2"/>${pan(-46,'l',side(e.a,0))}${pan(46,'r',side(e.b,e.k))}<g class="ok" opacity="0"><circle cx="0" cy="17" r="9" fill="#3c9a4e"/><path d="M-4 17L-1 20.500L5 13.500" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></g><text x="${-W/2+16}" y="21" font-size="13" fill="#a08a5c">${N>1?i+1:''}</text></g>`}).join('');
+ L=Balance.make(n);v=Array(L.S).fill(null);past=[];look=null;over=false;fresh=true;
+ if(saved){if(saved.id!=Balance.write(L))throw 0;v=saved.v;past=saved.past||[]}
+ sel=Math.max(0,v.indexOf(null));const N=L.scales.length,wide=L.scales.map(Balance.wide),box=svg.parentElement,room=box.clientHeight-$('pad').offsetHeight-84,
+  // rows of one or two scales, whichever draws them biggest. Wide ones always have their own row
+  pack=c=>{const at=[],w=c<2&&!wide.includes(true)?190:380;let y=0,k=0;while(k<N){const n=wide[k]||c<2||k+1>=N||wide[k+1]?1:2,H=!wide[k]?98:L.scales[k].length>2?102:110;for(let j=0;j<n;j++)at.push({x:n>1?(j?285:95):w/2,y,W:wide[k]?380:190,H});y+=H;k+=n}return{at,h:y,w}},
+  size=q=>Math.min((box.clientWidth-10)/q.w,room/q.h),{at,h,w}=[pack(1),pack(2)].reduce((a,b)=>size(b)>size(a)?b:a);
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.maxWidth=w*1.9+'px';svg.style.maxHeight=h*1.9+'px';
+ svg.innerHTML=L.scales.map((q,i)=>`<g class="scale" transform="translate(${at[i].x} ${at[i].y})">${scale(q,i,at[i].W,at[i].H)}</g>`).join('');
+ const list=o=>o.map(q=>q=='?'?'the worn weight':q.k!=null?q.k:name(q)).join(' and '),words=s=>s.hang?`a small level scale with ${s.hang.map(list).join(' on one side, and on the other ')}`:s.far?`double ${list(s.far)}`:list(s.near);
+ svg.setAttribute('aria-label',L.scales.map((q,i)=>`Scale ${i+1}: ${q.map(words).join(' weighs the same as ')}.`).join(' '));
  $('ans').innerHTML=v.map((_,s)=>`<button data-s="${s}"><svg viewBox="-12 -12 24 24" aria-hidden="true">${art(s,1.05)}</svg><span></span></button>`).join('');
- draw();text();check()}
+ $('ans').className=L.S>4?'many':'';draw();text();check();ui.meet(L)}
+// How each equation of a scale does with the weights typed so far: ok is 1 when it fits, -1 when it doesn't, and 0 until
+// everything in it has a number. d is how far off it is. With the worn weight in it, it says what that has to weigh, and all of
+// those have to say the same
+function sums(){const S=L.S,T=L.eq.map(es=>es.map(e=>{if(e.c.some((q,s)=>q&&s<S&&v[s]==null))return{ok:0,d:0};const d=e.k-e.c.reduce((t,q,s)=>t+(s<S?q*(v[s]||0):0),0),w=e.c[S];if(!w)return{ok:d?-1:1,d};return{ok:0,d:0,worn:d/w}}));
+ const W=T.flat().filter(x=>x.worn!=null),same=W.every(x=>x.worn==W[0].worn);W.forEach(x=>x.ok=!(x.worn>=1&&x.worn%1==0)||!same?-1:W.length>1?1:0);return T}
 function draw(){
- svg.querySelectorAll('.scale').forEach((g,i)=>{const e=L.eq[i],t=lean(e);g.querySelector('.beam').style.transform=`rotate(${t*13}deg)`;g.querySelector('.l').style.transform=`translateY(${-t*10.5}px)`;g.querySelector('.r').style.transform=`translateY(${t*10.5}px)`;g.querySelector('.ok').setAttribute('opacity',known(e)&&!t?1:0)});
+ const T=sums(),lean=(g,arm,t,reach)=>{const put=(sel)=>[...g.children].filter(x=>x.matches(sel));put('.beam')[0].style.transform=`rotate(${Math.atan(t*reach/arm)*57.3}deg)`;put('g[transform]').forEach(x=>{const p=x.firstElementChild;if(p?.classList.contains('pan'))p.style.transform=`translateY(${t*reach*p.dataset.x/arm}px)`})},lim=x=>Math.max(-1,Math.min(1,x));
+ svg.querySelectorAll('.scale').forEach((g,i)=>{const q=L.scales[i],e=T[i],good=e.every(x=>x.ok==1),off=e.some(x=>x.ok==-1),m=g.querySelector('.main');
+  if(m){lean(m,+m.dataset.arm,e[0].ok==-1?lim(e[0].d/4):0,q.some(s=>s.far)?10:+m.dataset.arm>80?14:9);g.querySelectorAll('.small').forEach((s,j)=>lean(s,44,e[j+1].ok==-1?lim(e[j+1].d/4):0,5))}
+  else{const w=q.map(s=>s.near.reduce((t,x)=>t+(x.k??v[x]??NaN),0)),k=w.filter(x=>x==x),mid=k.length>1?(Math.max(...k)+Math.min(...k))/2:0;g.querySelectorAll('.pan').forEach((p,j)=>p.style.transform=`translateY(${off&&k.length>1&&w[j]==w[j]?lim((w[j]-mid)/3)*7:0}px)`)}
+  g.querySelector('.mark').innerHTML=good?TICK:off?CROSS:'';g.querySelector('.card').classList.toggle('look',!over&&!!look?.at.includes(i))});
+ if(over&&L.worn)svg.querySelectorAll('.worn').forEach(x=>x.innerHTML=`<text y="8" font-size="${L.worn>9?12.500:15}" fill="#fff">${L.worn}</text>`);
  [...$('ans').children].forEach((b,s)=>{b.querySelector('span').textContent=v[s]??'?';b.setAttribute('aria-pressed',s==sel&&!over);b.className=over?'right':'';b.setAttribute('aria-label',`${name(s)} weighs ${v[s]??'unknown'}`)})}
 function text(){if(over)return;const n=v.filter(x=>x==null).length;ui.tools(past.length,v.some(x=>x!=null));
- ui.status(!past.length&&L.n==1?'Both sides weigh the same. What does each shape weigh?':!past.length&&L.n==3?'Start with a scale that has just one kind of shape.':n?`${n} ${n==1?'shape':'shapes'} left to weigh`:'Some scales are tipping. Try another number.')}
-const save=()=>ui.store({eq:JSON.stringify(L.eq),v,past:past.slice(-120)});
+ ui.status(!past.length&&L.n==1?'Both sides weigh the same. What does each shape weigh?':!past.length&&L.n==3?'Start with a scale that has just one kind of shape.':n?`${n} ${n==1?'shape':'shapes'} left to weigh`:'Something is off. Check what has a red cross.')}
+const save=()=>ui.store({id:Balance.write(L),v,past:past.slice(-120)});
 function check(){if(v.every((x,s)=>x===L.sol[s])){over=true;draw();ui.win('Perfectly balanced')}}
-function type(d){if(over)return;if(d==null&&v[sel]==null)return;if(fresh)past.push([...v]);
+function type(d){if(over)return;if(d==null&&v[sel]==null)return;if(fresh)past.push([...v]);look=null;
  if(d==null){const t=String(v[sel]).slice(0,-1);v[sel]=t?+t:null}else{const t=(fresh||v[sel]==null?'':String(v[sel]))+d;if(t.length>2)return;v[sel]=+t}
  fresh=false;save();draw();text();check()}
-function undo(){if(over||!past.length)return;v=past.pop();fresh=true;save();draw();text()}
-function restart(){past=[];v=v.map(()=>null);sel=0;fresh=true;save();draw();text()}
-function hint(){if(over)return;past.push([...v]);fresh=true;let say;const w=v.findIndex((x,s)=>x!=null&&x!=L.sol[s]);
- if(w>=0){say=`The ${name(w)} doesn\u2019t weigh ${v[w]}, so I cleared it.`;v[w]=null;sel=w}
- else{const q=Balance.next(L,v);v[q.s]=q.v;sel=q.s;say=L.eq.length<2?`The ${name(q.s)} weighs ${q.v}.`:q.from.length>1?`Compare scales ${q.from[0]+1} and ${q.from[1]+1}: the ${name(q.s)} weighs ${q.v}.`:`Look at scale ${q.from[0]+1}: the ${name(q.s)} weighs ${q.v}.`}
- save();draw();text();if(!over)ui.status(say);check();if(!over&&v[sel]!=null){const k=v.indexOf(null);if(k>=0)sel=k;draw()}}
+function undo(){if(over||!past.length)return;v=past.pop();fresh=true;look=null;save();draw();text()}
+function restart(){past=[];v=v.map(()=>null);sel=0;fresh=true;look=null;save();draw();text()}
+function hint(){if(over)return;let say;const w=v.findIndex((x,s)=>x!=null&&x!=L.sol[s]);
+ if(w>=0){past.push([...v]);say=`The ${name(w)} doesn\u2019t weigh ${v[w]}, so I cleared it.`;v[w]=null;sel=w;look=null}
+ else{const q=Balance.hint(L,v);if(!q)return ui.noHint();past.push([...v]);v[q.i]=q.v;sel=q.i;say=q.why;look=q}
+ fresh=true;save();draw();text();if(!over)ui.status(say);check();if(!over&&v[sel]!=null){const k=v.indexOf(null);if(k>=0)sel=k;draw()}}
 $('ans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||over)return;sel=+b.dataset.s;fresh=true;draw()});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.id=='wipe'?null:+b.dataset.v)});
 addEventListener('keydown',e=>{if(over||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey)return;if(/^[0-9]$/.test(e.key))type(+e.key);else if(e.key=='Backspace')type(null);else if(e.key=='ArrowLeft'||e.key=='ArrowRight'){sel=(sel+(e.key=='ArrowLeft'?-1:1)+L.S)%L.S;fresh=true;draw()}});
