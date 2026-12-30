@@ -15,7 +15,7 @@ const BOXES=[
    {id:'loose-ends',name:'Loose ends',about:'Turn the ropes until every end is joined',back:'#c03a26',ink:'#fff6ea',pills:['harder','mechanics']},
    {id:'parking',name:'Parking jam',about:'Slide cars aside to free the red one',back:'#7cc46a',ink:'#12300f',pills:['harder','mechanics']},
    {id:'beams',name:'Light beams',about:'Turn mirrors to light every gem',back:'#2b3553',ink:'#eef2ff',pills:['harder','mechanics']},
-   {id:'chomp',name:'Critter Chomp',about:'Send hungry critters to eat the candy picture',back:'#93dcc6',ink:'#0c3a33',soon:true}]},
+   {id:'chomp',name:'Critter Chomp',about:'Send hungry critters to eat the candy picture',back:'#93dcc6',ink:'#0c3a33',pills:['fresh']}]},
  {id:'number',name:'Number Box',about:'Logic and math puzzles',back:'#2456b8',ink:'#f4f8ff',
   block:[['#fff','1','#c93a24'],['#ffd45c','2','#16244f'],['#ff9a6b','3','#16244f']],
   games:[
