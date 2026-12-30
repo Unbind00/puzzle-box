@@ -2,6 +2,7 @@
 // Feast.level(n) for each level. How hard a level is, is how many tries a player would need who sends what looks right and
 // never plans ahead: "tries".
 const Feast={
+ LONG:80, // no level should need more sends than this
  // tries, on a scale where one more is twice as many. It stops rising at level 250
  goal(n){const p=[[1,0],[8,0],[15,.3],[30,1],[50,1.8],[80,2.8],[150,4.5],[250,6.5]];let g=6.5;
   for(let i=1;i<p.length;i++)if(n<=p[i][0]){const[a,x]=p[i-1],[b,y]=p[i];g=x+(y-x)*(n-a)/(b-a);break}
@@ -44,12 +45,12 @@ const Feast={
   return{...k,spots,lock:o.lock,fence:o.fence,lanes:q}},
  // the best lines found for level n in time milliseconds. alt tries another picture
  level(n,time=6000,seed=1,alt=0){
-  const t0=Date.now(),C=Chomp,r=rng(n*8221+seed*50021),k=C.look(n,alt),t=C.twists(n),goal=this.goal(n),first=!!C.NEWS[n],R=(a,b)=>a+Math.floor(r()*(b-a+1)),ok=L=>!!C.solve(L,C.start(L),1500);let best=null;
+  const t0=Date.now(),C=Chomp,r=rng(n*8221+seed*50021),k=C.look(n,alt),t=C.twists(n),goal=this.goal(n),first=!!C.NEWS[n],R=(a,b)=>a+Math.floor(r()*(b-a+1)),ok=L=>{const s=C.solve(L,C.start(L),1500);return!!s&&s.length<=this.LONG};let best=null;
   const from=L=>{const v=this.rate(L,40,7,goal+4);if(v==null)return;const e=Math.abs(v-goal);if((!best||e<=best.e)&&ok(L)){const w=this.rate(L,200,3);if(w!=null&&(!best||Math.abs(w-goal)<=best.e)){best={e:Math.abs(w-goal),v:w,L};return true}}};
   while(Date.now()-t0<time&&!(best&&best.e<.12+goal*.02)){
    const old=best,share=Date.now()-t0;
    if(!best||share<time*.35||r()<.12){
-    const lanes=n<4?2:n<16||first?3:R(3,4),spots=t.lock?R(4,5):n<14?5:n<30||first?R(4,5):R(3,5),L=this.deal(k,lanes,spots,{lock:t.lock?first?2:R(2,5):0,fence:t.fence?this.fence(k,r):null,pick:t.pick?.3:0,ties:t.tie?first?1:R(1,n>100?3:2):0,most:n<8?12:k.n>12?20:16,over:.3+r()*.6},r);
+    const lanes=n<4?2:n<16||first?3:R(3,4),spots=t.lock?R(4,5):n<14?5:n<30||first?R(4,5):R(3,5),L=this.deal(k,lanes,spots,{lock:t.lock?first?2:R(2,5):0,fence:t.fence?this.fence(k,r):null,pick:t.pick?.3:0,ties:t.tie?first?1:R(1,n>100?3:2):0,most:n<8?12:[16,20,20,24,28,32][Math.max(0,(k.n-12)/2)],over:.3+r()*.6},r);
     if(L&&(!t.fence||L.fence))from(L)}
    else{
     // swap some critters over, and now and then change the spots

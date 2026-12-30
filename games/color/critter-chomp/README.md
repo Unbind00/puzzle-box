@@ -45,18 +45,20 @@ Mystery critters are never on a hard level or the breather after it. Where they 
 
 ## How it scales
 
-| Levels | Critters | Tries: typical | Hard levels | Breathers |
-|---|---|---|---|---|
-| 1–15 | 7–17 | 1 | | |
-| 16–30 | 12–17 | 1.6 | 1.6 | 1.1 |
-| 31–50 | 12–19 | 2.5 | 3.3 | 1.7 |
-| 51–80 | 13–24 | 5 | 10 | 2 |
-| 81–150 | 16–28 | 13 | 30 | 4 |
-| 151–250 | 16–30 | 46 | 163 | 7 |
-| 251–300 | 16–32 | 91 | 373 | 10 |
+| Levels | Grid | Critters | Tries: typical | Hard levels | Breathers |
+|---|---|---|---|---|---|
+| 1–15 | 8 to 12 across | 7–15 | 1 | | |
+| 16–30 | 12 | 12–18 | 1.5 | 1.2 | 1.3 |
+| 31–50 | 12, then 14 from 40 | 13–21 | 2.6 | 4 | 1.7 |
+| 51–80 | 14 | 15–22 | 5 | 10 | 2 |
+| 81–150 | 16 from 82, 18 from 101 | 20–31 | 14 | 31 | 4 |
+| 151–250 | 20, then 22 from 221 | 23–40 | 44 | 150 | 7 |
+| 251–300 | 22 | 27–41 | 95 | 410 | 10 |
 
 "Tries" is how many goes a pretend player would need who sends whatever looks useful and never plans ahead. A person who plans needs far fewer. Use it to compare levels.
 
+- **Pictures:** every one of the 300 levels has its own.
+- **Length:** no level needs more than 80 sends.
 - **Rhythm:** from level 20, every tenth level is a hard one and the next is a breather. Levels ending in 5 are a little harder.
 - **Ceiling:** level 250. It doesn't get harder after that.
 - **After level 300,** levels 151–300 come round again in other colors.
@@ -69,9 +71,12 @@ Mystery critters are never on a hard level or the breather after it. Where they 
 | Lines, waiting spots, how much critters eat | `level`, `deal` | `tune.js` |
 | Which levels have which twists | `FROM`, `mix`, `twists` | `rules.js` |
 | Walls, wrappers, blocks and borders on a picture | `look` | `rules.js` |
-| The pictures | `CANDY` | `candy.js` |
+| The small pictures, candy by candy | `CANDY` | `candy.js` |
+| The big pictures, described as shapes so they fit any grid | `SHAPES` | `candy.js` |
+| How big the grid is on each level | `look` | `rules.js` |
+| The most sends a level may need | `LONG` | `tune.js` |
 | What the card says about a new twist, and its picture | `NEWS` in `rules.js`, `PICS` in `shared/twists.js` | both |
 | Which levels get the red Hard level tag | `hard` | `rules.js` |
 | How fast critters walk | `PACE` | `index.html` |
 
-The lines of critters are ready made, so **a change to `tune.js`, `look`, `twists` or the pictures needs `levels.js` built again**. That means loading `shared/kit.js`, `candy.js`, `rules.js` and `tune.js`, and calling `Feast.level(n)` for levels 1 to 300. Give it more time, or another picture with `alt`, when a level comes out too easy.
+The lines of critters are ready made, so **a change to `tune.js`, `look`, `twists` or the pictures needs `levels.js` built again**. That means loading `shared/kit.js`, `candy.js`, `rules.js` and `tune.js`, and calling `Feast.level(n)` for levels 1 to 300. Give it more time, or a spare picture with `alt`, when a level comes out too easy.

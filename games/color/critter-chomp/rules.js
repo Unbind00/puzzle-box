@@ -131,9 +131,9 @@ const Chomp={
  },
  // whether the picture can't be finished any more from g. null when it is not sure
  dead(L,g){return this.solve(L,g,15000)?false:this.sure||null},
- // Which picture a level has. The first four are small. After that every picture comes up once before any comes back, and
- // when one comes back it has new colors, may be flipped, and often has a border around it. Some pictures can't be made hard
- // enough for their level; those levels have alt, which picks another one.
+ // Which picture a level has. No picture comes up twice in the first 300 levels, and the grid grows along the way: 12 squares
+ // across from level 5, 14 from 40, 16 from 82, 18 from 101, 20 from 151 and 22 from 221. Some pictures can't be made hard
+ // enough for their level; those levels have alt, which picks a spare one.
  LAST:300,
  // which twists a level has. Out of every 20 levels, mix says how many have none, one, two and three
  FROM:{hide:16,tie:31,wrap:46,wall:61,block:81,fence:101,pick:121,lock:151},
@@ -145,32 +145,22 @@ const Chomp={
   const many=shuffle(mix.flatMap((c,k)=>Array(c).fill(k)),rng(block*977+mix[1]*31+5))[(n-1)%20];open.slice(0,many).forEach(k=>t[k]=1);return t},
  look(n,alt=0){
   const r=rng(n*8221+17+alt*7717),small=['heart','smile','flower','mushroom'];
-  let name,turn=0;
-  if(n<5)name=small[n-1];
-  else{
-   // 12-square pictures up to level 50; from then on every third level is a big one
-   const big=n>50&&n%3==0,all=Object.keys(Candy).filter(k=>!small.includes(k)&&(Candy[k].n==16)==big),k=big?(n-51)/3:n<=50?n-5:n-5-Math.floor((n-48)/3);
-   turn=Math.floor(k/all.length);const d=shuffle([...all],rng(turn*977+(big?7:41)));
-   // whatever ended the last round waits until late in this one
-   if(turn){const end=shuffle([...all],rng((turn-1)*977+(big?7:41))).slice(-Math.floor(all.length/3));d.sort((a,b)=>end.includes(a)-end.includes(b))}
-   name=d[(k+alt*37)%all.length];
-  }
-  const pic=Candy[name];let N=pic.n,cells=[...pic.cells];
-  if(turn||alt){
-   const all=[...'bowkrgyp'],used=[...new Set(cells)];let to;do{to=shuffle([...all],r)}while(used.filter(c=>to[all.indexOf(c)]==c).length>1);
-   cells=cells.map(c=>to[all.indexOf(c)]);if(r()<.5)cells=cells.map((_,i)=>cells[Math.floor(i/N)*N+N-1-i%N])}
-  // borders: one or two rings, plain, striped or checked
-  const rings=n<40||N<12?0:N==16?(n>150&&r()<.35?1:0):r()<Math.min(.85,.3+n/250)?(n>90&&r()<.5?2:1):0;
-  for(let t=0;t<rings;t++){
+  let pic;
+  if(n<5)pic=Candy[small[n-1]];
+  else if(n<101&&!alt){const all=Object.keys(Candy).filter(k=>!small.includes(k)),of=(size,seed)=>shuffle(all.filter(k=>Candy[k].n==size),rng(seed));pic=Candy[n<82?of(12,41)[n-5]:of(16,7)[n-82]]}
+  else{const all=Object.keys(SHAPES),d=shuffle(all.slice(0,200),rng(977));pic=sketch(alt?all[200+(n+alt)%(all.length-200)]:d[n-101],n<82?14:n<101?16:n<151?18:n<221?20:22)}
+  let N=pic.n,cells=[...pic.cells];
+  // the 12-square pictures get a border from level 40: plain, striped or checked
+  if(n>=40&&N==12){
    const edge=cells[0],pool=shuffle([...'bowkrgyp'].filter(c=>c!=edge),r),kind=Math.floor(r()*3),M=N+2;
    const at=(x,y)=>{const i=y==0?x:x==M-1?M-1+y:y==M-1?3*(M-1)-x:4*(M-1)-y;return kind==0?pool[0]:kind==1?pool[Math.floor(i/2)%2]:pool[Math.floor(i/(M-1))%2]};
    cells=Array.from({length:M*M},(_,i)=>{const x=i%M,y=Math.floor(i/M);return x&&y&&x<M-1&&y<M-1?cells[(y-1)*N+x-1]:at(x,y)});N=M}
   // Things in the way. There is more of everything later on.
   const bars=[],{wrap,wall,block}=this.twists(n);
   const free=c=>c>='a'&&c<='z',room=(x,y,w,h)=>{if(x<0||y<0||x+w>N||y+h>N)return null;const q=[];for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){if(!free(cells[j*N+i]))return null;q.push(j*N+i)}return q};
-  if(block){const want=Math.min(5,1+Math.floor(n/80)+Math.floor(r()*2)+(n==81?1:0)),size=[[2,2],[3,2],[2,3],[4,1],[1,4],[3,1],[1,3],[3,3],[4,2],[2,4]];
+  if(block){const want=Math.min(5,1+Math.floor(n/80)+Math.floor(r()*2)+(n==81?1:0)),size=[[2,2],[3,2],[2,3],[4,1],[1,4],[3,1],[1,3],[3,3],[4,2],[2,4],[4,3],[3,4]];
    // big blocks go where the picture is mostly one color, so it still looks like itself
-   for(let t=0;bars.length<want&&t<500;t++){const[w,h]=size[Math.floor(r()*(n<90?7:10))],q=room(Math.floor(r()*N),Math.floor(r()*N),w,h);if(!q)continue;
+   for(let t=0;bars.length<want&&t<500;t++){const[w,h]=size[Math.floor(r()*(n<90?7:n<200?10:12))],q=room(Math.floor(r()*N),Math.floor(r()*N),w,h);if(!q)continue;
     const c=cells[q[0]],same=q.filter(i=>cells[i]==c).length/q.length;if(same<(t<300?1:.7))continue;
     q.forEach(i=>cells[i]=String.fromCharCode(9312+bars.length));bars.push({c,cells:q,w,h,n:Math.round(q.length*(1.2+Math.min(1,n/300)*.6+r()*.5))})}}
   if(wall){const want=Math.min(5,1+Math.floor(n/60)+Math.floor(r()*2)),tough=n<62?1:n<140?2:3;let k=0;
@@ -182,7 +172,7 @@ const Chomp={
     if(cells.some((c,i)=>'123'.includes(c)&&near[i].filter(j=>!'123'.includes(cells[j])).length<+c)||!this.clears({n:N,cells,bars}))cells=was;else k++}}
   if(wrap){const want=Math.round(N*N*(.05+Math.min(.1,n/3000)+r()*.05));let k=0;
    for(let t=0;k<want&&t<400;t++){const i=Math.floor(r()*N*N);for(const j of[i,i+1,i+N,i+N+1])if(j<N*N&&j%N>=i%N&&k<want&&free(cells[j])){cells[j]=cells[j].toUpperCase();k++}}}
-  return{name,alt,n:N,cells,bars};
+  return{alt,n:N,cells,bars};
  },
  // could the picture be cleared if waiting spots were no problem? What is left at the end does not depend on the order.
  clears(L){const g=this.start({...L,lanes:[],spots:1});for(let k=1;k;){k=0;for(const c of'bowkrgyp')k+=this.bite(L,g,{c,n:1e9},g.b,g.bars)}return this.won(g)},
