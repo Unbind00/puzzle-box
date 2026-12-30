@@ -2,6 +2,10 @@
 // words are in NEWS, in the game's rules.js. Pictures are 120 wide and 80 tall with 0,0 in the middle, and sit on the
 // game's own background color. The helpers below draw the same things the games do.
 const PICS=(()=>{
+ // stones for Pyramid: a blank one, its number, a given one, and the star mark
+ const PD='#3d1a05',pstone=(x,y,face='#fff1d8',side='#8a4a16')=>`<rect x="${x-16}" y="${y-15}" width="32" height="30" rx="6" fill="${side}"/><rect x="${x-16}" y="${y-15}" width="32" height="26" rx="6" fill="${face}"/>`,
+  pnum=(x,y,t,ink='#1d4fb8')=>`<text x="${x}" y="${y+4.500}" text-anchor="middle" font-family="Digits,ui-rounded,system-ui" font-weight="900" font-size="18" fill="${ink}">${t}</text>`,
+  psum=(x,y,t)=>pstone(x,y,'#d99a4e')+pnum(x,y,t,PD),pstar=(x,y)=>`<path transform="translate(${x} ${y}) scale(.7)" d="M0-7L2-2H7L3 1.500L4.500 7L0 3.500L-4.500 7L-3 1.500L-7-2H-2Z" fill="#c2154f"/>`;
  // Cross out: a number (k 2 is struck, 1 is ringed), and a total
  const XD='#3b1023',xword=(x,y,t,size,fill=XD)=>`<text x="${x}" y="${y+size*.35}" text-anchor="middle" font-family="Digits,ui-rounded,system-ui" font-weight="900" font-size="${size}" fill="${fill}">${t}</text>`,xfit=(s,h)=>`<g transform="scale(${s})">${h}</g>`;
  const xnum=(x,y,t,k=0,f='#fff6f8')=>`<rect x="${x-17}" y="${y-17}" width="34" height="34" rx="9" fill="${k==2?'#e57f9f':f}"/>${k==1?`<circle cx="${x}" cy="${y}" r="13.500" fill="none" stroke="${XD}" stroke-width="2.500"/>`:''}<g opacity="${k==2?.45:1}">${xword(x,y,t,20,String(t)[0]=='\u2212'?'#1c3f94':XD)}</g>${k==2?`<path d="M${x-10} ${y+10}L${x+10} ${y-10}" stroke="${XD}" stroke-width="3.500" stroke-linecap="round"/>`:''}`;
@@ -81,6 +85,12 @@ const PICS=(()=>{
    51:xfit(.9,xnum(-46,0,4,2)+xnum(-9,0,7)+xsum(29,0,9)+[-6.5,6.5].map((y,i)=>`<circle cx="54" cy="${y}" r="4.800" fill="${i?'#fff6f8':XD}" stroke="${XD}" stroke-width="2"/>`).join('')),
    81:xfit(.86,xnum(-48,4,7,1)+xnum(-11,4,'\u22123',2,'#cfe3ff')+xsum(40,4,7,true)+word(40,-24,'was 4',13,XD)),
    121:xnum(-39,0,5)+xnum(-2,0,8)+`<circle cx="38" cy="0" r="17" fill="#fff6f8" stroke="${XD}" stroke-width="2.500" stroke-dasharray="5 4"/>`+xword(38,0,'?',21)},
+  pyramid:{
+   16:psum(0,-17,'14')+pstone(-17,17)+pstone(17,17)+pstar(-27,10)+pstar(7,10)+pnum(-14,17,'7')+pnum(20,17,'7'),
+   31:pstone(0,-17,'#d8edfb','#2f5f85')+pnum(0,-17,'5')+psum(-17,17,'9')+psum(17,17,'4')+'<rect x="-8" y="-5" width="16" height="11" rx="5.500" fill="#2f5f85" stroke="#fff" stroke-width="1.500"/><path d="M-3.500 .500h7" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>',
+   51:psum(0,-17,'17')+pstone(-17,17)+pstone(17,17)+pnum(-17,17,'8')+pnum(17,17,'9'),
+   81:psum(0,-17,'','#d99a4e')+xword(-7,-19,'2',20,PD)+'<rect x="1" y="-29" width="13" height="19" rx="4" fill="#fff1d8" stroke="#8a4a16" stroke-width="1.500" stroke-dasharray="3 2"/>'+psum(-17,17,'12')+psum(17,17,'9'),
+   121:'<g transform="scale(.7)">'+[[-32,-33],[32,-33],...[-48,-16,16,48].map(x=>[x,0]),...[-64,-32,0,32,64].map(x=>[x,33])].map(([x,y])=>pstone(x,y,x||y<33?'#fff1d8':'#ffe07a')).join('')+'</g>'},
   chomp:{
    16:pet(-26,4,'#ff8a2b',8)+pet(26,4,'#9aa7a4','?'),
    31:'<path d="M-24 4H24" stroke="#1d2b2a" stroke-width="10"/><path d="M-24 4H24" stroke="#ffd45c" stroke-width="5"/>'+pet(-26,4,'#ff8a2b',8)+pet(26,4,'#6fb7ff',5),

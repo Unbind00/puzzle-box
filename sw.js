@@ -1,5 +1,5 @@
 // Keeps a copy of the games on the phone. Online it always checks for a newer version first.
-const C='puzzle-box-29',FILES=[
+const C='puzzle-box-30',FILES=[
  './','index.html','color.html','number.html','memory.html','manifest.webmanifest','icon-180.png','icon-512.png','shared/kit.js','shared/kit.css','shared/how.js','shared/icons.js','shared/twists.js','shared/judge.js','shared/games.js','shared/updates.js','shared/menu.js','shared/menu.css','shared/numbers.css','shared/fonts/nunito-latin-700-normal.woff2','shared/fonts/nunito-latin-900-normal.woff2','shared/fonts/sniglet-latin-800-normal.woff2',
  'games/color/carousel/','games/color/carousel/rules.js','games/color/carousel/levels.js','games/color/carousel/belts.js',
  'games/color/juice-bar/','games/color/juice-bar/rules.js','games/color/juice-bar/levels.js',
@@ -11,7 +11,7 @@ const C='puzzle-box-29',FILES=[
  'games/number/sudoku/','games/number/sudoku/rules.js','games/number/sudoku/levels.js',
  'games/number/cross-out/','games/number/cross-out/rules.js','games/number/cross-out/levels.js',
  'games/number/number-crunch/','games/number/number-crunch/rules.js','games/number/number-crunch/levels.js',
- 'games/number/pyramid/','games/number/pyramid/rules.js',
+ 'games/number/pyramid/','games/number/pyramid/rules.js','games/number/pyramid/levels.js',
  'games/number/kakuro/','games/number/kakuro/rules.js','games/number/kakuro/levels.js',
  'games/number/balance/','games/number/balance/rules.js',
  'games/memory/pairs/','games/memory/pairs/rules.js',
