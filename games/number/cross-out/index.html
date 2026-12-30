@@ -10,38 +10,45 @@
 #board g{cursor:pointer}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Number grid"></svg></main>
-<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script><script src="levels.js"></script>
 <script>
 {
-const svg=$('board');let L,N,m,past,over,at=-1; // marks: 0 none, 1 ringed to keep, 2 struck out
-const ui=kit({key:'cross-v1',back:'../../../number.html',open,undo,restart,hint});
-function open(n,saved){L=Cross.make(n);N=L.N;m=Array(N*N).fill(0);past=[];over=false;at=-1;
- if(saved){if(saved.m.length!=N*N)throw 0;m=saved.m;past=saved.past||[]}
- const W=(N+1)*48+10;svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.style.maxWidth=W*1.75+'px';svg.style.maxHeight=W*1.75+'px';draw();text();check()}
-const line=(a,row)=>Array.from({length:N},(_,b)=>row?a*N+b:b*N+a),sum=c=>c.reduce((s,i)=>s+(m[i]==2?0:L.num[i]),0);
-const met=()=>[0,1].flatMap(r=>Array.from({length:N},(_,a)=>sum(line(a,!r))==(r?L.cols:L.rows)[a]));
-function chip(a,row){const t=(row?L.rows:L.cols)[a],s=sum(line(a,row)),x=(row?N:a)*48+(row?10:0),y=(row?a:N)*48+(row?0:10),ok=s==t;
- return`<rect x="${x+2}" y="${y+2}" width="44" height="44" rx="22" fill="${ok?'#ffd45c':'#3b1023'}"/><text x="${x+24}" y="${y+(ok?31:26)}" font-size="${ok?20:18}" fill="${ok?'#3b1023':'#fff'}">${t}</text>${ok?'':`<text x="${x+24}" y="${y+39}" font-size="11" fill="#ffb3c8">${s}</text>`}`}
-function draw(){let h='';
- L.num.forEach((v,i)=>{const x=i%N*48,y=(i/N|0)*48,k=m[i];
-  h+=`<g data-i="${i}" role="button" tabindex="0" aria-label="${v}, row ${(i/N|0)+1}, column ${i%N+1}${k==2?', struck out':k?', keeping':''}"><rect x="${x+2}" y="${y+2}" width="44" height="44" rx="11" fill="${k==2?'#e57f9f':'#fff6f8'}"/>${k==1||over&&k!=2?`<circle cx="${x+24}" cy="${y+24}" r="18" fill="none" stroke="#3b1023" stroke-width="3"/>`:''}<text x="${x+24}" y="${y+32.5}" font-size="25" fill="#3b1023" opacity="${k==2?.42:1}">${v}</text>${k==2?`<path d="M${x+11} ${y+37}L${x+37} ${y+11}" stroke="#3b1023" stroke-width="4" stroke-linecap="round"/>`:''}</g>`});
- for(let a=0;a<N;a++)h+=chip(a,true)+chip(a,false);svg.innerHTML=h;if(at>=0)svg.querySelector(`[data-i="${at}"]`)?.focus({preventScroll:true})}
-function text(){if(over)return;ui.tools(past.length,m.some(Boolean));const c=met().filter(Boolean).length;
- ui.status(!past.length&&L.n==1?'Tap a number to strike it out.':!past.length&&L.n==2?'Big numbers show the total you need.':`${c} of ${N*2} totals match`)}
-const save=()=>ui.store({m,past:past.slice(-120)});
-function check(){if(met().every(Boolean)){over=true;draw();ui.win('Every total adds up')}}
-function put(i,v){past.push([...m]);m[i]=v;save();draw();text();check()}
+const D='#3b1023',svg=$('board');let L,N,G,m,past,over,pair,look=[],at=-1; // marks: 0 none, 1 ringed to keep, 2 struck out
+const ui=kit({key:'cross-v1',back:'../../../number.html',maker:Cross,news:Cross.NEWS,hard:Cross.hard,open,undo,restart,hint});
+function open(n,saved){L=Cross.make(n);N=L.N;G=L.groups;pair=Cross.pairs(L);m=Array(N*N).fill(0);past=[];over=false;look=[];at=-1;
+ if(saved){if(saved.id!=Cross.write(L))throw 0;m=saved.m;past=saved.past||[]}
+ const W=(N+1)*48+26;svg.setAttribute('viewBox',`-5 -5 ${W} ${W}`);svg.style.maxWidth=svg.style.maxHeight=W*1.7+'px';draw();text();check();ui.meet(L)}
+const sum=q=>q.c.reduce((s,i)=>s+(m[i]==2?0:L.num[i]),0),struck=q=>q.c.filter(i=>m[i]==2).length,sg=v=>v<0?'\u2212'+-v:v;
+const met=q=>(q.sum==null||sum(q)==q.sum)&&(q.strikes==null||struck(q)==q.strikes);
+// too much struck: even keeping every other number can't reach the total any more
+const short=q=>q.sum!=null&&q.c.reduce((s,i)=>s+(m[i]==2?0:Math.max(0,L.num[i])),0)<q.sum||q.strikes!=null&&struck(q)>q.strikes;
+function chip(q){const row=q.k<N,a=q.k%N,s=sum(q),x=row?N*48+12:a*48,y=row?a*48:N*48+12,no=q.sum==null,ok=!no&&met(q),bad=short(q);
+ let h=`<rect x="${x+2}" y="${y+2}" width="44" height="44" rx="22" fill="${ok?'#ffd45c':no?'#fff6f8':bad?'#c81e33':D}"${no?` stroke="${D}" stroke-width="2.500" stroke-dasharray="5 4"`:''}/><text x="${x+24}" y="${y+(ok?31:26)}" font-size="${ok?20:no?21:18}" fill="${ok||no?D:'#fff'}">${no?'?':sg(q.sum)}</text>${ok?'':`<text x="${x+24}" y="${y+39}" font-size="11" fill="${no?'#8a4a60':bad?'#fff':'#ffb3c8'}">${sg(s)}</text>`}`;
+ if(q.strikes!=null)for(let e=0;e<q.strikes;e++){const o=(e-(q.strikes-1)/2)*10.5;h+=`<circle cx="${row?x+52:x+24+o}" cy="${row?y+24+o:y+52}" r="4" fill="${struck(q)>q.strikes?'#c81e33':e<struck(q)?D:'#fff6f8'}" stroke="${D}" stroke-width="1.800"/>`}
+ return h}
+function draw(){let h='';const xy=i=>[i%N*48,(i/N|0)*48];
+ L.area.forEach((c,k)=>{for(const[e,f]of[[0,D],[2,Cross.TINTS[k][1]]])for(const i of c){const[x,y]=xy(i);h+=`<rect x="${x+e}" y="${y+e}" width="${48-2*e}" height="${48-2*e}" rx="${12-e}" fill="${f}"/>`;
+  if(i%N<N-1&&c.includes(i+1))h+=`<rect x="${x+24}" y="${y+e}" width="48" height="${48-2*e}" fill="${f}"/>`;if(c.includes(i+N))h+=`<rect x="${x+e}" y="${y+24}" width="${48-2*e}" height="48" fill="${f}"/>`;
+  if(e&&i%N<N-1&&[i+1,i+N,i+N+1].every(j=>c.includes(j)))h+=`<rect x="${x+40}" y="${y+40}" width="16" height="16" fill="${f}"/>`}});
+ const tint={};L.area.forEach((c,k)=>c.forEach(i=>tint[i]=k));
+ L.num.forEach((v,i)=>{const[x,y]=xy(i),k=m[i],neg=v<0,inn=tint[i]!=null;
+  h+=`<g data-i="${i}" role="button" tabindex="0" aria-label="${neg?'minus ':''}${Math.abs(v)}, row ${(i/N|0)+1}, column ${i%N+1}${k==2?', struck out':k?', keeping':''}${pair[i]!=null?', linked':''}${inn?`, ${Cross.TINTS[tint[i]][0]} area`:''}"><rect x="${x}" y="${y}" width="48" height="48" fill="transparent"/><rect x="${x+(inn?4:2)}" y="${y+(inn?4:2)}" width="${inn?40:44}" height="${inn?40:44}" rx="${inn?9:11}" fill="${look.includes(i)&&!over?(k==2?'#e8b93a':'#ffe27a'):k==2?(inn?'#3b102340':'#e57f9f'):neg?'#cfe3ff':'#fff6f8'}"/>${k==1||over&&k!=2?`<circle cx="${x+24}" cy="${y+24}" r="16.500" fill="none" stroke="${D}" stroke-width="3"/>`:''}<text x="${x+24}" y="${y+(neg?31.5:32.5)}" font-size="${neg?21:25}" fill="${neg?'#1c3f94':D}" opacity="${k==2?.42:1}">${sg(v)}</text>${k==2?`<path d="M${x+11} ${y+37}L${x+37} ${y+11}" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`:''}</g>`});
+ for(const q of G.slice(2*N)){const[x,y]=xy(q.c.find(i=>!q.c.includes(i-N)&&pair[i]!=i-N)??q.c[0]),ok=met(q),bad=short(q),t=sg(q.sum),w=String(t).length>2?31:25;h+=`<g pointer-events="none"><rect x="${x-4}" y="${y-4}" width="${w}" height="18" rx="9" fill="${ok?'#ffd45c':bad?'#c81e33':D}" stroke="${D}" stroke-width="1.500"/><text x="${x-4+w/2}" y="${y+9.5}" font-size="13" fill="${ok?D:'#fff'}">${t}</text></g>`}
+ for(const[a,b]of L.link){const[x,y]=xy(a),v=b==a+N;h+=`<g pointer-events="none" transform="translate(${x+(v?24:48)} ${y+(v?48:24)})${v?' rotate(90)':''}"><rect x="-12" y="-7" width="24" height="14" rx="7" fill="#ffd45c" stroke="${D}" stroke-width="2"/><rect x="-8.500" y="-3.500" width="9.500" height="7" rx="3.500" fill="none" stroke="${D}" stroke-width="2"/><rect x="-1" y="-3.500" width="9.500" height="7" rx="3.500" fill="none" stroke="${D}" stroke-width="2"/></g>`}
+ for(const q of G.slice(0,2*N))h+=chip(q);svg.innerHTML=h;if(at>=0)svg.querySelector(`[data-i="${at}"]`)?.focus({preventScroll:true})}
+const shown=()=>G.filter(q=>q.sum!=null||q.strikes!=null);
+function text(){if(over)return;ui.tools(past.length,m.some(Boolean));
+ ui.status(!past.length&&L.n==1?'Tap a number to strike it out.':!past.length&&L.n==2?'Big numbers show the total you need.':`${shown().filter(met).length} of ${shown().length} totals match`)}
+const save=()=>ui.store({id:Cross.write(L),m,past:past.slice(-120)});
+function check(){if(shown().every(met)){over=true;draw();ui.win('Every total adds up')}}
+function put(i,v,show=[]){past.push([...m]);look=show;m[i]=v;if(pair[i]!=null)m[pair[i]]=v;save();draw();text();check()}
 const tap=i=>{if(!over)put(i,[2,0,1][m[i]])};
-function undo(){if(over||!past.length)return;m=past.pop();save();draw();text()}
-function restart(){past=[];m=m.map(()=>0);save();draw();text()}
+function undo(){if(over||!past.length)return;m=past.pop();look=[];save();draw();text()}
+function restart(){past=[];look=[];m=m.map(()=>0);save();draw();text()}
 function hint(){
  if(over)return;const w=m.findIndex((k,i)=>k&&(k==1)!=L.keep[i]);
- if(w>=0){const k=m[w];put(w,0);return over||ui.status(k==2?`The ${L.num[w]} you struck needs to stay.`:`The ${L.num[w]} you ringed has to go.`)}
- let best=null;
- for(const row of[true,false])for(let a=0;a<N;a++){const c=line(a,row),t=(row?L.rows:L.cols)[a];let and=(1<<N)-1,or=0;
-  for(let q=0;q<1<<N;q++){let s=0,ok=true;c.forEach((i,b)=>{const on=q>>b&1;if(m[i]&&(m[i]==1)!=!!on)ok=false;if(on)s+=L.num[i]});if(ok&&s==t){and&=q;or|=q}}
-  c.forEach((i,b)=>{if(m[i])return;const z=!(or>>b&1),y=and>>b&1,nm=`${row?'Row':'Column'} ${a+1}`;if(z&&(!best||best.v==1))best={i,v:2,say:`${nm} can\u2019t reach ${t} with the ${L.num[i]}.`};else if(y&&!best)best={i,v:1,say:`${nm} needs the ${L.num[i]} to reach ${t}.`}})}
- if(best){put(best.i,best.v);if(!over)ui.status(best.say)}}
+ if(w>=0){const k=m[w];put(w,0);return over||ui.status(k==2?`The ${sg(L.num[w])} you struck needs to stay.`:`The ${sg(L.num[w])} you ringed has to go.`)}
+ const s=Cross.hint(L,m);if(s){put(s.i,s.v,s.at);if(!over)ui.status(s.why)}else ui.noHint('Everything left is right. Keep going.')}
 svg.addEventListener('pointerdown',e=>{const x=e.target.closest('g');if(x&&!e.button){at=-1;tap(+x.dataset.i)}});
 svg.addEventListener('keydown',e=>{const x=e.target.closest('g');if(!x)return;const i=+x.dataset.i,d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[e.key];
  if(d){e.preventDefault();svg.querySelector(`[data-i="${i+d}"]`)?.focus()}else if(e.key=='Enter'||e.key==' '){e.preventDefault();at=i;if(!e.repeat)tap(i)}});
