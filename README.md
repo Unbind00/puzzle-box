@@ -10,7 +10,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **[Loose ends](games/color/loose-ends/README.md)**: turn rope pieces until every end is joined
 - **[Parking jam](games/color/parking-jam/README.md)**: slide cars aside to free the red one
 - **[Light beams](games/color/light-beams/README.md)**: turn mirrors to light every gem
-- **Critter Chomp** (coming soon): send critters round a candy picture to eat their own color
+- **[Critter Chomp](games/color/critter-chomp/README.md)**: send critters round a candy picture to eat their own color
 
 ## Number Box
 
@@ -53,7 +53,7 @@ Inside a game's folder:
 | `tune.js` | The tool that made those levels. The app never loads it |
 | `README.md` | The rules and difficulty in plain words. Added as each game is reworked, and linked from the list at the top of this page |
 
-Critter Chomp's levels come from `node games/color/critter-chomp/tune.js 1 500`.
+Critter Chomp's levels come from `games/color/critter-chomp/tune.js`; its README says how.
 
 ## Adding a game
 

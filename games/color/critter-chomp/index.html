@@ -29,32 +29,32 @@ const art=(c,n)=>{
  <path d="M-19 3C-19-12-11-18 0-18S19-12 19 3S12 18 0 18S-19 17-19 3Z" fill="${a}" stroke="${LINE}" stroke-width="2.5"/><path d="M-13-6C-11-12-6-14-2-14" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>${eye(-6.5)+eye(6.5)}<g class="look"><circle cx="-6.5" cy="-7" r="2.6" fill="${LINE}"/><circle cx="6.5" cy="-7" r="2.6" fill="${LINE}"/></g>
  <text class="n" y="13.5" text-anchor="middle" font-family="Digits,Nunito" font-weight="900" font-size="17" fill="${dark?'#4a3210':'#fff'}"${dark?'':` stroke="${d}" stroke-width="3" paint-order="stroke" stroke-linejoin="round"`}>${n}</text>`};
 const svg=$('stage'),W=264,X=63,Y=43,SPOT=384,FRONT=455;
-let L,g,past,over,K,PATH,G={},cells,crew,fx,run=0,last=0,part=0,PACE;
-// new twists, explained on a card the first time a player meets one. The pictures are in shared/twists.js
-const NEWS={
- hide:{name:'Mystery critters',text:'A \u201c?\u201d shows its color when it reaches the front.',on:L=>L.lanes.flat().some(c=>c.hide)},
- 21:{name:'Linked critters',text:'They go together, and each keeps a spot until both are full.',on:L=>L.lanes.flat().some(c=>c.tie)},
- 25:{name:'Wrapped candy',text:'It takes two bites. The first only takes the wrapper off.',on:L=>L.cells.some(c=>c>='A'&&c<='Z')},
- 35:{name:'Walls',text:'Eat the candy beside them to break them.',on:L=>L.cells.some(c=>c>='1'&&c<='3')},
- 45:{name:'Big blocks',text:'The number is how many bites they need.',on:L=>(L.bars||[]).length>0}};
-const ui=kit({news:NEWS,hard:Chomp.hard,maker:Chomp,key:'chomp-v1',open,undo,restart,hint});
+// the sign on a picky critter: a little picture with the side it eats from in red
+const sign=s=>`<g transform="translate(23 -17) scale(1.4) rotate(${[0,-90,180,90][s]})"><rect x="-9" y="-9" width="18" height="18" rx="5" fill="#fff" stroke="${LINE}" stroke-width="2"/><rect x="-4.500" y="-5.500" width="9" height="7" rx="1.500" fill="#a9cfc3"/><path d="M-5.500 4.500H5.500" stroke="#e0402f" stroke-width="3.600" stroke-linecap="round"/></g>`;
+const SIDES=['bottom','right','top','left'],key=c=>`<circle cx="-4" r="4" fill="none" stroke="${c}" stroke-width="3"/><path d="M0 0H8V4M4.500 0V3.500" stroke="${c}" stroke-width="3" fill="none"/>`;
+const padlock=h=>`<path d="M-7-5V-10A7 7 0 0 1 7-10V-5" fill="none" stroke="${LINE}" stroke-width="7"/><path d="M-7-5V-10A7 7 0 0 1 7-10V-5" fill="none" stroke="#fff" stroke-width="3"/><rect x="-13" y="-6" width="26" height="22" rx="6" fill="#ffd45c" stroke="${LINE}" stroke-width="2.500"/>${h}`;
+let L,g,past,over,K,PATH,G={},cells,crew,fx,run=0,last=0,part=0,PACE,queued=null;
+const ui=kit({judge:'Chomp',news:Chomp.NEWS,hard:Chomp.hard,maker:Chomp,key:'chomp-v1',open,undo,restart,hint});
 
 function open(n,saved){
- L=Chomp.make(n);L.lv=n;g=Chomp.start(L);past=[];
- if(saved){const s=unpack(saved.g),sum=x=>Chomp.total(L,x),ammo=x=>[...x.spots,...x.w].reduce((a,c)=>a+(c?c.n:0),0)+L.lanes.reduce((a,l,i)=>a+l.slice(x.lanes[i]).reduce((b,c)=>b+c.n,0),0);
+ L=Chomp.make(n);L.lv=n;g=Chomp.start(L);past=[];queued=null;
+ if(saved){if(saved.text!=L.text)throw 0;const s=unpack(saved.g),sum=x=>Chomp.total(L,x),ammo=x=>[...x.spots,...x.w].reduce((a,c)=>a+(c?c.n:0),0)+L.lanes.reduce((a,l,i)=>a+l.slice(x.lanes[i]).reduce((b,c)=>b+c.n,0),0);
   if(s.b.length!=g.b.length||s.spots.length!=L.spots||s.lanes.length!=L.lanes.length||sum(s)!=ammo(s)||s.bars.length!=g.bars.length||s.b.some((c,i)=>{const o=L.cells[i];return c!='.'&&c!=o&&c!=o.toLowerCase()&&!(c>='1'&&c<=o&&o<='3')}))throw 0;
   g=s;past=(saved.past||[]).map(unpack)}
- build();ui.meet(L);
+ build();judge();ui.meet(L);
 }
 // where step t of a walk is, including the hop onto the path and the parts of a step in between
+// one that has to wait before it can set off stands by the start of the path first
+const waits=x=>x.t0<-10&&x.t<-Chomp.HOP,stand=x=>[18+24*Math.max(0,g.w.filter(y=>y.t0<-10&&y.t<0).indexOf(x)),368];
 function where(x,t){
- if(t<0){const u=Math.min(1,Math.max(0,(t-x.t0)/-x.t0)),[a,b]=x.from.at||home(x.from),[c,d]=PATH[0];return[a+(c-a)*u,b+(d-b)*u-Math.sin(u*Math.PI)*26]}
+ if(waits(x))return stand(x);
+ if(t<0){const late=x.t0<-10,t0=late?-Chomp.HOP:x.t0,u=Math.min(1,Math.max(0,(t-t0)/-t0)),[a,b]=late?x.stood||=stand(x):x.from.at||home(x.from),[c,d]=PATH[0];return[a+(c-a)*u,b+(d-b)*u-Math.sin(u*Math.PI)*26]}
  const i=Math.min(PATH.length-1,Math.floor(t)),j=Math.min(PATH.length-1,i+1),u=t-i;return[PATH[i][0]+(PATH[j][0]-PATH[i][0])*u,PATH[i][1]+(PATH[j][1]-PATH[i][1])*u]}
 const laneX=i=>195+(i-(L.lanes.length-1)/2)*(L.lanes.length>3?88:104),spotX=i=>195+(i-(L.spots-1)/2)*58;
 const home=f=>'spot'in f?[spotX(f.spot),SPOT+2]:[laneX(f.lane),FRONT];
 function build(){
  const N=L.n;K=W/N;over=false;fx=[];part=0;crew=new Map();
- PACE=3500/(4*N+4); // milliseconds a step: a full walk takes about three and a half seconds
+ PACE=2400/(4*N+4); // milliseconds a step: a full walk takes under two and a half seconds
  const lo=-26,hi=W+26,mid=i=>i*K+K/2,c=15;
  PATH=[];for(let i=0;i<N;i++)PATH.push([mid(i),hi]);PATH.push([W+c,W+c]);for(let i=N-1;i>=0;i--)PATH.push([hi,mid(i)]);PATH.push([W+c,-c]);
  for(let i=N-1;i>=0;i--)PATH.push([mid(i),lo]);PATH.push([-c,-c]);for(let i=0;i<N;i++)PATH.push([lo,mid(i)]);PATH.push([-c,W+c]);
@@ -62,7 +62,7 @@ function build(){
  const R=`M${X-6} ${Y-26}H${X+W+6}Q${X+W+26} ${Y-26} ${X+W+26} ${Y-6}V${Y+W+6}Q${X+W+26} ${Y+W+26} ${X+W+6} ${Y+W+26}H${X-6}Q${X-26} ${Y+W+26} ${X-26} ${Y+W+6}V${Y-6}Q${X-26} ${Y-26} ${X-6} ${Y-26}Z`;
  svg.setAttribute('viewBox','0 0 390 568');svg.style.maxWidth=390*1.4+'px';
  svg.innerHTML=`<path d="${R}" fill="none" stroke="#0d4238" stroke-width="42"/><path d="${R}" fill="none" stroke="#f0c98d" stroke-width="36"/><path d="${R}" fill="none" stroke="#d9a75f" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/><rect x="${X-6}" y="${Y-6}" width="${W+12}" height="${W+12}" rx="4" fill="#0d4238"/><rect x="${X-2}" y="${Y-2}" width="${W+4}" height="${W+4}" rx="6" fill="#e9fbf4"/>`;
- G.dots=el('',svg);G.candy=el('',svg);G.spots=el('',svg);G.lanes=el('',svg);G.bars=el('',svg);G.crew=el('',svg);G.fly=el('',svg);for(const k of['bars','crew','fly'])G[k].setAttribute('pointer-events','none');
+ G.dots=el('',svg);G.candy=el('',svg);G.fence=el('',svg);G.spots=el('',svg);G.lock=el('',svg);G.lanes=el('',svg);G.bars=el('',svg);G.crew=el('',svg);G.fly=el('',svg);for(const k of['bars','crew','fly','fence','lock'])G[k].setAttribute('pointer-events','none');
  let dots='';for(let i=0;i<N*N;i++)dots+=`<circle cx="${X+(i%N+.5)*K}" cy="${Y+(Math.floor(i/N)+.5)*K}" r="${Math.min(1.8,K*.09)}" fill="#9ccfc0"/>`;G.dots.innerHTML=dots;
  cells=L.cells.map((c,i)=>{const e=el('',G.candy);e.setAttribute('transform',`translate(${X+i%N*K} ${Y+Math.floor(i/N)*K})`);return e});
  // big blocks lie over their squares
@@ -71,6 +71,14 @@ function build(){
  G.lanes.innerHTML=`<rect x="8" y="417" width="374" height="149" rx="22" fill="#0d4238"/>`+L.lanes.map((_,i)=>`<g class="tap" data-lane="${i}" role="button" tabindex="0"><rect class="ring" x="${laneX(i)-34}" y="423" width="68" height="60" rx="17" fill="#dcfff3"/><rect x="${laneX(i)-43}" y="418" width="86" height="147" fill="transparent"/><text class="more" x="${laneX(i)+25}" y="562" font-family="Digits,Nunito" font-weight="900" font-size="13" fill="#9fd9c7"></text></g>`).join('');
  lineUp(true);text();if(Chomp.won(g))finish();wake();
 }
+// the fence along one side with the candy that hides its key, and the lock on the last waiting spot
+function shutters(now){
+ const f=Chomp.fenced(L,g.b),n=Chomp.shut(L,g);
+ if(G.fence.on!==f){const was=G.fence.on;G.fence.on=f;if(!f){G.fence.innerHTML='';if(was&&!now)for(let i=0;i<7;i++){const v=(i+.5)*W/7,s=L.fence.side;fx.push({f:crumble,t:0,ms:520,big:1,color:'#e0402f',x:X+[v,W+3,v,-3][s],y:Y+[W+3,v,-3,v][s],el:el('',G.fly)})}}
+  else{const x=X+W+4,turn=[90,0,270,180][L.fence.side],k=L.fence.key,N=L.n,c=KIND[L.cells[k]];let h=`<rect x="${x-6}" y="${Y-6}" width="12" height="${W+12}" rx="5" fill="#e0402f" stroke="${LINE}" stroke-width="2.500"/>`;for(let y=Y+2;y<Y+W-16;y+=26)h+=`<path d="M${x-4.5} ${y+11}L${x+4.5} ${y}V${y+9}L${x-4.5} ${y+20}Z" fill="#fff"/>`;
+   const[lx,ly]=[[X+W/2,Y+W+4],[x,Y+W/2],[X+W/2,Y-4],[X-4,Y+W/2]][L.fence.side];
+   G.fence.innerHTML=`<g transform="rotate(${turn} ${X+W/2} ${Y+W/2})">${h}</g><g transform="translate(${lx} ${ly-2})">${padlock(`<g transform="translate(-1.500 4.500) scale(.9)">${key(LINE)}</g>`)}</g><g transform="translate(${X+(k%N+.5)*K} ${Y+(Math.floor(k/N)+.5)*K})"><circle r="13.500" fill="#ffd45c" stroke="${LINE}" stroke-width="2"/><circle r="10.300" fill="${c[1]}"/><g transform="translate(-1.500 -.5) scale(.9)"><g stroke-linecap="round">${key(LINE).replace(/stroke-width="3"/g,'stroke-width="6"')}${key('#fff')}</g></g></g>`}}
+ if(G.lock.n!==n){G.lock.n=n;G.lock.innerHTML=n?`<g transform="translate(${spotX(L.spots-1)} ${SPOT+1})"><rect x="-25" y="-21" width="50" height="46" rx="13" fill="#0d4238" fill-opacity=".45"/><g transform="scale(1.1)">${padlock(`<text y="10.500" text-anchor="middle" font-family="Digits,Nunito" font-weight="900" font-size="15" fill="${LINE}">${n}</text>`)}</g></g>`:''}}
 const f2=v=>(v*K).toFixed(2);
 // a wrapped candy, a piece of wall, or a plain candy
 const wrapped=(c,a,d)=>`<path d="M${f2(.04)} ${f2(.16)}L${f2(.3)} ${f2(.5)}L${f2(.04)} ${f2(.84)}ZM${f2(.96)} ${f2(.16)}L${f2(.7)} ${f2(.5)}L${f2(.96)} ${f2(.84)}Z" fill="${d}" stroke="${LINE}" stroke-width="${f2(.055)}" stroke-linejoin="round"/><circle cx="${f2(.5)}" cy="${f2(.5)}" r="${f2(.33)}" fill="${a}" stroke="${LINE}" stroke-width="${f2(.065)}"/><path d="M${f2(.36)} ${f2(.68)}L${f2(.62)} ${f2(.27)}M${f2(.52)} ${f2(.74)}L${f2(.74)} ${f2(.4)}" stroke="${c=='W'?d:'#fff'}" stroke-width="${f2(.085)}" stroke-linecap="round"/>`;
@@ -86,7 +94,7 @@ function lineUp(now){
  G.blocks.forEach((e,i)=>{const k=g.bars[i];if(e.k===k)return;const was=e.k;e.k=k;e.style.display=k?'':'none';e.querySelector('.k').textContent=k;
   if(!now&&was&&!k){const x=L.bars[i];for(const q of x.cells)fx.push({f:crumble,t:0,ms:460,big:1,color:KIND[x.c][1],x:X+(q%N+.5)*K,y:Y+(Math.floor(q/N)+.5)*K,el:el('',G.fly)})}});
  const seen=new Set(),put=(c,x,y,s,o,show=true)=>{seen.add(c.id);let a=crew.get(c.id);if(!a){a={el:el('',G.crew),x,y,s:o?s:s*.8,o:0};crew.set(c.id,a);if(now)a.o=o}
-  const k=show?c.c:'';if(a.k!==k){a.k=k;a.el.innerHTML='<g class="b">'+art(k,c.n)+'</g>';a.n=c.n}if(show&&a.n!=c.n){a.n=c.n;a.el.querySelector('.n').textContent=c.n}
+  const k=show?c.c:'';if(a.k!==k){a.k=k;a.el.innerHTML='<g class="b">'+art(k,c.n)+(k&&c.side!=null?sign(c.side):'')+'</g>';a.n=c.n}if(show&&a.n!=c.n){a.n=c.n;a.el.querySelector('.n').textContent=c.n}
   a.tx=x;a.ty=y;a.ts=s;a.to=o;a.walk=null;if(now){a.x=x;a.y=y;a.s=s;a.o=o}return a};
  L.lanes.forEach((l,i)=>{for(let j=Math.min(l.length,g.lanes[i]+4)-1;j>=g.lanes[i];j--){const d=j-g.lanes[i],c=l[j];
    const a=put(c,laneX(i),d?479+d*33-(d>1?2:0):FRONT,[1.12,.8,.7,.6][d],[1,1,.75,0][d],!d||!c.hide);if(d==3)a.ty=560;a.el.parentNode==G.crew&&d&&G.crew.prepend(a.el)}
@@ -96,11 +104,11 @@ function lineUp(now){
  for(const[id,a]of crew)if(!seen.has(id)){crew.delete(id);if(now)a.el.remove();else{a.gone=1;fx.push({a,t:0,f:pop})}}
  // yellow bars between linked pairs, wherever they are
  G.pairs=[];const by={},add=c=>{if(c&&c.tie)(by[c.tie]??=[]).push(c.id)};L.lanes.forEach((l,i)=>l.slice(g.lanes[i],g.lanes[i]+3).forEach(add));g.spots.forEach(add);g.w.forEach(add);for(const k in by)if(by[k].length==2)G.pairs.push(by[k]);
- label();wake();
+ shutters(now);label();wake();
 }
 function label(){
- G.spots.querySelectorAll('.tap').forEach((e,i)=>{const c=g.spots[i];e.setAttribute('aria-label',c?`Waiting: ${KIND[c.c][0]}, can eat ${c.n}`:'Empty waiting spot')});
- G.lanes.querySelectorAll('.tap').forEach((e,i)=>{const c=Chomp.front(L,g,i);e.setAttribute('aria-label',c?`Line ${i+1}: ${KIND[c.c][0]}, can eat ${c.n}${c.tie?', linked':''}`:`Line ${i+1}, empty`)})}
+ G.spots.querySelectorAll('.tap').forEach((e,i)=>{const c=g.spots[i];e.setAttribute('aria-label',c?`Waiting: ${KIND[c.c][0]}, can eat ${c.n}${c.side!=null?', only from the '+SIDES[c.side]:''}`:i==L.spots-1&&Chomp.shut(L,g)?`Locked waiting spot, opens after ${Chomp.shut(L,g)} more are full`:'Empty waiting spot')});
+ G.lanes.querySelectorAll('.tap').forEach((e,i)=>{const c=Chomp.front(L,g,i);e.setAttribute('aria-label',c?`Line ${i+1}: ${KIND[c.c][0]}, can eat ${c.n}${c.tie?', linked':''}${c.side!=null?', only from the '+SIDES[c.side]:''}`:`Line ${i+1}, empty`)})}
 // little animations: each f gets its record and how far along it is, 0 to 1
 const pop=(q,u)=>{q.a.el.setAttribute('transform',`translate(${q.a.x} ${q.a.y-u*16}) scale(${q.a.s*(1+u*.5)})`);q.a.el.setAttribute('opacity',1-u);if(u>=1)q.a.el.remove()};
 const crumble=(q,u)=>{if(!q.bits)q.bits=[[-1,-1],[1,-1],[-1,1],[1,1],[0,-1.3]].slice(0,q.big?5:3).map(([a,b])=>`<rect x="-2.500" y="-2.500" width="5" height="5" rx="1.500" fill="${q.color||'#7d8c93'}" stroke="${LINE}" stroke-width=".8" data-a="${a}" data-b="${b}"/>`).join(''),q.el.innerHTML=q.bits;
@@ -118,14 +126,15 @@ function tick(){
  if(Chomp.won(g)){lineUp();finish();return}
  if(g.w.length)for(const x of g.w){const a=crew.get(x.id);if(a)a.walk=x}
  lineUp();
- if(!g.w.length){save();text()}
+ if(!g.w.length){save();text();judge()}
+ if(queued&&!g.w.some(waits)){const m=queued;queued=null;go(m)}
 }
 function wake(){if(!run){last=0;run=requestAnimationFrame(frame)}}
 function frame(now){
  run=0;const dt=last?Math.min(60,now-last):16;last=now;let busy=false;
  if(g.w.length&&!over){busy=true;part+=dt/PACE;while(part>=1&&g.w.length){part--;tick()}if(!g.w.length)part=0}
  for(const a of crew.values()){
-  if(a.walk){const[x,y]=where(a.walk,a.walk.t+part);a.x=x;a.y=y;a.s+=(.98-a.s)*.2;a.o=1}
+  if(a.walk){const[x,y]=where(a.walk,a.walk.t+part),w=waits(a.walk),k=w?1-Math.pow(.985,dt):1;a.x+=(x-a.x)*k;a.y+=(y-a.y)*k;a.s+=((w?.68:.98)-a.s)*.2;a.o=1}
   else{const k=1-Math.pow(.985,dt);a.x+=(a.tx-a.x)*k;a.y+=(a.ty-a.y)*k;a.s+=(a.ts-a.s)*k;a.o+=(a.to-a.o)*k;if(Math.abs(a.tx-a.x)+Math.abs(a.ty-a.y)>.3||Math.abs(a.to-a.o)>.02||Math.abs(a.ts-a.s)>.01)busy=true;else{a.x=a.tx;a.y=a.ty;a.s=a.ts;a.o=a.to}}
   draw(a,dt);if(a.bump>0||a.no>0)busy=true}
  for(const q of fx){q.t+=dt;const ms=q.ms||260;if(q.t>=0)q.f(q,Math.min(1,q.t/ms));else if(q.a)draw(q.a,dt)}
@@ -145,34 +154,37 @@ function bars(){
  const h=G.pairs.map(p=>{const[a,b]=p.map(i=>crew.get(i));if(!a||!b)return'';const d=`M${a.x} ${a.y+4}L${b.x} ${b.y+4}`,o=Math.min(a.o,b.o);return`<g opacity="${o}"><path d="${d}" stroke="${LINE}" stroke-width="9"/><path d="${d}" stroke="#ffd45c" stroke-width="4.5"/></g>`}).join('');
  if(G.barsWas!=h){G.barsWas=h;G.bars.innerHTML=h}}
 const pack=x=>({...x,b:x.b.join('')}),unpack=x=>({...x,b:[...x.b]});
-const save=()=>ui.store({g:pack(Chomp.copy(g)),past:past.map(pack)});
+// asks whether the picture can still be finished, once everyone is back
+const judge=()=>{if(!g.w.length&&!over)ui.check({n:L.n,bars:L.bars,spots:L.spots,lock:L.lock,fence:L.fence,lanes:L.lanes},Chomp.copy(g))};
+const save=()=>ui.store({text:L.text,g:pack(Chomp.copy(g)),past:past.map(pack)});
 function shake(ids){for(const id of ids){const a=crew.get(id);if(a)a.no=1}wake()}
 function text(){
  ui.tools(past.length,past.length);if(over)return;
- const walking=g.w.length,ties=L.lanes.flat().some(c=>c.tie),hid=L.lanes.flat().some(c=>c.hide);
- const stuck=Chomp.stuck(L,g);ui.stuck(stuck);
+ const walking=g.w.length,stuck=Chomp.stuck(L,g);
  ui.status(stuck?'Nobody waiting can eat, and there’s no room for more.':
   !past.length&&Chomp.hard(L.lv)?'Plan a few critters ahead.':
-  !past.length?(ties?'Linked critters stay together until both are full.':hid?'A “?” shows its color when it reaches the front.':'Tap a critter to send it around.'):
-  !walking&&Chomp.free(g)==1?'Careful, only one waiting spot is left.':'Clear every candy.');
+  !past.length?'Tap a critter to send it around.':
+  !walking&&Chomp.free(L,g)==1?'Careful, only one waiting spot is left.':'Clear every candy.');
 }
 function go(m){
  if(over)return false;
- const lane='lane'in m,c=lane?Chomp.front(L,g,m.lane):g.spots[m.spot];if(!c)return false;
+ // while someone stands waiting to set off, the next tap waits its turn
+ if(g.w.some(waits)){queued=m;return true}
+ const end=g.w.length?Chomp.settle(L,Chomp.copy(g)):g,lane='lane'in m,c=lane?Chomp.front(L,g,m.lane):g.spots[m.spot];if(!c)return false;
  if(lane){const team=Chomp.group(L,g,m.lane);
   if(!team.length){shake([c.id]);ui.status('Its partner has to reach the front first.');return false}
-  if(Chomp.free(g)<team.length){shake([c.id]);ui.status(Chomp.stuck(L,g)?'Nobody waiting can eat, and there’s no room for more.':g.w.length?'Wait for a free spot.':team.length>1?'A linked pair needs two free spots.':'No free spots. Send someone who’s waiting.');return false}}
+  if(Chomp.free(L,end)<team.length){shake([c.id]);ui.status(Chomp.stuck(L,end)?'Nobody waiting can eat, and there’s no room for more.':team.length>1?'A linked pair needs two free spots.':'No free spots. Send someone who’s waiting.');return false}}
  else{const team=Chomp.both(g,m.spot).map(i=>g.spots[i]);
   if(!team.length){shake([c.id]);ui.status('Wait for its partner to come back.');return false}
-  if(!g.w.length&&!team.some(c=>Chomp.bite(L,g,c))){shake(team.map(c=>c.id));ui.status(team.length>1?'Neither of them can reach any candy yet.':'It can’t reach any '+KIND[c.c][0]+' candy yet.');return false}}
+  if(!team.some(c=>Chomp.bite(L,end,c))){shake(team.map(c=>c.id));ui.status(team.length>1?'Neither of them can reach any candy yet.':'It can’t reach any '+KIND[c.c][0]+' candy yet'+(c.side!=null?' from the '+SIDES[c.side]:'')+'.');return false}}
  const before=Chomp.copy(g);if(!Chomp.tap(L,g,m))return false;
  past.push(before);if(past.length>80)past.shift();
  // start the hop from where the critter is on screen
  for(const x of g.w)if(!x.from.at){const a=crew.get(x.id);x.from={...x.from,at:a?[+a.x.toFixed(1),+a.y.toFixed(1)]:home(x.from)};if(a)G.crew.append(a.el)}
  lineUp();save();text();return true;
 }
-function undo(){if(!past.length)return;g=past.pop();over=false;part=0;fx.forEach(q=>{q.el&&q.el.remove();q.a&&q.a.gone!==undefined&&q.a.el.remove();q.f==pop&&q.a.el.remove()});fx=[];lineUp();save();text()}
-function restart(){g=Chomp.start(L);past=[];over=false;ui.store(null);build()}
+function undo(){if(!past.length)return;g=past.pop();over=false;part=0;queued=null;fx.forEach(q=>{q.el&&q.el.remove();q.a&&q.a.gone!==undefined&&q.a.el.remove();q.f==pop&&q.a.el.remove()});fx=[];lineUp();save();text();judge()}
+function restart(){g=Chomp.start(L);past=[];over=false;queued=null;ui.store(null);build();judge()}
 function hint(){
  if(over)return ui.noHint();
  if(g.w.length)return ui.noHint('Wait until everyone is back, then ask again.');
