@@ -2,6 +2,11 @@
 // words are in NEWS, in the game's rules.js. Pictures are 120 wide and 80 tall with 0,0 in the middle, and sit on the
 // game's own background color. The helpers below draw the same things the games do.
 const PICS=(()=>{
+ // scales for Balance: a shape, a pan with things in it, the post and beam, and an iron weight. The worn one has no number
+ const BD='#3a2c14',bshape=(m,x,y,s=.95)=>`<path d="${MARK[m]}" transform="translate(${x} ${y}) scale(${s})" fill="${COL[m]}" stroke="${BD}" stroke-width="1.600" stroke-linejoin="round"/>`,
+  bpan=(x,y,h,w=19,d=26)=>`<path d="M${x} ${y}L${x-w+4} ${y+d}M${x} ${y}L${x+w-4} ${y+d}" stroke="#a87b1c" stroke-width="2"/><path d="M${x-w} ${y+d}H${x+w}Q${x+w-4} ${y+d+8} ${x} ${y+d+8}T${x-w} ${y+d}Z" fill="#d9a02e" stroke="#8a6212" stroke-width="1.500"/>`+h,
+  bpost=(a,t=0,y=-22)=>`<path d="M0 ${y}V30" stroke="#b98a22" stroke-width="5"/><path d="M-15 33Q-12 27 0 27T15 33Z" fill="#b98a22"/><path d="M${-a} ${y-t}L${a} ${y+t}" stroke="#d9a02e" stroke-width="5" stroke-linecap="round"/><circle cy="${y}" r="5" fill="#f6c21c" stroke="#8a6212" stroke-width="1.500"/>`,
+  biron=(x,y,n,s=.8)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8-8H8L11.500 11H-11.500Z" fill="${n?'#5b6472':'#8d5a9e'}" stroke="${BD}" stroke-width="1.800" stroke-linejoin="round"/><path d="M-4-8Q-4-13 0-13T4-8" fill="none" stroke="${n?'#5b6472':'#8d5a9e'}" stroke-width="3"/>${n?`<text y="8" text-anchor="middle" font-family="Digits,ui-rounded,system-ui" font-weight="900" font-size="${n>9?12.500:15}" fill="#fff">${n}</text>`:'<path d="M-6 6L3-4M-2 8L7-2M-5 0L-1-4" stroke="#e6d3ec" stroke-width="1.800" stroke-linecap="round"/>'}</g>`;
  // stones for Pyramid: a blank one, its number, a given one, and the star mark
  const PD='#3d1a05',pstone=(x,y,face='#fff1d8',side='#8a4a16')=>`<rect x="${x-16}" y="${y-15}" width="32" height="30" rx="6" fill="${side}"/><rect x="${x-16}" y="${y-15}" width="32" height="26" rx="6" fill="${face}"/>`,
   pnum=(x,y,t,ink='#1d4fb8')=>`<text x="${x}" y="${y+4.500}" text-anchor="middle" font-family="Digits,ui-rounded,system-ui" font-weight="900" font-size="18" fill="${ink}">${t}</text>`,
@@ -85,6 +90,11 @@ const PICS=(()=>{
    51:xfit(.9,xnum(-46,0,4,2)+xnum(-9,0,7)+xsum(29,0,9)+[-6.5,6.5].map((y,i)=>`<circle cx="54" cy="${y}" r="4.800" fill="${i?'#fff6f8':XD}" stroke="${XD}" stroke-width="2"/>`).join('')),
    81:xfit(.86,xnum(-48,4,7,1)+xnum(-11,4,'\u22123',2,'#cfe3ff')+xsum(40,4,7,true)+word(40,-24,'was 4',13,XD)),
    121:xnum(-39,0,5)+xnum(-2,0,8)+`<circle cx="38" cy="0" r="17" fill="#fff6f8" stroke="${XD}" stroke-width="2.500" stroke-dasharray="5 4"/>`+xword(38,0,'?',21)},
+  get balance(){return{ // drawn when asked for, because the shapes come from kit.js
+   16:`<g transform="translate(16 0)">${bpost(0)}<path d="M-46-22H23" stroke="#d9a02e" stroke-width="5" stroke-linecap="round"/><circle cy="-22" r="5" fill="#f6c21c" stroke="#8a6212" stroke-width="1.500"/><circle cx="-23" cy="-22" r="2.500" fill="#8a6212"/>${bpan(-46,-20,bshape(0,-57,-4,.8)+biron(-36,-4,3),25)+bpan(23,-20,biron(23,-4,20),19)}<rect x="-57" y="-38" width="22" height="13" rx="6.500" fill="#2f6fe0"/>${word(-46,-31.500,'\u00d72',11,'#fff')}</g>`,
+   31:bpost(34,0,-30)+bpan(-34,-30,bshape(0,-34,-13))+'<path d="M34-30V-16M18-15H50" stroke="#d9a02e" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="-15" r="3.500" fill="#f6c21c" stroke="#8a6212" stroke-width="1.500"/>'+bpan(18,-15,bshape(1,18,2,.7),13,24)+bpan(50,-15,bshape(2,50,2,.7),9,24),
+   61:`<path d="M0-38V-26M0-26L-38-17M0-26L38-17" stroke="#a87b1c" stroke-width="2.500"/><path d="M-42-16H42" stroke="#d9a02e" stroke-width="4.500" stroke-linecap="round"/><circle cy="-27" r="4.500" fill="#f6c21c" stroke="#8a6212" stroke-width="1.500"/>`+bpan(-38,-15,bshape(0,-38,1,.75),17)+bpan(0,-15,bshape(1,-8,2,.65)+bshape(1,8,2,.65),17)+bpan(38,-15,bshape(2,30,1,.65)+biron(46,1,2,.65),17),
+   101:bpost(32)+bpan(-32,-22,bshape(0,-43,-6,.85)+biron(-22,-6,0,.85),24)+bpan(32,-22,biron(32,-6,15,.85),22)}},
   pyramid:{
    16:psum(0,-17,'14')+pstone(-17,17)+pstone(17,17)+pstar(-27,10)+pstar(7,10)+pnum(-14,17,'7')+pnum(20,17,'7'),
    31:pstone(0,-17,'#d8edfb','#2f5f85')+pnum(0,-17,'5')+psum(-17,17,'9')+psum(17,17,'4')+'<rect x="-8" y="-5" width="16" height="11" rx="5.500" fill="#2f5f85" stroke="#fff" stroke-width="1.500"/><path d="M-3.500 .500h7" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>',

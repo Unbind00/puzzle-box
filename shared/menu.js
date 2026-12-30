@@ -18,22 +18,25 @@ const show=()=>{
   return`<${t} ${g.soon?`aria-label="${g.name}, coming soon"`:`href="${folder(g)}"`} ${paint(g)}><div><h2>${g.name}</h2><p>${g.about}</p>${pills([...g.soon?['soon']:[],...g.pills||[]])}${tags(g.soon?[]:['Level '+(+d.level||1).toLocaleString(),solved([g]).toLocaleString()+' completed'],'stats')}</div>${icon(g.id)}</${t}>`}).join('')};
 show();addEventListener('pageshow',e=>{if(e.persisted)show()});
 // Two cards on the home page, one after the other and never both at once. The note that this is a beta shows each time the app
-// is opened or refreshed, but not on the way back from a game. Then comes the What's new card, from the list in updates.js. It opens by itself once after an update, with everything the player hasn't
-// seen yet. Someone new to the app doesn't get it, because everything is new to them. The button shows all the updates.
+// is opened or refreshed, but not on the way back from a game. Then comes the What's new card, from the list in updates.js. It opens by itself once after an update, and from its
+// button. Both show the same list, with what the player hasn't seen yet under Latest, in a card that is always the same size and
+// scrolls inside. Someone new to the app doesn't get it by itself, because everything is new to them.
 if(!box){
  const KEY='puzzle-box-seen',last=UPDATES[0].n;let seen=last;
  try{const s=localStorage.getItem(KEY);seen=s!=null?+s||0:BOXES.some(b=>b.games.some(g=>localStorage.getItem(g.id+'-v1')))?0:last;localStorage.setItem(KEY,seen)}catch{seen=last}
  const row=([id,text])=>{const b=BOXES.find(b=>b.games.some(g=>g.id==id)),g=b.games.find(g=>g.id==id);
   return`<a href="${folder(g,b)}" ${paint(g)}>${icon(id)}<span><b>${g.name}</b>${text}</span><svg class="go" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`};
+ // something new that isn't about one game: looks the same, but there is nothing to open
+ const more=text=>`<div class="more"><i class="ico"><svg viewBox="-40 -40 80 80" aria-hidden="true"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="#16181d"/><path d="M0-25V6" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cy="25" r="7.500" fill="#fff"/></svg></i><span><b>Across the box</b>${text}</span></div>`;
  document.querySelector('header div').insertAdjacentHTML('beforeend','<button id="new">What\u2019s new</button>');
  const card=(id,title,inside)=>{document.body.insertAdjacentHTML('beforeend',`<dialog id="${id}" class="card" aria-labelledby="${id}h"><h2 id="${id}h">${title}</h2><section>${inside}</section><button autofocus>Got it</button></dialog>`);
   const d=$(id),c={open(){if(d.showModal)d.showModal();else{d.classList.add('old');d.setAttribute('open','')}d.querySelector('section').scrollTop=0},then:null};
   const done=()=>{const f=c.then;c.then=null;if(f)f()},shut=()=>{if(d.close)d.close();else{d.classList.remove('old');d.removeAttribute('open');done()}};
   d.addEventListener('close',done);d.querySelector('button').onclick=shut;d.onclick=e=>{if(e.target==d)shut()};return c};
  const beta=card('beta','Games are changing','<p>Puzzle Box is in beta, so expect changes. We\u2019re updating the games one at a time. Every game\u2019s difficulty will change so it scales better as you play. Some games may also get new mechanics.</p><p>Look for the labels on each game to see what\u2019s new. To play one again from the start, open it and tap Levels, then Reset progress.</p>');
- const news=card('news','What\u2019s new',''),show=all=>{$('news').querySelector('section').innerHTML=all.map((u,i)=>(all.length>1&&i<2?`<h3>${i?'Earlier':'Latest'}</h3>`:'')+Object.entries(u.games).map(row).join('')+(u.also||[]).map(t=>`<p>${t}</p>`).join('')).join('');news.open()};
- $('new').onclick=()=>show(UPDATES);
- const fresh=UPDATES.filter(u=>u.n>seen),next=()=>{if(fresh.length){try{localStorage.setItem(KEY,last)}catch{}show(fresh)}};
+ const news=card('news','What\u2019s new',''),show=late=>{$('news').querySelector('section').innerHTML=UPDATES.map((u,i)=>(i==0||i==late?`<h3>${i?'Earlier':'Latest'}</h3>`:'')+Object.entries(u.games||{}).map(row).join('')+(u.more?more(u.more):'')).join('');news.open()};
+ $('new').onclick=()=>show(Math.max(1,fresh.length));
+ const fresh=UPDATES.filter(u=>u.n>seen),next=()=>{if(fresh.length){try{localStorage.setItem(KEY,last)}catch{}show(fresh.length)}};
  let told=false;try{told=sessionStorage.getItem('puzzle-box-news');sessionStorage.setItem('puzzle-box-news',1)}catch{}
  if(!told||performance.getEntriesByType('navigation')[0]?.type=='reload'){beta.then=next;beta.open()}else next();
 }

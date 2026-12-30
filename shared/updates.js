@@ -1,6 +1,9 @@
 // What the home page's What's new card says, newest first. To announce an update, add an entry at the top with the next
-// number. games lists each game that changed, by its id in games.js, with one short line about what is new. also is optional.
+// number. games lists each game that changed, by its id in games.js, with one short line about what is new. more is one short
+// line of news that isn't about one game. It shows as Across the box, with a white ! for a picture. Either can be left out.
 const UPDATES=[
+ {n:9,games:{
+   balance:'Long arms, hanging scales, three pans and a worn weight.'}},
  {n:8,games:{
    pyramid:'Matching stones, gap stones, no repeats, worn numbers and twin peaks.'}},
  {n:7,games:{
@@ -21,4 +24,4 @@ const UPDATES=[
    metro:'Parks, rivers, stops and crossings.',
    'loose-ends':'Linked pieces, one rope, two dyes and open edges.',
    parking:'Planters, one-way and towed cars, and a gate.'},
-  also:['Also new: 5 undos per level, and a clear warning if you get stuck.']}];
+  more:'5 undos per level, and a clear warning if you get stuck.'}];
