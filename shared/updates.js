@@ -1,6 +1,8 @@
 // What the home page's What's new card says, newest first. To announce an update, add an entry at the top with the next
 // number. games lists each game that changed, by its id in games.js, with one short line about what is new. also is optional.
 const UPDATES=[
+ {n:8,games:{
+   pyramid:'Matching stones, gap stones, no repeats, worn numbers and twin peaks.'}},
  {n:7,games:{
    cross:'Linked numbers, color areas, strike counts, minus numbers and missing totals.'}},
  {n:6,games:{

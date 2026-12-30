@@ -17,7 +17,7 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **[Sudoku](games/number/sudoku/README.md)**: each number once in every row, column and box
 - **[Cross out](games/number/cross-out/README.md)**: strike numbers until every total matches
 - **[Number crunch](games/number/number-crunch/README.md)**: join numbers to hit the target
-- **Pyramid**: each stone is the sum of the two below
+- **[Pyramid](games/number/pyramid/README.md)**: each stone is the sum of the two below
 - **[Kakuro](games/number/kakuro/README.md)**: make every line add up to its clue
 - **Balance**: work out what each shape weighs
 
@@ -53,7 +53,7 @@ Inside a game's folder:
 | `tune.js` | The tool that made those levels. The app never loads it |
 | `README.md` | The rules and difficulty in plain words. Added as each game is reworked, and linked from the list at the top of this page |
 
-The levels of Critter Chomp, Sudoku, Kakuro and Cross out come from the `tune.js` in each game's folder. Their READMEs say how.
+The levels of Critter Chomp, Sudoku, Kakuro, Cross out and Pyramid come from the `tune.js` in each game's folder. Their READMEs say how.
 
 ## Adding a game
 
@@ -64,7 +64,7 @@ The levels of Critter Chomp, Sudoku, Kakuro and Cross out come from the `tune.js
 
 ## When a level can't be solved any more
 
-In games where a wrong move can make a level impossible, a red "Can't be solved from here" bar shows over the buttons, the board fades, and Undo stands out (or Restart, when the undos are used up). It stays until the level can be solved again. It works in Juice bar, Number crunch, Parking jam, Carousel and Critter Chomp. Metro and Loose ends don't need it, because every move there can be taken back by playing on. Sudoku, Kakuro and Cross out don't have it either: a wrong number or strike can always be taken back, and pointing it out would give the answer away.
+In games where a wrong move can make a level impossible, a red "Can't be solved from here" bar shows over the buttons, the board fades, and Undo stands out (or Restart, when the undos are used up). It stays until the level can be solved again. It works in Juice bar, Number crunch, Parking jam, Carousel and Critter Chomp. Metro and Loose ends don't need it, because every move there can be taken back by playing on. Sudoku, Kakuro, Cross out and Pyramid don't have it either: a wrong number or strike can always be taken back, and pointing it out would give the answer away.
 
 In Light beams, waking an owl loses the level outright. The same bar says "You woke the owl", and only Restart works. Carousel does the same when a last call trolley leaves before it is full. A game does that with `ui.stuck(true, [what happened, what to do])`.
 

@@ -11,42 +11,61 @@ body{background:linear-gradient(#f0823a 0 62%,#e0a24a 62%)}
 #board g{cursor:pointer}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Number pyramid"></svg><div id="pad"></div></main>
-<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script><script src="levels.js"></script>
 <script>
 {
-const svg=$('board'),W=64,H=46;let L,v,past,sel,fresh,over;
-const ui=kit({key:'pyramid-v1',back:'../../../number.html',open,undo,restart,hint});
+const svg=$('board'),W=64;let L,H,v,past,sel,fresh,over,look=[];
+const ui=kit({key:'pyramid-v1',back:'../../../number.html',maker:Pyramid,news:Pyramid.NEWS,hard:Pyramid.hard,open,undo,restart,hint});
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-v="${d}">${d}</button>`).join('')+'<button id="wipe" class="word" style="grid-column:span 4">Erase</button>';
-function open(n,saved){L=Pyramid.make(n);v=[...L.clues];past=[];over=false;fresh=true;
- if(saved){if(saved.v.length!=v.length||L.clues.some((x,i)=>x!=null&&saved.v[i]!=x))throw 0;v=saved.v;past=saved.past||[]}
- sel=v.indexOf(null);svg.setAttribute('viewBox',`0 0 ${L.R*W+8} ${L.R*H+34}`);svg.style.maxWidth=L.R*W*1.7+'px';svg.style.maxHeight=(L.R*H+34)*1.7+'px';draw();text();check()}
+function open(n,saved){L=Pyramid.make(n);v=[...L.clues];past=[];look=[];over=false;fresh=true;
+ if(saved){if(saved.id!=Pyramid.write(L))throw 0;v=saved.v;past=saved.past||[]}
+ sel=v.indexOf(null);size();draw();text();check();ui.meet(L)}
+// stones get taller when there is room, so they are easier to tap
+function size(){const rows=L.P||L.R,w=L.R*W+8,more=L.uniq?46:34,box=svg.parentElement,room=box.clientHeight-$('pad').offsetHeight-24,wide=Math.min(box.clientWidth-16,w*1.7);
+ H=Math.max(46,Math.min(60,Math.floor((room*w/wide-more)/rows)));const h=rows*H+more;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.maxWidth=w*1.7+'px';svg.style.maxHeight=h*1.7+'px'}
+// the stones that can't be right: a total that doesn't match, matching stones that differ, or a bottom row that breaks its rule
+function wrong(){const bad=new Set();
+ for(const[a,b,c]of L.trios)if(v[a]!=null&&v[b]!=null&&v[c]!=null&&v[a]!=(L.gap.includes(a)?Math.abs(v[b]-v[c]):v[b]+v[c]))bad.add(a);
+ for(const[a,b]of L.twin)if(v[a]!=null&&v[b]!=null&&v[a]!=v[b])bad.add(a).add(b);
+ if(L.uniq)for(let a=v.length-L.R;a<v.length;a++)if(v[a]!=null&&(v[a]>9||v[a]<1||v.some((x,b)=>b!=a&&b>=v.length-L.R&&x==v[a])))bad.add(a);return bad}
+const SIGN=[['star','#c2154f','M0-7L2-2H7L3 1.500L4.500 7L0 3.500L-4.500 7L-3 1.500L-7-2H-2Z'],['diamond','#1a5fa8','M0-7L7 0L0 7L-7 0Z'],['moon','#6a35a8','M2-7A7 7 0 1 0 6.500 4A6.500 6.500 0 0 1 2-7Z']];
 function draw(){
- const wrong=new Set(Pyramid.trios(L.R).filter(([a,b,c])=>v[a]!=null&&v[b]!=null&&v[c]!=null&&v[a]!=v[b]+v[c]).map(t=>t[0])),R=L.R,cx=R*W/2+4;
- const lit=new Set();if(sel>=0&&!over)for(const t of Pyramid.trios(R))if(t.includes(sel))t.forEach(x=>lit.add(x));
- let h=`<circle cx="${cx+R*W*.3}" cy="${H*.95}" r="${H*.8}" fill="#ffd45c"/>`;
- for(let r=0;r<R;r++)for(let i=0;i<=r;i++){const k=Pyramid.at(r,i),x=cx-(r+1)*W/2+i*W,y=12+r*H,q=L.clues[k]!=null,s=k==sel&&!over;
-  h+=`<g data-i="${k}" role="button" aria-label="Row ${r+1}, stone ${i+1}, ${v[k]??'blank'}"><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-2}" rx="7" fill="#8a4a16"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-7}" rx="7" fill="${s?'#ffe07a':over?'#ffd98a':q?'#d99a4e':'#fff1d8'}"/>${lit.has(k)&&!s?`<rect x="${x+3}" y="${y+3}" width="${W-6}" height="${H-11}" rx="5" fill="none" stroke="#fff" stroke-width="2.5" opacity=".75"/>`:''}${s?`<rect x="${x+2.5}" y="${y+2.5}" width="${W-5}" height="${H-10}" rx="6" fill="none" stroke="#5a2608" stroke-width="3"/>`:''}${v[k]!=null?`<text x="${x+W/2}" y="${y+29}" font-size="${String(v[k]).length>3?18:22}" fill="${wrong.has(k)?'#b3101f':q?'#3d1a05':'#1d4fb8'}">${v[k]}</text>`:''}</g>`}
- svg.innerHTML=h+`<path d="M-200 ${12+R*H}H${R*W+208}" stroke="#a8671f" stroke-width="5" stroke-linecap="round"/>`}
+ const bad=wrong(),R=L.R,cx=R*W/2+4,r0=L.P?R-L.P:0,rows=R-r0,lit=new Set(look);if(sel>=0&&!over&&!look.length)for(const t of L.trios)if(t.includes(sel))t.forEach(x=>lit.add(x));
+ const sun=L.P?[cx,H*.7,H*.55]:[cx+R*W*.3,H*.95,H*.8];let h=`<circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}" fill="#ffd45c"/>`,top='';
+ L.cells.forEach(([r,i],k)=>{const x=cx-(r+1)*W/2+i*W,y=12+(r-r0)*H,q=L.clues[k]!=null,s=k==sel&&!over,gap=L.gap.includes(k),pair=L.twin.findIndex(t=>t.includes(k)),worn=L.worn[k],mid=y+H/2+6,
+   face=s?'#ffe07a':over?(gap?'#a9d4f2':'#ffd98a'):gap?(q?'#7fb3d9':'#d8edfb'):q?'#d99a4e':'#fff1d8',ink=bad.has(k)?'#b3101f':q?'#3d1a05':'#1d4fb8',shift=pair<0?0:5;
+  h+=`<g data-i="${k}" role="button" aria-label="Row ${r-r0+1}, stone ${i+1}, ${v[k]??(worn?(worn=='L'?'something '+L.sol[k]%10:Math.floor(L.sol[k]/10)+' something'):'blank')}${gap?', gap stone':''}${pair<0?'':', '+SIGN[pair][0]}${worn&&v[k]!=null?', worn':''}"><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-2}" rx="7" fill="${gap?'#2f5f85':'#8a4a16'}"/><rect x="${x+1}" y="${y+1}" width="${W-2}" height="${H-7}" rx="7" fill="${face}"/>`
+   +(lit.has(k)&&!s&&!over?`<rect x="${x+3}" y="${y+3}" width="${W-6}" height="${H-11}" rx="5" fill="none" stroke="${look.length?'#ffd21f':'#fff'}" stroke-width="${look.length?4:2.5}" opacity="${look.length?1:.75}"/>`:'')+(s?`<rect x="${x+2.5}" y="${y+2.5}" width="${W-5}" height="${H-10}" rx="6" fill="none" stroke="#5a2608" stroke-width="3"/>`:'');
+  if(worn){const full=v[k]!=null?String(v[k]):null,d=String(Pyramid.digit(L,k)),at=worn=='L'?[8,-8]:[-8,8];h+=`<text x="${x+W/2+shift+at[0]}" y="${mid}" font-size="23" fill="${bad.has(k)?ink:'#3d1a05'}">${d}</text>`+(full?`<text x="${x+W/2+shift+at[1]}" y="${mid}" font-size="23" fill="${ink}">${full[worn=='L'?0:1]}</text>`:`<rect x="${x+W/2+shift+at[1]-7}" y="${mid-18}" width="14" height="20" rx="4" fill="${s?'#fff8dc':'#e9c48c'}" stroke="#8a4a16" stroke-width="1.500" stroke-dasharray="3 2"/>`)}
+  else if(v[k]!=null)h+=`<text x="${x+W/2+shift}" y="${mid}" font-size="${String(v[k]).length>3?18:22}" fill="${ink}">${v[k]}</text>`;
+  if(pair>=0)h+=`<path d="${SIGN[pair][2]}" transform="translate(${x+13} ${y+14})" fill="${SIGN[pair][1]}"/>`;h+='</g>';
+  if(gap)top+=`<g pointer-events="none"><rect x="${x+W/2-9}" y="${y+H-9}" width="18" height="12" rx="6" fill="#2f5f85" stroke="#fff" stroke-width="1.500"/><path d="M${x+W/2-4} ${y+H-3}h8" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></g>`});
+ const floor=12+rows*H;h+=top+`<path d="M-200 ${floor}H${R*W+208}" stroke="#a8671f" stroke-width="5" stroke-linecap="round"/>`;
+ if(L.uniq)h+=`<rect x="${cx-86}" y="${floor+7}" width="172" height="23" rx="11.500" fill="#5a2608"/><text x="${cx}" y="${floor+23.500}" font-size="14" fill="#ffe6c7">1 to 9, no repeats</text>`;
+ svg.innerHTML=h}
 function text(){if(over)return;const n=v.filter(x=>x==null).length;ui.tools(past.length,v.some((x,i)=>x!==L.clues[i]));
  ui.status(!past.length&&L.n==1?'Each stone is the two under it added together.':!past.length&&L.n==2?'You can work down too, by taking away.':!n?'Something doesn\u2019t add up. Check the red stones.':`${n} ${n==1?'stone':'stones'} left to fill`)}
-const save=()=>ui.store({v,past:past.slice(-120)});
-function check(){if(v.every((x,i)=>x===L.sol[i])){over=true;sel=-1;draw();ui.win('Solid as a rock')}}
+const save=()=>ui.store({id:Pyramid.write(L),v,past:past.slice(-120)});
+function check(){if(v.every((x,i)=>x===L.sol[i])){over=true;sel=-1;look=[];draw();ui.win('Solid as a rock')}}
 function type(d){ // d is a digit, or null to erase
  if(over)return;if(sel<0)return ui.status('Tap a blank stone first.');if(L.clues[sel]!=null)return ui.status('That stone was there from the start.');
- if(d==null&&v[sel]==null)return;if(fresh)past.push([...v]);
- if(d==null){const s=String(v[sel]).slice(0,-1);v[sel]=s?+s:null}else{const s=(fresh||v[sel]==null?'':String(v[sel]))+d;if(s.length>4)return;v[sel]=+s}
+ if(d==null&&v[sel]==null)return;const worn=L.worn[sel];if(worn=='L'&&d===0)return ui.status('A number can\u2019t start with 0.');
+ if(!worn&&d!=null&&!fresh&&String(v[sel]??'').length>3)return;
+ if(fresh)past.push([...v]);look=[];
+ if(worn)v[sel]=d==null?null:worn=='L'?d*10+Pyramid.digit(L,sel):Pyramid.digit(L,sel)*10+d; // only the missing digit is typed
+ else if(d==null){const s=String(v[sel]).slice(0,-1);v[sel]=s?+s:null}else v[sel]=+((fresh||v[sel]==null?'':String(v[sel]))+d);
  fresh=false;save();draw();text();check()}
-function undo(){if(over||!past.length)return;v=past.pop();fresh=true;save();draw();text()}
-function restart(){past=[];v=[...L.clues];fresh=true;save();draw();text()}
-function hint(){if(over)return;past.push([...v]);fresh=true;let say;const w=v.findIndex((x,i)=>x!=null&&x!=L.sol[i]);
- if(w>=0){say=`${v[w]} wasn\u2019t right, so I cleared it.`;v[w]=null;sel=w}
- else{const s=Pyramid.logic(v,L.R,L.tier,true);sel=s.i;v[s.i]=s.v;say=s.why}
- save();draw();text();ui.status(say);check()}
-svg.addEventListener('pointerdown',e=>{const x=e.target.closest('g');if(!x||over||e.button)return;sel=+x.dataset.i;fresh=true;draw();text()});
+function undo(){if(over||!past.length)return;v=past.pop();fresh=true;look=[];save();draw();text()}
+function restart(){past=[];v=[...L.clues];fresh=true;look=[];save();draw();text()}
+function hint(){if(over)return;let say;const w=v.findIndex((x,i)=>x!=null&&x!=L.sol[i]);
+ if(w>=0){past.push([...v]);say=`${v[w]} wasn\u2019t right, so I cleared it.`;v[w]=null;sel=w;look=[]}
+ else{const s=Pyramid.hint(L,v);if(!s)return ui.noHint();past.push([...v]);sel=s.i;v[s.i]=s.v;say=s.why;look=s.at}
+ fresh=true;save();draw();text();ui.status(say);check()}
+svg.addEventListener('pointerdown',e=>{const x=e.target.closest('g');if(!x||over||e.button)return;sel=+x.dataset.i;fresh=true;look=[];draw();text()});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.id=='wipe'?null:+b.dataset.v)});
-addEventListener('keydown',e=>{if(over||$('picker').hasAttribute('open')||e.metaKey||e.ctrlKey)return;if(/^[0-9]$/.test(e.key))type(+e.key);else if(e.key=='Backspace')type(null);
- else if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();sel=(sel+(e.key=='ArrowLeft'?-1:1)+v.length)%v.length;fresh=true;draw();text()}});
-ui.start();
+addEventListener('keydown',e=>{if(over||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey)return;if(/^[0-9]$/.test(e.key))type(+e.key);else if(e.key=='Backspace')type(null);
+ else if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();sel=(sel+(e.key=='ArrowLeft'?-1:1)+v.length)%v.length;fresh=true;look=[];draw();text()}});
+ui.start();addEventListener('resize',()=>{size();draw()});
 }
 </script>
 </body></html>
