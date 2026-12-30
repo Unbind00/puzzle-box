@@ -1,6 +1,8 @@
 // What the home page's What's new card says, newest first. To announce an update, add an entry at the top with the next
 // number. games lists each game that changed, by its id in games.js, with one short line about what is new. also is optional.
 const UPDATES=[
+ {n:6,games:{
+   kakuro:'300 new grids that keep getting harder. Hints show you where to look.'}},
  {n:5,games:{
    sudoku:'300 new grids that keep getting harder. Hints show you where to look.'}},
  {n:4,games:{
