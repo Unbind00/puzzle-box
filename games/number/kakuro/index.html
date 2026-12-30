@@ -10,15 +10,15 @@
 #board g{cursor:pointer}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Kakuro grid"></svg><div id="pad"></div></main>
-<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script><script src="levels.js"></script>
 <script>
 {
-const svg=$('board');let L,g,notes,past,sel,over,pen=false;
-const ui=kit({key:'kakuro-v1',back:'../../../number.html',maker:Kakuro,open,undo,restart,hint});
+const svg=$('board');let L,g,notes,past,sel,over,pen=false,look=[];
+const ui=kit({key:'kakuro-v1',back:'../../../number.html',maker:Kakuro,open,undo,restart,hint,hard:Kakuro.hard});
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-v="${d}">${d}</button>`).join('')+'<button id="pen" class="word" aria-pressed="false" style="grid-column:span 3">Notes</button><button id="wipe" class="word" style="grid-column:span 3">Erase</button>';
 const blank=()=>{g=[...L.given];notes=g.map(()=>0)},cells=()=>L.white.map((w,i)=>w?i:-1).filter(i=>i>=0),of=i=>L.runs.filter(r=>r.c.includes(i));
 function open(n,saved){
- L=Kakuro.make(n);past=[];over=false;blank();pen=false;
+ L=Kakuro.make(n);past=[];look=[];over=false;blank();pen=false;
  if(saved){if(saved.g.length!=g.length||saved.sum!=L.runs.map(r=>r.sum).join())throw 0;g=saved.g;notes=saved.notes;past=saved.past||[]}
  sel=cells().find(i=>!g[i])??-1;svg.setAttribute('viewBox',`-3 -3 ${L.w*40+6} ${L.h*40+6}`);svg.style.maxWidth=L.w*74+'px';svg.style.maxHeight=L.h*74+'px';draw();text();check()}
 const state=r=>{const v=r.c.map(i=>g[i]),full=v.every(Boolean),t=v.reduce((a,b)=>a+b,0),twice=v.some((x,i)=>x&&v.indexOf(x)!=i);return twice||full&&t!=r.sum||t>r.sum?'bad':full?'ok':''};
@@ -28,7 +28,7 @@ function draw(){
  L.white.forEach((w,i)=>{const x=i%L.w*40,y=(i/L.w|0)*40;
   if(!w){const c=L.runs.filter(r=>r.at==i);if(!c.length)return;h+=`<path d="M${x+2} ${y+2}L${x+39} ${y+39}" stroke="#8a6cc4" stroke-width="1.500"/>`;
    for(const r of c){const s=state(r),on=mine.includes(r);h+=(on?`<circle cx="${x+(r.across?28:12)}" cy="${y+(r.across?13:28)}" r="10.500" fill="#7a55c0"/>`:'')+`<text x="${x+(r.across?28:12)}" y="${y+(r.across?18:33)}" font-size="14.500" fill="${s=='bad'?'#ff8d86':s=='ok'?'#ffcf5c':'#fff'}">${r.sum}</text>`}return}
-  const v=g[i];h+=`<g data-i="${i}" role="button" aria-label="Row ${(i/L.w|0)+1}, column ${i%L.w+1}, ${v||'empty'}"><rect x="${x+1}" y="${y+1}" width="38" height="38" rx="4" fill="${i==sel&&!over?'#ffd98a':near.has(i)?'#efe5ff':'#fff'}"/>`;
+  const v=g[i];h+=`<g data-i="${i}" role="button" aria-label="Row ${(i/L.w|0)+1}, column ${i%L.w+1}, ${v||'empty'}"><rect x="${x+1}" y="${y+1}" width="38" height="38" rx="4" fill="${i==sel&&!over?'#ffb35c':look.includes(i)?'#ffe27a':near.has(i)?'#efe5ff':'#fff'}"/>`;
   if(v)h+=`<text x="${x+20}" y="${y+29}" font-size="26" fill="${dup.has(i)?'#d3202f':L.given[i]?'#2a1650':'#5a37c9'}">${v}</text>`;else for(let k=0;k<9;k++)if(notes[i]>>k&1)h+=`<text x="${x+9+k%3*11}" y="${y+13+(k/3|0)*11.5}" font-size="10.500" fill="#6d5a94">${k+1}</text>`;
   h+='</g>'});
  svg.innerHTML=h;$('pen').setAttribute('aria-pressed',pen)}
@@ -36,27 +36,22 @@ function text(){if(over)return;const left=cells().filter(i=>!g[i]).length;ui.too
  if(!left)return ui.status('Something doesn\u2019t add up. Look for the red clues.');
  if(!past.length&&L.n==1)return ui.status('Fill the white squares so each line adds up to its clue.');
  const say=r=>`${r.across?'Across':'Down'}: ${r.sum} in ${r.c.length}`;ui.status(sel<0?`${left} squares to fill`:of(sel).sort((a,b)=>b.across-a.across).map(say).join('.  ')+'.')}
-const save=()=>ui.store({sum:L.runs.map(r=>r.sum).join(),g,notes,past:past.slice(-60)}),mark1=()=>past.push({g:[...g],notes:[...notes]});
+const save=()=>ui.store({sum:L.runs.map(r=>r.sum).join(),g,notes,past:past.slice(-60)}),mark1=()=>{look=[];past.push({g:[...g],notes:[...notes]})};
 function check(){if(cells().every(i=>g[i]==L.sol[i])){over=true;sel=-1;draw();ui.win('Every line adds up')}}
 function set(i,v){g[i]=v;notes[i]=0;if(v)for(const r of of(i))for(const j of r.c)notes[j]&=~(1<<v-1)}
 function enter(v){if(over)return;if(sel<0)return ui.status('Tap a white square first.');if(L.given[sel])return ui.status('That number was there from the start.');
  if(!v&&!g[sel]&&!notes[sel])return;mark1();if(pen&&v&&!g[sel])notes[sel]^=1<<v-1;else set(sel,g[sel]==v?0:v);save();draw();text();check()}
-function undo(){if(over||!past.length)return;({g,notes}=past.pop());save();draw();text()}
-function restart(){past=[];blank();save();draw();text()}
-function sets(k,s,from=1){if(!k)return s?[]:[[]];const o=[];for(let v=from;v<=9&&v<=s;v++)for(const t of sets(k-1,s-v,v+1))o.push([v,...t]);return o}
+function undo(){if(over||!past.length)return;({g,notes}=past.pop());look=[];save();draw();text()}
+function restart(){past=[];look=[];blank();save();draw();text()}
 function hint(){
- if(over)return;const w=cells().findIndex(i=>g[i]&&g[i]!=L.sol[i]);mark1();let say;
- if(w>=0){const i=cells()[w];say=`That ${g[i]} wasn\u2019t right, so I cleared it.`;sel=i;set(i,0)}
- else{ // narrow the grid a little at a time, and take the first empty square that is settled
-  const m=L.white.map((x,i)=>!x?0:g[i]?1<<g[i]-1:511);let i=-1,why;
-  while(i<0){let ch=false;for(const r of L.runs){const f=Kakuro.fit(r.c.map(c=>m[c]),r.sum);r.c.forEach((c,j)=>{if(f[j]!=m[c]){m[c]=f[j];ch=true}if(i<0&&!g[c]&&!(m[c]&m[c]-1)){i=c;why=r}})}if(!ch)break}
-  if(i<0)i=cells().find(c=>!g[c]);const v=L.sol[i],one=why&&sets(why.c.length,why.sum),empty=why&&why.c.filter(c=>!g[c]).length;
-  say=empty==1?`One square left in this ${why.sum}, so it\u2019s ${v}.`:one&&one.length==1?`${why.sum} in ${why.c.length} is always ${one[0].join(' + ')}. Here it\u2019s ${v}.`:`Only ${v} fits both lines here.`;sel=i;set(i,v)}
+ if(over)return;const w=g.findIndex((v,i)=>v&&v!=L.sol[i]);mark1();let say;
+ if(w>=0){say=`That ${g[w]} wasn\u2019t right, so I cleared it.`;sel=w;set(w,0)}
+ else{const s=Kakuro.hint(L,g)||(i=>({i,v:L.sol[i],at:[],why:`This square is ${L.sol[i]}.`}))(cells().find(i=>!g[i]));sel=s.i;set(s.i,s.v);look=s.at;say=s.why}
  save();draw();text();if(!over)ui.status(say);check()}
-svg.addEventListener('pointerdown',e=>{const x=e.target.closest('g');if(!x||over||e.button)return;sel=+x.dataset.i;draw();text()});
+svg.addEventListener('pointerdown',e=>{const x=e.target.closest('g');if(!x||over||e.button)return;sel=+x.dataset.i;look=[];draw();text()});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='pen'){pen=!pen;draw()}else enter(b.id=='wipe'?0:+b.dataset.v)});
 addEventListener('keydown',e=>{if(over||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey)return;const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-L.w,ArrowDown:L.w}[e.key];
- if(d){e.preventDefault();let t=sel+d;while(L.white[t]===false&&t%L.w&&t>=L.w)t+=d;if(L.white[t]){sel=t;draw();text()}}
+ if(d){e.preventDefault();let t=sel+d;while(L.white[t]===false&&t%L.w&&t>=L.w)t+=d;if(L.white[t]){sel=t;look=[];draw();text()}}
  else if(+e.key>0)enter(+e.key);else if(e.key=='Backspace'||e.key=='Delete')enter(0);else if(e.key=='n'){pen=!pen;draw()}});
 ui.start();
 }

@@ -23,7 +23,7 @@ const BOXES=[
    {id:'cross',name:'Cross out',about:'Strike numbers until every total matches',back:'#f59ab5',ink:'#3b1023'},
    {id:'make',name:'Number crunch',about:'Join numbers to hit the target',back:'#0f6a70',ink:'#f3fbf5',pills:['harder','mechanics']},
    {id:'pyramid',name:'Pyramid',about:'Each stone is the sum of the two below',back:'#f0823a',ink:'#3d1a05'},
-   {id:'kakuro',name:'Kakuro',about:'Make every line add up to its clue',back:'#cdb8f5',ink:'#2a1650',pills:['fresh']},
+   {id:'kakuro',name:'Kakuro',about:'Make every line add up to its clue',back:'#cdb8f5',ink:'#2a1650',pills:['harder']},
    {id:'balance',name:'Balance',about:'Work out what each shape weighs',back:'#f3e7c9',ink:'#3a2c14',pills:['fresh']}]},
  {id:'memory',name:'Memory Box',about:'Look closely, then remember',back:'#f4bd1a',ink:'#2a1d00',
   block:[['#ff8f7d','?','#fff'],['#7a49c4','eyes','#fff'],['#1d7fa3','star','#ffd45c']],
