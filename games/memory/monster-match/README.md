@@ -65,11 +65,11 @@ Hearts and the streak stay for good. Each of the others shows up alone first. Af
 | 6–15 | 16–20 | 17 | 98% |  |  |
 | 16–30 | 12–25 | 17 | 93% | 78% | 98% |
 | 31–50 | 12–30 | 22 | 87% | 73% | 98% |
-| 51–100 | 16–34 | 27 | 80% | 68% | 94% |
+| 51–100 | 16–38 | 27 | 80% | 65% | 94% |
 | 101–150 | 20–36 | 27 | 69% | 55% | 82% |
 | 151–200 | 24–38 | 34 | 63% | 50% | 75% |
-| 201–250 | 20–42 | 35 | 56% | 45% | 72% |
-| 251–300 | 20–42 | 36 | 54% | 40% | 68% |
+| 201–250 | 20–42 | 35 | 57% | 45% | 72% |
+| 251–300 | 20–42 | 36 | 55% | 40% | 68% |
 
 - **Rhythm:** from level 20, every tenth level is a hard one and the next is a breather. Levels ending in 5 are a little harder from 25.
 - **Lookalikes:** monsters come in 8 colors at first, 6 from level 8, 5 from level 31 and 4 from level 101, sometimes one less, so more of them look alike.
