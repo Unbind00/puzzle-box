@@ -21,7 +21,7 @@
 <script>
 {
 const svg=$('board'),Z=60,GONE=Parking.GONE;let L,p,past,over,plan,held=null,mix=[];
-const ui=kit({judge:'Parking',news:Parking.NEWS,hard:Parking.hard,maker:Parking,key:'parking-v1',open,undo,restart,hint});
+const ui=kit({back:'../../../sorting.html',judge:'Parking',news:Parking.NEWS,hard:Parking.hard,maker:Parking,key:'parking-v1',open,undo,restart,hint});
 // red and blue are kept for the cars that have to leave, and so are stripes
 const PAINT=['#4f5a6b','#f7c51e','#8a45c9','#17a5a0','#f58220','#f4ead9','#ff8fbd','#3d7d4c','#8a5a3a','#9fb4c8','#5b4ad0','#c7e04a','#a8326f','#2a7f9e','#eaa27c','#7f8a2a'],NAME=['dark grey','yellow','purple','teal','orange','cream','pink','green','brown','grey','violet','lime','plum','petrol','peach','olive'];
 function art(c,i){ // drawn pointing right from 0,0, then turned for the ones that go up and down

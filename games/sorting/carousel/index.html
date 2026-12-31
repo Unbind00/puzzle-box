@@ -34,7 +34,7 @@ function cartArt(w,left){const n=w.length,m=isMix(w),a=n>3?13:17;
  (m?w.map((c,j)=>`<g transform="translate(${(j-(n-1)/2)*(left?12.5:17)-(left?12:0)} -21.500)"><circle r="${left?6:7.8}" fill="${COL[c]}"/>${mark(c,left?.46:.58)}</g>`).join(''):mark(w[0],1,left?-14:0,-22))}
 const clock=t=>`<g class="${t<3?'hurry':''}"><circle r="10.500" fill="${t<3?'#d3122a':'#fff'}" stroke="${INK}" stroke-width="2"/>${num(t,0,5,14.5,t<3?'#fff':INK)}</g>`;
 const svg=$('stage'),names=NAMES.slice(0,8);let L,S,taps,trays,carts,line,picks,off=0,last=0,over,seen,G={},run=0,sized;
-const ui=kit({judge:'Carousel',maker:Carousel,key:'carousel-v1',open,undo,restart,hint,news:Carousel.NEWS,hard:Carousel.hard});
+const ui=kit({back:'../../../sorting.html',judge:'Carousel',maker:Carousel,key:'carousel-v1',open,undo,restart,hint,news:Carousel.NEWS,hard:Carousel.hard});
 
 function open(n,saved){
  L=Carousel.make(n);taps=[];seen=new Set();sized=L.carts.some(k=>k.want.length!=3);

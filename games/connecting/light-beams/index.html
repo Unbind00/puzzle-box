@@ -22,7 +22,7 @@
 {
 const svg=$('board'),Z=60,NAME=['red','blue','yellow','green','purple','orange','teal','pink'],GLOW=COL.slice(),LINK={A:'#ffd45c',B:'#7fe3d4',C:'#ffb3d9'};GLOW[1]='#5b96ff';GLOW[3]='#46d067';
 let L,m,spin,past,over,lost;
-const ui=kit({key:'beams-v1',maker:Beams,open,undo,restart,hint,news:Beams.NEWS,hard:Beams.hard});
+const ui=kit({back:'../../../connecting.html',key:'beams-v1',maker:Beams,open,undo,restart,hint,news:Beams.NEWS,hard:Beams.hard});
 const CUT='M-12-20H12L23-6L0 23L-23-6Z';
 // a gem. One with two colors is split down the middle, and each half lights up on its own
 function gem(c){const g=L.gem[c],half=(d,q)=>`<path class="cut" data-q="${q}" d="${d}" fill="${GLOW[q]}"/>`;

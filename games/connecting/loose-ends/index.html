@@ -59,7 +59,7 @@ function piece(m,col=-1){
 
 
 let S,G,past,won,wonAt=0;const board=$('board');
-const ui=kit({news:Loose.NEWS,hard:Loose.hard,key:KEY,open,undo,restart,hint});
+const ui=kit({back:'../../../connecting.html',news:Loose.NEWS,hard:Loose.hard,key:KEY,open,undo,restart,hint});
 const dye=n=>DYES[Math.floor((n-1)/10)%LOOKS.length],look=n=>LOOKS[Math.floor((n-1)/10)%LOOKS.length];
 const label=i=>{const a=turn(G.m[i],S.rot[i]);return`Row ${(i/G.w|0)+1}, column ${i%G.w+1}, opens ${['up','right','down','left'].filter((_,b)=>a>>b&1).join(', ')}${S.pins.includes(i)?', pinned':''}${G.links.some(p=>p.includes(i))?', turns with its partner':''}${G.col[i]<0?'':', dyed '+'AB'[G.col[i]]}`};
 function open(n,saved){
