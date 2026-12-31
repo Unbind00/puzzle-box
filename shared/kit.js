@@ -24,14 +24,14 @@ const UNDOS=5; // how many undos, too. Restart gives these back, but not the hin
 function kit(g){
  const T=g.tools||[['undo','Undo'],['restart','Restart'],['hint','Hint']];let act;
  const limited=T.some(t=>t[0]=='undo');
- document.body.insertAdjacentHTML('afterbegin',`<header><div><h1 id="title"></h1><a class="btn" href="${g.back||'../../../color.html'}">Exit</a><button id="levels">Levels</button><button id="how" aria-label="How to play">?</button></div><p id="status" aria-live="polite"></p>${g.hard?'<strong id="hard" hidden><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1C11 6 17 8 17 15A7 7 0 0 1 3 15C3 11 6 10 6 6C8 7 9 8 9.5 10C11 7 11 4 10 1Z" fill="#ffd23c"/><path d="M10 13C11 15 13 16 13 18.5A3 3 0 0 1 7 18.5C7 16.5 9 15.5 10 13Z" fill="#fff"/></svg>Hard level</strong>':''}</header>`);
+ document.body.insertAdjacentHTML('afterbegin',`<header><div><h1 id="title"></h1><a class="btn" href="${g.back||'../../../'}">Exit</a><button id="levels">Levels</button><button id="how" aria-label="How to play">?</button></div><p id="status" aria-live="polite"></p>${g.hard?'<strong id="hard" hidden><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1C11 6 17 8 17 15A7 7 0 0 1 3 15C3 11 6 10 6 6C8 7 9 8 9.5 10C11 7 11 4 10 1Z" fill="#ffd23c"/><path d="M10 13C11 15 13 16 13 18.5A3 3 0 0 1 7 18.5C7 16.5 9 15.5 10 13Z" fill="#fff"/></svg>Hard level</strong>':''}</header>`);
  document.body.insertAdjacentHTML('beforeend',`<footer><div id="stuck" role="alert"></div><div id="tools" style="grid-template-columns:repeat(${T.length},minmax(0,1fr))">${T.map(([i,t])=>`<button id="${i}">${t}</button>`).join('')}</div><button id="next" hidden>Next level</button></footer><dialog id="picker" aria-labelledby="ph"><div><h2 id="ph">Levels</h2><button id="close">Close</button></div><section id="list"></section><button id="reset">Reset progress</button></dialog>`);
  const label=T.find(t=>t[0]=='hint')[1],id=g.key.replace('-v1',''),[name,steps,done,tip]=HOW[id];
  document.body.insertAdjacentHTML('beforeend',`<dialog id="guide" aria-labelledby="gh"><div><i class="ico"><svg viewBox="-40 -40 80 80" aria-hidden="true"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="${ICONS[id].tile}" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>${ICONS[id].art}</svg></i><h2 id="gh"><small>How to play</small>${name}</h2></div><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol><aside id="here"></aside><section><b>Level complete when</b>${done}</section><p>${tip} ${label=='Hint'?`You get ${HINTS} hints on each level.`:`You can use ${label} ${HINTS} times on each level.`}${limited?` You also get ${UNDOS} undos. Restarting gives them back.`:''}</p><button id="gotit">Got it</button></dialog>`);
  if(g.news)document.body.insertAdjacentHTML('beforeend','<dialog id="twist" aria-labelledby="th"><h2 id="th"></h2><section></section><button>Got it</button></dialog>');
  const card=k=>`<article><svg viewBox="-60 -40 120 80" aria-hidden="true">${PICS[id][k]}</svg><h3>${g.news[k].name}</h3><p>${g.news[k].text}</p></article>`;let here=[];
- let S={level:1,done:[],state:null,used:0,undone:0,met:[]},can=false,off=false,free=false,dead=false,lost=false,judge=null,asked=0,open=0;
- try{const d=JSON.parse(localStorage.getItem(g.key));if(d)S={level:Math.max(1,Math.floor(+d.level)||1),done:Array.isArray(d.done)?d.done.filter(Number.isInteger):[],state:d.state||null,used:Math.max(0,Math.floor(+d.used)||0),undone:Math.max(0,Math.floor(+d.undone)||0),met:Array.isArray(d.met)?d.met.map(String):[]}}catch{}
+ let S={level:1,done:[],state:null,used:0,undone:0,met:[],best:[]},can=false,off=false,free=false,dead=false,lost=false,judge=null,asked=0,open=0;
+ try{const d=JSON.parse(localStorage.getItem(g.key));if(d)S={level:Math.max(1,Math.floor(+d.level)||1),done:Array.isArray(d.done)?d.done.filter(Number.isInteger):[],state:d.state||null,used:Math.max(0,Math.floor(+d.used)||0),undone:Math.max(0,Math.floor(+d.undone)||0),met:Array.isArray(d.met)?d.met.map(String):[],best:Array.isArray(d.best)?d.best.filter(Number.isInteger):[]}}catch{}
  const write=()=>{try{localStorage.setItem(g.key,JSON.stringify(S))}catch{}};
  const hints=()=>{const n=Math.max(0,HINTS-S.used);$('hint').innerHTML=`${label}<b>${n}</b>`;$('hint').disabled=off||dead||!n;$('hint').setAttribute('aria-label',`${label}, ${n} left`)};
  const undos=()=>{if(!limited)return;const n=Math.max(0,UNDOS-S.undone);$('undo').innerHTML=`Undo<b>${n}</b>`;$('undo').disabled=!can||lost||!n;$('undo').setAttribute('aria-label',`Undo, ${n} left`)};
@@ -70,7 +70,10 @@ function kit(g){
    const had=new Set(seen);let d,h;for(let t=0;t<640;t++){d=deal(Math.floor(t/80));h=2166136261;for(const c of sig(d))h=Math.imul(h^c.charCodeAt(0),16777619);h=(h>>>0).toString(36);if(!had.has(h))break}
    seen.push(h);try{localStorage.setItem(k,JSON.stringify(seen.slice(-6000)))}catch{}
    return d},
-  win:t=>{asked++;api.stuck(false);api.status(t);api.prompt('Next level',()=>api.go(S.level+1,false,true));if(!S.done.includes(S.level))S.done.push(S.level);write();
+  // gives all the hints back, for a game that deals a new board after a loss
+  refill:()=>{S.used=0;write();hints()},
+  // star: the level was solved without a mistake, for games that keep track. It shows on the list of levels
+  win:(t,star)=>{asked++;if(star&&!S.best.includes(S.level))S.best.push(S.level);api.stuck(false);api.status(t);api.prompt('Next level',()=>api.go(S.level+1,false,true));if(!S.done.includes(S.level))S.done.push(S.level);write();
    if(g.maker)setTimeout(n=>S.level==n&&ahead(g.maker,n+1),450,S.level)},
   go:(n,keep,via)=>{S.level=n;off=false;if(!keep){S.state=null;S.used=0;S.undone=0}asked++;api.stuck(false);settle();hints();undos();$('title').textContent='Level '+n;if(g.hard){const h=!!g.hard(n);$('hard').hidden=!h;document.querySelector('header').classList.toggle('tough',h)}
    const m=document.querySelector('main');m.classList.remove('in');void m.offsetWidth;m.classList.add('in'); // the new board slides in
@@ -87,10 +90,10 @@ function kit(g){
  const wipe=$('reset');let sure=0;const calm=()=>{clearTimeout(sure);sure=0;wipe.textContent='Reset progress';wipe.classList.remove('sure')};
  addEventListener('pointerdown',e=>{if(sure&&!wipe.contains(e.target))calm()},true);
  wipe.onclick=()=>{if(!sure){sure=setTimeout(calm,4000);wipe.textContent='Tap again to erase every completed level';wipe.classList.add('sure');return}
-  hide();S.done=[];S.met=[];api.go(1)};
+  hide();S.done=[];S.met=[];S.best=[];api.go(1)};
  $('levels').onclick=()=>{calm();wipe.disabled=!S.done.length&&S.level==1;
-  const top=Math.max(60,...S.done,S.level)+20,done=new Set(S.done);
-  $('list').innerHTML=Array.from({length:top},(_,i)=>`<button data-n="${i+1}" class="${done.has(i+1)?'done':''}"${i+1==S.level?' aria-current="true"':''} aria-label="Level ${i+1}${done.has(i+1)?', solved':''}">${i+1}</button>`).join('');
+  const top=Math.max(60,...S.done,S.level)+20,done=new Set(S.done),best=new Set(S.best);
+  $('list').innerHTML=Array.from({length:top},(_,i)=>`<button data-n="${i+1}" class="${done.has(i+1)?'done':''}${best.has(i+1)?' best':''}"${i+1==S.level?' aria-current="true"':''} aria-label="Level ${i+1}${best.has(i+1)?', perfect':done.has(i+1)?', solved':''}">${i+1}</button>`).join('');
   if(pick.showModal)pick.showModal();else{pick.className='old';pick.setAttribute('open','')}
   hold();
   $('list').querySelector('[aria-current]').scrollIntoView({block:'center'})};

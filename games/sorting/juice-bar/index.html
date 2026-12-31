@@ -21,7 +21,7 @@ main{flex-direction:column;gap:6px}
 <script>
 {
 const svg=$('stage'),W=46,U=33,H=4*U+12;let L,g,start,past,sel=-1,over,n,els=[],pos=[],anim=null,raf=0,plan={};
-const ui=kit({judge:'Juice',news:Juice.NEWS,hard:Juice.hard,maker:Juice,key:'juice-v1',open,undo,restart,hint});
+const ui=kit({back:'../../../sorting.html',judge:'Juice',news:Juice.NEWS,hard:Juice.hard,maker:Juice,key:'juice-v1',open,undo,restart,hint});
 const names=['red','blue','yellow','green','purple','orange','teal','pink','brown','lime','cream','grey'];
 function open(l,saved){
  n=l;L=Juice.make(l);start=L.g;g=start.map(a=>[...a]);past=[];

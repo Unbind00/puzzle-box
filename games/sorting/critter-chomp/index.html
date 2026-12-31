@@ -34,7 +34,7 @@ const sign=s=>`<g transform="translate(23 -17) scale(1.4) rotate(${[0,-90,180,90
 const SIDES=['bottom','right','top','left'],key=c=>`<circle cx="-4" r="4" fill="none" stroke="${c}" stroke-width="3"/><path d="M0 0H8V4M4.500 0V3.500" stroke="${c}" stroke-width="3" fill="none"/>`;
 const padlock=h=>`<path d="M-7-5V-10A7 7 0 0 1 7-10V-5" fill="none" stroke="${LINE}" stroke-width="7"/><path d="M-7-5V-10A7 7 0 0 1 7-10V-5" fill="none" stroke="#fff" stroke-width="3"/><rect x="-13" y="-6" width="26" height="22" rx="6" fill="#ffd45c" stroke="${LINE}" stroke-width="2.500"/>${h}`;
 let L,g,past,over,K,PATH,G={},cells,crew,fx,run=0,last=0,part=0,PACE,queued=null;
-const ui=kit({judge:'Chomp',news:Chomp.NEWS,hard:Chomp.hard,maker:Chomp,key:'chomp-v1',open,undo,restart,hint});
+const ui=kit({back:'../../../sorting.html',judge:'Chomp',news:Chomp.NEWS,hard:Chomp.hard,maker:Chomp,key:'chomp-v1',open,undo,restart,hint});
 
 function open(n,saved){
  L=Chomp.make(n);L.lv=n;g=Chomp.start(L);past=[];queued=null;

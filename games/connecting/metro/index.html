@@ -16,7 +16,7 @@
 {
 const svg=$('stage'),C=COL.slice();C[10]='#22222a';C[2]='#f2b705';C[9]='#8fc31f';
 let L,ends,lines,past,over,drag=null,before;
-const ui=kit({news:Metro.NEWS,hard:Metro.hard,maker:Metro,key:'metro-v1',open,undo,restart,hint});
+const ui=kit({back:'../../../connecting.html',news:Metro.NEWS,hard:Metro.hard,maker:Metro,key:'metro-v1',open,undo,restart,hint});
 const copy=l=>l.map(a=>[...a]);
 function open(n,saved){
  L=Metro.make(n);ends=L.lines.map(l=>[l[0],l[l.length-1]]);lines=ends.map(()=>[]);past=[];over=false;drag=null;

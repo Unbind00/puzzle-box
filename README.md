@@ -1,18 +1,21 @@
 # Puzzle Box
 
-Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari, then Share > Add to Home Screen.
+Ad-free puzzle games in one web app, sorted into groups. Open the site in Safari, then Share > Add to Home Screen.
 
-## Color Box
+## Sorting Games
 
-- **[Carousel](games/color/carousel/README.md)**: send bags round a belt to matching trolleys without jamming it
-- **[Juice bar](games/color/juice-bar/README.md)**: pour until every glass holds one juice
-- **[Metro](games/color/metro/README.md)**: join matching stations and fill the whole map
-- **[Loose ends](games/color/loose-ends/README.md)**: turn rope pieces until every end is joined
-- **[Parking jam](games/color/parking-jam/README.md)**: slide cars aside to free the red one
-- **[Light beams](games/color/light-beams/README.md)**: turn mirrors to light every gem
-- **[Critter Chomp](games/color/critter-chomp/README.md)**: send critters round a candy picture to eat their own color
+- **[Carousel](games/sorting/carousel/README.md)**: send bags round a belt to matching trolleys without jamming it
+- **[Juice bar](games/sorting/juice-bar/README.md)**: pour until every glass holds one juice
+- **[Critter Chomp](games/sorting/critter-chomp/README.md)**: send critters round a candy picture to eat their own color
+- **[Parking jam](games/sorting/parking-jam/README.md)**: slide cars aside to free the red one
 
-## Number Box
+## Connecting Games
+
+- **[Metro](games/connecting/metro/README.md)**: join matching stations and fill the whole map
+- **[Loose ends](games/connecting/loose-ends/README.md)**: turn rope pieces until every end is joined
+- **[Light beams](games/connecting/light-beams/README.md)**: turn mirrors to light every gem
+
+## Number Games
 
 - **[Sudoku](games/number/sudoku/README.md)**: each number once in every row, column and box
 - **[Cross out](games/number/cross-out/README.md)**: strike numbers until every total matches
@@ -21,9 +24,9 @@ Ad-free puzzle games in one web app, sorted into boxes. Open the site in Safari,
 - **[Kakuro](games/number/kakuro/README.md)**: make every line add up to its clue
 - **[Balance](games/number/balance/README.md)**: work out what each shape weighs
 
-## Memory Box
+## Memory Games
 
-- **Pairs**: find the matching monsters
+- **[Monster Match](games/memory/monster-match/README.md)**: find the matching monsters
 - **Echo**: repeat the pattern as it grows
 - **Switcheroo**: spot the difference on the tray
 - **Way back**: follow the frog across the pond
@@ -38,9 +41,10 @@ Progress is saved on the device.
 
 | Folder | What is in it |
 |---|---|
-| `index.html`, `color.html`, `number.html`, `memory.html` | The home page and the page for each box |
-| `games/color/`, `games/number/`, `games/memory/` | The games in each box, with one folder per game, named after the game |
+| `index.html`, `sorting.html`, `connecting.html`, `number.html`, `memory.html` | The home page and the page for each group, called a box in the code |
+| `games/sorting/`, `games/connecting/`, `games/number/`, `games/memory/` | The games in each group, with one folder per game, named after the game |
 | `shared/` | What every game uses: the header, buttons, saving, hints and undos (`kit.js`), How to play text (`how.js`), icons, pictures for new twists (`twists.js`), the check for levels that can't be finished any more (`judge.js`), the game list (`games.js`), what the What's new card says (`updates.js`), styles and fonts |
+| `404.html` | Sends old addresses to the new ones, for games that moved or got a new name |
 | `sw.js` | Keeps a copy of the app on the phone so it works offline. It lists every file |
 
 Inside a game's folder:
@@ -53,12 +57,12 @@ Inside a game's folder:
 | `tune.js` | The tool that made those levels. The app never loads it |
 | `README.md` | The rules and difficulty in plain words. Added as each game is reworked, and linked from the list at the top of this page |
 
-The levels of Critter Chomp, Sudoku, Kakuro, Cross out, Pyramid and Balance come from the `tune.js` in each game's folder. Their READMEs say how.
+The levels of Critter Chomp, Sudoku, Kakuro, Cross out, Pyramid, Balance and Monster Match come from the `tune.js` in each game's folder. Their READMEs say how.
 
 ## Adding a game
 
-1. Add it to the list in `shared/games.js`. The home page and box pages update themselves.
-2. Put its files in its box's folder in `games/`, in a folder with the game's name in lower case and dashes for spaces.
+1. Add it to the list in `shared/games.js`. The home page and group pages update themselves.
+2. Put its files in its group's folder in `games/`, in a folder with the game's name in lower case and dashes for spaces.
 3. Add an icon in `shared/icons.js` and instructions in `shared/how.js`. If the game brings in twists as it goes, give it a `NEWS` list and draw each one in `shared/twists.js`. Load `twists.js`, pass `news` to `kit` and call `ui.meet(L)` after opening a level, and the card that explains each twist shows by itself.
 4. List its files in `sw.js`.
 
@@ -66,7 +70,7 @@ The levels of Critter Chomp, Sudoku, Kakuro, Cross out, Pyramid and Balance come
 
 In games where a wrong move can make a level impossible, a red "Can't be solved from here" bar shows over the buttons, the board fades, and Undo stands out (or Restart, when the undos are used up). It stays until the level can be solved again. It works in Juice bar, Number crunch, Parking jam, Carousel and Critter Chomp. Metro and Loose ends don't need it, because every move there can be taken back by playing on. Sudoku, Kakuro, Cross out, Pyramid and Balance don't have it either: a wrong number or strike can always be taken back, and pointing it out would give the answer away.
 
-In Light beams, waking an owl loses the level outright. The same bar says "You woke the owl", and only Restart works. Carousel does the same when a last call trolley leaves before it is full. A game does that with `ui.stuck(true, [what happened, what to do])`.
+In Light beams, waking an owl loses the level outright. The same bar says "You woke the owl", and only Restart works. Carousel does the same when a last call trolley leaves before it is full, and Monster Match when the hearts run out. A game does that with `ui.stuck(true, [what happened, what to do])`.
 
 Most games show it right after the move that caused it. Number crunch waits until there is at most one step left, so that guessing and undoing doesn't pay.
 

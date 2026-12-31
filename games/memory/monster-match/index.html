@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Monster Match</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css">
+<style>
+:root{--bg:#79c4ee;--ink:#0d2c4d;--band:#0f3560;--bandink:#e3f4ff;--btn:#0f3560;--btnink:#e9f6ff;--hit:#ffd45c}
+main{flex-direction:column;gap:6px}
+#board{touch-action:manipulation;flex:1 1 0;height:auto;min-height:0}
+.card{cursor:pointer;outline:none}
+.card:focus-visible .edge{stroke:#0d2c4d;stroke-width:4}
+.f,.b{transition:transform .13s linear}
+.f{transform:scaleX(0)}.b{transition-delay:.13s}
+.up .f{transform:none;transition-delay:.13s}.up .b{transform:scaleX(0);transition-delay:0s}
+.got .f{animation:hop .45s ease-out}
+@keyframes hop{45%{transform:scale(1.13)}}
+/* a card under another one, and one that leaves to show what was under it */
+.under{pointer-events:none}.under .b rect:first-child,.tall .b rect:first-child{stroke:#e3f4ff;stroke-width:4}.tall .f rect:first-child{stroke:#0f3560;stroke-width:4}.under .b circle{opacity:0}
+.off{pointer-events:none}.gone{opacity:0;transition:opacity .25s}
+/* the curtain rolls up when it opens */
+#drape{transition:transform .6s ease-in}#drape.open{transform:scaleY(0);pointer-events:none}
+.slip .ring{stroke:#d3122a}.key .ring{stroke:#ffd45c}
+#hearts{flex:none;height:34px;width:100%;max-width:460px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:17px;line-height:1.1}
+#hearts svg{flex:none;width:auto;height:25px}#hearts.many svg{height:20px}#hearts b{white-space:nowrap}
+#hearts b:not(:empty){padding:6px 12px;border-radius:99px;background:#d3122a;color:#fff;animation:nope .45s}#hearts b.good{background:#1b7a3d;animation:hop .45s}
+@media (max-width:370px){#hearts{font-size:14px;gap:8px}#hearts svg{height:21px}#hearts.many svg{height:17px}}
+</style></head><body>
+<main><div id="hearts" hidden></div><svg id="board" role="group" aria-label="Monster Match"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script><script src="levels.js"></script>
+<script>
+{
+const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
+// taps and Enter both act on the nearest element that has a number
+const press=f=>{svg.addEventListener('pointerdown',e=>{const x=e.target.closest('[data-i]');if(x&&!e.button)f(+x.dataset.i)});
+ svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-i]');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)f(+x.dataset.i)}})};
+// up: the places that are turned over. shut: the timer that turns them back. lit: the places that a hint or
+// the lanterns are showing. held: the card that is up stays up when they go dark. run: goes up
+// when the board is dealt again, so that lanterns still on their way stop. nice: the message is good news
+let L,S,up,shut,lit=[],held,busy,run=0,nice,say,bar,cards,rowH;
+const ui=kit({key:'pairs-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],news:Pairs.NEWS,hard:Pairs.hard,open,restart,hint});
+const over=()=>Pairs.won(L,S)||Pairs.lost(L,S);
+function deal(){const seed=ui.fresh(fresh,s=>{const r=rng(s),set=Monster.make(L,r);return JSON.stringify([set.map(m=>Object.values(m).join('')),Pairs.deal(L,r)])});return{seed,key:L.key,hue:{},piles:null,seen:[],got:[],slips:0,turns:0,peeks:0}}
+function open(n,saved){L=Pairs.read(n);S=saved||deal();setup();ui.meet(L)}
+// the monsters always come from the seed. The piles do too at first, and are saved from then on, because cards move
+function setup(){if(S.key!=L.key)throw 0;ui.hintOff(false);const r=rng(S.seed);L.set=Monster.make(L,r);const p=Pairs.deal(L,r);S.piles=S.piles||p;
+ L.hearts=Pairs.hearts(L.n,L.grumps)+(S.fails>1?1:0); // one more after running out twice
+ run++;clearTimeout(shut);shut=0;up=[];lit=[];held=busy=false;say='';build()}
+const spot=i=>[i%L.cols*84+44,(i/L.cols|0)*rowH+44],put=(c,x,y,s)=>cards.get(c).setAttribute('transform',`translate(${x} ${y}) scale(${s})`);
+// puts the cards of place i where they belong. Two in a stack are a little smaller, so that together they take the room of one
+const lay=(i,[x,y]=spot(i))=>S.piles[i].forEach((c,k,p)=>{const d=p.length>1?k?-5.5:5.5:0;put(c,x+d,y+d,d?.84:1)});
+function build(){rowH=84;svg.setAttribute('viewBox',`0 0 ${L.cols*84+4} ${L.rows*rowH+4}`);svg.style.maxWidth=L.cols*130+'px';svg.style.maxHeight=L.rows*130+'px';cards=new Map();
+ const back='<rect x="-38" y="-38" width="76" height="76" rx="14" fill="#0f3560"/><rect x="-31" y="-31" width="62" height="62" rx="9" fill="none" stroke="#4f9fd6" stroke-width="3"/><circle cx="-9" cy="-3" r="7" fill="#79c4ee"/><circle cx="9" cy="-3" r="7" fill="#79c4ee"/><circle cx="-8" cy="-2" r="3" fill="#0f3560"/><circle cx="10" cy="-2" r="3" fill="#0f3560"/>';
+ const order=[...S.piles.flatMap(p=>p.slice(0,-1)),...S.piles.map(Pairs.top)];
+ svg.innerHTML=order.map(c=>`<g class="card" data-i="${c}" role="button"><rect class="edge" x="-40" y="-40" width="80" height="80" rx="15" fill="transparent"/><g class="b">${back}</g><g class="f"><rect x="-38" y="-38" width="76" height="76" rx="14" fill="${Pairs.grump(L,c)?'#4b2140':Pairs.lantern(L,c)?'#fff3c4':'#fffaf0'}"/><g class="face" transform="translate(0 5)">${face(c)}</g><rect class="ring" x="-38" y="-38" width="76" height="76" rx="14" fill="none" stroke="transparent" stroke-width="5"/></g></g>`).join('');
+ order.forEach((c,k)=>cards.set(c,svg.children[k]));S.piles.forEach((_,i)=>lay(i));
+ if(Pairs.shut(L,S)){const w=L.cols*84+4,y=(L.rows-L.curtain)*rowH,h=L.curtain*rowH+6,n=Math.round(w/24);
+  svg.insertAdjacentHTML('beforeend',`<g transform="translate(0 ${y})"><g id="drape">${Array.from({length:n},(_,k)=>`<rect x="${k*w/n}" y="2" width="${w/n+.5}" height="${h}" fill="${k%2?'#b3213c':'#d3304e'}"/>`).join('')}<path d="M4 4H${w-4}" stroke="#ffd45c" stroke-width="9" stroke-linecap="round"/><rect x="${w/2-92}" y="${h/2-26}" width="184" height="56" rx="28" fill="#fff"/><text id="more" x="${w/2}" y="${h/2+10}" text-anchor="middle" font-family="Sniglet" font-size="23" fill="#8f0d20"></text></g></g>`)}
+ show();text()}
+const face=c=>Pairs.grump(L,c)?Monster.grump:Pairs.joker(L,c)?Monster.joker:Pairs.lantern(L,c)?Monster.lantern:Pairs.chameleon(L,c)?Monster.draw({...L.set[c>>1],c:S.hue[c]??L.set[c>>1].c})+Monster.swirl:Monster.draw(L.set[c>>1]);
+const says=c=>Pairs.grump(L,c)?'grump':Pairs.joker(L,c)?'joker':Pairs.lantern(L,c)?'lantern':Pairs.chameleon(L,c)?'chameleon, '+Monster.say(L.set[c>>1]).replace(/^\w+ /,''):Monster.say(L.set[c>>1]);
+// a chameleon gets a color that neither of the two has right now
+function recolor(c){if(!Pairs.chameleon(L,c))return;const now=k=>S.hue[k]??L.set[k>>1].c,left=[0,1,2,3,4,5,6,7].filter(h=>h!=now(c)&&h!=now(c^1));S.hue[c]=left[Math.floor(Math.random()*left.length)];cards.get(c).querySelector('.face').innerHTML=face(c)}
+function show(){const d=$('drape');if(d){const n=L.need-S.got.length;$('more').textContent=n>0?`${n} more ${n==1?'pair':'pairs'}`:'Open!';if(n<=0&&!d.classList.contains('open')){d.classList.add('open');setTimeout(()=>d.parentNode.remove(),750)}}
+ S.piles.forEach((p,i)=>p.forEach((c,k)=>{const e=cards.get(c),under=k<p.length-1,hid=under||Pairs.hidden(L,S,i),got=!hid&&(Pairs.joker(L,c)?!!S.joker:S.got.includes(c>>1)),o=!hid&&(lit.includes(i)||got||up.includes(i));
+  e.classList.toggle('under',under);e.classList.toggle('tall',!under&&p.length>1);e.classList.toggle('up',o);e.classList.toggle('got',got);if(!o)e.classList.remove('slip','key');
+  if(hid){e.setAttribute('aria-hidden','true');e.removeAttribute('tabindex')}else{e.removeAttribute('aria-hidden');e.setAttribute('tabindex','0')}
+  e.setAttribute('aria-label',`Card ${i+1}${p.length>1?', on a stack':''}, ${o?says(c):'face down'}`)}));hearts()}
+function hearts(){const h=$('hearts'),left=Math.max(0,L.hearts-S.slips);h.hidden=!L.hearts;h.classList.toggle('many',L.hearts>5);if(!L.hearts)return;
+ const now=`<svg viewBox="0 0 ${L.hearts*26} 26" role="img" aria-label="${left} of ${L.hearts} hearts left">${Array.from({length:L.hearts},(_,k)=>`<path d="${MARK[5]}" transform="translate(${k*26+13} 13) scale(1.300)" fill="${k<left?'#e0203a':'#79c4ee'}" stroke="${k<left?'#8f0d20':'#0d2c4d'}" stroke-width="1.300"/>`).join('')}</svg>${say||!L.streak?'':`<svg viewBox="0 0 140 26" role="img" aria-label="Streak ${S.streak||0} of 3"><text y="19" font-family="Sniglet" font-size="18" fill="#0d2c4d">Streak</text>${[0,1,2].map(k=>`<circle cx="${88+k*21}" cy="13" r="7.500" fill="${k<(S.streak||0)?'#ffd45c':'none'}" stroke="#0d2c4d" stroke-width="2.200"/>`).join('')}</svg>`}<b role="status" class="${nice?'good':''}">${say}</b>`;
+ if(now!=bar)h.innerHTML=bar=now} // only when it changed, or the message would wobble again each time cards turn back
+function text(){ui.tools(0,S.turns);if(Pairs.won(L,S))return;ui.status(!S.turns&&!up.length&&L.n==1?'Turn over two cards to find a match.':`${S.got.length} of ${L.pairs} pairs found, ${S.turns} ${S.turns==1?'turn':'turns'}`);
+ if(Pairs.lost(L,S))ui.stuck(true,['Out of hearts','New puzzle deals again, with all your hints back'])}
+// turns back what is showing
+function flat(){clearTimeout(shut);shut=0;if(!held)up=[];held=false;lit=[];show()}
+press(c=>{if(busy||over())return;if(shut)flat();const i=S.piles.findIndex(p=>Pairs.top(p)==c);if(i<0||!Pairs.down(L,S,i)||up.includes(i))return;
+ const first=up.length?up[0]:null,two=first==null?[c]:[Pairs.top(S.piles[first]),c];recolor(c);const how=Pairs.turn(L,S,i,first);say='';nice=false;up.push(i);
+ if(how=='up'){show();ui.store(S);return}
+ S.turns++;
+ if(how=='match'){up=[];const wild=two.some(k=>Pairs.joker(L,k)),a=two.find(k=>!Pairs.joker(L,k));if(S.back||wild){nice=true;say=S.back?'Streak! +1 heart':'Joker! That\u2019s a pair'}
+  // cards that had another one with them leave, so that it can be seen
+  for(const k of[a,a^1])if(!S.piles.some(p=>p.includes(k))){const e=cards.get(k);if(e.classList.contains('under')){e.classList.remove('under');svg.insertBefore(e,$('drape')?.parentNode||null)}e.classList.add('up','got','off');e.setAttribute('aria-hidden','true');e.removeAttribute('tabindex');setTimeout(()=>e.classList.add('gone'),wild?950:550)}
+  S.piles.forEach((_,k)=>lay(k));if(Pairs.lantern(L,a)&&!Pairs.won(L,S))glow(wild?[two[0]==a?first:i]:[i,first]);show()}
+ else{if(how=='slip'){S.oops=1;say=L.hearts?Pairs.grump(L,c)?'Same grump! \u22122':'You\u2019d seen its match':'';if(L.hearts)two.forEach(k=>cards.get(k).classList.add('slip'))}
+  show();
+  if(Pairs.lost(L,S)){const m=two.length>1?Pairs.mate(L,S,two[0]):-1;if(m>=0){up.push(m);show();cards.get(two[0]^1).classList.add('key')}}else shut=setTimeout(flat,how=='slip'?1500:1000)}
+ ui.store(S);text();
+ if(Pairs.won(L,S)){const star=!S.oops&&!S.peeks;ui.win(`${star?'Perfect! ':''}All ${L.pairs} pairs in ${S.turns} turns${star?', and a star':S.peeks?`, ${S.peeks} ${S.peeks==1?'hint':'hints'}`:''}`,star)}});
+// The lanterns light up the cards around them. A tap ends it, but not in the first moment, so a quick finger doesn't waste it.
+function glow(two){const id=run;busy=true;setTimeout(()=>{if(id!=run)return;lit=Pairs.around(L,S,two);show();shut=setTimeout(flat,1300+lit.length*110)},450);setTimeout(()=>{if(id==run)busy=false},1100)}
+// After running out of hearts, the hints come back too. The second time, there is one more heart.
+function restart(){const lost=Pairs.lost(L,S),fails=(S.fails||0)+(lost?1:0);S=deal();S.fails=fails;if(lost)ui.refill();setup();if(lost&&fails>1){nice=true;say='Extra heart for you!';hearts()}ui.store(S)}
+// A hint gives away one pair for a moment, or the match of the card that is up. That card stays up afterwards.
+function hint(){if(over()||busy)return ui.noHint();if(shut)flat();const first=up.length?up[0]:null,c=first==null?-1:Pairs.top(S.piles[first]);say='';nice=false;
+ if(first!=null&&Pairs.joker(L,c)){nice=true;say='It matches any card';show();return ui.noHint()}
+ lit=Pairs.tip(L,S,first);S.peeks++;
+ if(lit.length){S.hinted=Pairs.top(S.piles[lit[0]])>>1;held=first!=null}else say=Pairs.hidden(L,S,S.piles.findIndex(p=>p.includes(c^1)))?'It\u2019s behind the curtain':'It\u2019s under another card';
+ ui.store(S);show();lit.forEach(i=>cards.get(Pairs.top(S.piles[i])).classList.add('key'));if(lit.length)shut=setTimeout(flat,1600)}
+ui.start();
+}
+</script>
+</body></html>
