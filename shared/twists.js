@@ -90,6 +90,18 @@ const PICS=(()=>{
    51:xfit(.9,xnum(-46,0,4,2)+xnum(-9,0,7)+xsum(29,0,9)+[-6.5,6.5].map((y,i)=>`<circle cx="54" cy="${y}" r="4.800" fill="${i?'#fff6f8':XD}" stroke="${XD}" stroke-width="2"/>`).join('')),
    81:xfit(.86,xnum(-48,4,7,1)+xnum(-11,4,'\u22123',2,'#cfe3ff')+xsum(40,4,7,true)+word(40,-24,'was 4',13,XD)),
    121:xnum(-39,0,5)+xnum(-2,0,8)+`<circle cx="38" cy="0" r="17" fill="#fff6f8" stroke="${XD}" stroke-width="2.500" stroke-dasharray="5 4"/>`+xword(38,0,'?',21)},
+  get echo(){ // tiles with a white edge are lit
+   const pad=(k,x,y,s=.34,on=1)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${on?1:.45}"><rect x="-47" y="-47" width="94" height="94" rx="22" fill="${COL[k]}"${on?' stroke="#fff" stroke-width="9"':''}/>${mark(k,2.7)}</g>`,
+    arrow=(d)=>`<path d="${d}" fill="none" stroke="#ffd45c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`,
+    heart=(x,y,on=1)=>`<path d="${MARK[5]}" transform="translate(${x} ${y}) scale(1.100)" fill="${on?'#ff4d63':'none'}" stroke="${on?'#fff':'#8d80bd'}" stroke-width="1.300"/>`;
+   return{
+   6:heart(-24,-24)+heart(0,-24)+heart(24,-24,0)+pad(0,-38,12)+pad(1,0,12,.34,0)+pad(2,38,12)+'<path d="M-9 3L9 21M9 3L-9 21" stroke="#ff5b4d" stroke-width="6" stroke-linecap="round"/>',
+   11:pad(4,0,4,.62)+'<rect x="10" y="-35" width="38" height="25" rx="12.500" fill="#fff" stroke="#17103a" stroke-width="2.500"/>'+word(29,-22,'\u00d72',16,'#17103a'),
+   26:pad(0,-38,-18,.33)+pad(1,0,-18,.33,0)+pad(2,38,-18,.33,0)+pad(3,-38,18,.33,0)+pad(4,0,18,.33,0)+pad(5,38,18,.33),
+   46:pad(0,-32,0,.46)+pad(1,32,0,.46)+arrow('M-14-29Q0-38 14-29M8-34L14-29L7-26')+arrow('M14 29Q0 38-14 29M-8 34L-14 29L-7 26'),
+   71:[0,2,4,3].map((k,i)=>pad(k,-42+i*28,-8,.26)).join('')+arrow('M44 24H-44M-35 16L-44 24L-35 32'),
+   101:[0,2,4].map((k,i)=>pad(k,-44+i*27,0,.24)).join('')+'<circle cx="39" r="16" fill="#ffd45c"/><path transform="translate(38.500 1) scale(.75)" d="M10-7A12 12 0 1 0 12 3M11-15V-6H2" fill="none" stroke="#1b1520" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>',
+   131:pad(0,-33,0,.42)+pad(1,33,0,.42)+arrow('M-7-6H7M2-11L7-6L2-1M7 7H-7M-2 2L-7 7L-2 12')}},
   get pairs(){ // the monsters come from the game's rules.js
    const face=(m,x,y,s=.62,ring)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-38" y="-38" width="76" height="76" rx="14" fill="${m?'#fffaf0':'#4b2140'}"${ring?` stroke="${ring}" stroke-width="6"`:''}/><g transform="translate(0 5)">${m?Monster.draw(m):Monster.grump}</g></g>`,
     back=(x,y,s=.62,turn=0,fill='#0f3560')=>`<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})"><rect x="-38" y="-38" width="76" height="76" rx="14" fill="${fill}"/><rect x="-31" y="-31" width="62" height="62" rx="9" fill="none" stroke="#4f9fd6" stroke-width="3"/><circle cx="-9" cy="-3" r="7" fill="#79c4ee"/><circle cx="9" cy="-3" r="7" fill="#79c4ee"/><circle cx="-8" cy="-2" r="3" fill="#0f3560"/><circle cx="10" cy="-2" r="3" fill="#0f3560"/></g>`,

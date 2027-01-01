@@ -1,4 +1,4 @@
-// Chooses the levels in levels.js for Monster Match. Needs shared/kit.js and rules.js loaded first, then call Shape.level(n) for each
+// Chooses the levels in levels.js for Monster match. Needs shared/kit.js and rules.js loaded first, then call Shape.level(n) for each
 // level. How hard a level is, is how often a made-up player gets through it. That player forgets things the way people do, so
 // the number is only good for comparing levels with each other.
 const Shape={

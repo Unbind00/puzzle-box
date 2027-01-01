@@ -2,6 +2,8 @@
 // number. games lists each game that changed, by its id in games.js, with one short line about what is new. more is one short
 // line of news that isn't about one game. It shows as Across the box, with a white ! for a picture. Either can be left out.
 const UPDATES=[
+ {n:11,games:{
+   echo:'Hearts, stars and six twists, from double taps to trading jobs.'}},
  {n:10,games:{
    pairs:'The new name for Pairs. Hearts, streaks, stars and six twists, from grumps to chameleons.'},
   more:'The color games are now in Sorting Games and Connecting Games.'},

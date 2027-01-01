@@ -1,4 +1,4 @@
-# Critter Chomp
+# Critter chomp
 
 Send hungry critters round a candy picture until every candy is eaten.
 

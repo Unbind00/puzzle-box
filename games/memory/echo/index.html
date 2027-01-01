@@ -6,42 +6,100 @@
 <link rel="stylesheet" href="../../../shared/kit.css">
 <style>
 :root{--bg:#2a1f57;--ink:#f0ebff;--band:#17103a;--bandink:#e7deff;--btn:#17103a;--btnink:#f0ebff;--hit:#ffd45c}
-#board{touch-action:manipulation}
-.pad{cursor:pointer;outline:none;opacity:.5;transition:opacity .16s}
-.pad.on{opacity:1;transition:none}
-.pad.on .glow{opacity:1}.glow{opacity:0}
-.pad.no .glow{opacity:1;stroke:#ff5b4d}
+main{flex-direction:column;gap:6px}
+#board{touch-action:manipulation;flex:1 1 0;height:auto;min-height:0}
+.pad{cursor:pointer;outline:none;opacity:.5;transition:opacity .16s,transform .75s ease-in-out}
+.pad.on{opacity:1;transition:transform .75s ease-in-out}
+.pad.on .glow,.pad.moved .glow{opacity:1}.glow,.times{opacity:0}
+.pad.on.twice .times{opacity:1}
+.pad.no .glow{opacity:1;stroke:#ff5b4d}.pad.key{opacity:1}.pad.key .glow{opacity:1;stroke:#ffd45c}
+.pad.moved{opacity:1}.pad.moved .glow{stroke:#ffd45c}
 .pad:focus-visible .rim{stroke:#fff}
 .go .pad{opacity:.82}.go .pad.on{opacity:1}
+/* the signs above the tiles: the encore lights up when it is played, and the backwards one on the last round */
+.sign .lit{opacity:0}.sign.on .lit{opacity:1}.sign.on .dim{opacity:0}
+.sign.on .box{fill:#ffd45c}
+#hearts{flex:none;height:34px;width:100%;max-width:460px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px;line-height:1.1}
+#hearts svg{flex:none;width:auto;height:25px}#hearts b{white-space:nowrap}
+#hearts b:not(:empty){padding:6px 12px;border-radius:99px;background:#d3122a;color:#fff;animation:nope .45s}#hearts b.good{background:#ffd45c;color:#1b1520;animation:hop .45s}
+@keyframes hop{45%{transform:scale(1.13)}}
+@media (max-width:370px){#hearts{font-size:14px;gap:8px}#hearts svg{height:21px}}
 </style></head><body>
-<main><svg id="board" role="group" aria-label="Echo"></svg></main>
-<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<main><div id="hearts"></div><svg id="board" role="group" aria-label="Echo"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
 <script>
 {
 const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
 // taps and Enter both act on the nearest element that has a number
 const press=f=>{svg.addEventListener('pointerdown',e=>{const x=e.target.closest('[data-i]');if(x&&!e.button)f(+x.dataset.i)});
  svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-i]');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)f(+x.dataset.i)}})};
-let L,tune,len,at,phase,run=0,miss;
-const ui=kit({pause(){if(phase=='watch')watch(run)},key:'echo-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],open,restart,hint});
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function open(n,_,via){L={n,...Echo.level(n)};deal();const rows=L.pads/L.cols;
- svg.setAttribute('viewBox',`0 0 ${L.cols*110+10} ${rows*110+10}`);svg.style.maxWidth=L.cols*210+'px';svg.style.maxHeight=rows*210+'px';
- svg.innerHTML=Array.from({length:L.pads},(_,i)=>`<g class="pad" data-i="${i}" role="button" tabindex="0" aria-label="${NAMES[i]} tile" transform="translate(${i%L.cols*110+60} ${(i/L.cols|0)*110+60})"><rect class="glow" x="-53" y="-53" width="106" height="106" rx="27" fill="none" stroke="#fff" stroke-width="6"/><rect class="rim" x="-47" y="-47" width="94" height="94" rx="22" fill="${COL[i]}" stroke="transparent" stroke-width="4"/>${mark(i,2.5)}</g>`).join('');
+// S: the pattern, how long it is this round (len), the spot each tile is in (place), and what has gone wrong so far. want: what to
+// tap this round, a list of steps. at: the step the player is on. done: the tiles of it tapped so far. run: goes up when the
+// pattern starts over, so that one still playing stops. say: the message beside the hearts, and nice when it is good news
+let L,S,want,at,done,taps,all,phase,run=0,say='',nice,bar,pads=[],off=new Map();
+const ui=kit({pause(){if(phase=='watch')watch(run)},key:'echo-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],news:Echo.NEWS,hard:Echo.hard,open,restart,hint});
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),key=L=>JSON.stringify({...L,goal:0,start:0,hearts:0});
+function deal(){const[goal,p]=ui.fresh(more=>{const goal=L.base+more;return[goal,Echo.deal(Echo.size(L,goal),rng(fresh()))]},d=>L.pads+':'+JSON.stringify(d[1]));
+ return{key:key(L),...p,len:Echo.size(L,goal).start,place:[...Array(L.pads).keys()],slips:0,peeks:0,oops:0,fails:0}}
+function open(n,saved,via){L=Echo.level(n);L.base=L.goal;if(saved&&saved.key!=key(L))throw 0;S=saved&&!saved.won?saved:deal();setup();ui.store(S);ui.meet(L);
+ if(Echo.lost(L,S))return over();
  if(via)watch(run);else ready()}
-function deal(){run++;const base=Echo.level(L.n);[L.goal,tune]=ui.fresh(more=>{const goal=base.goal+more;return[goal,Echo.tune({...L,goal},rng(fresh()))]},d=>L.pads+':'+d[1].join());len=L.start;at=0;miss=0;phase='idle';svg.classList.remove('go')}
-function ready(){ui.status(`${L.goal} steps to remember by the end.`);ui.prompt('Start',()=>watch(run))}
-const light=async(i,ms,c='on')=>{const e=svg.children[i];e.classList.add(c);await wait(ms);e.classList.remove(c)};
-async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;svg.classList.remove('go');for(const e of svg.children)e.classList.remove('on','no');ui.play();ui.tools(0,0);ui.hintOff(true);ui.status(`Watch: ${len} steps`);
- await ui.ready();if(id!==run)return;await wait(380);for(const i of tune.slice(0,len)){if(id!==run)return;await light(i,L.on);if(id!==run)return;await wait(L.on*.4)}
- if(id!==run)return;phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);ui.status(`Your turn: 0 of ${len}`)}
-press(async i=>{if(phase!='go')return;const id=run;
- if(i==tune[at]){light(i,190);at++;ui.status(`Your turn: ${at} of ${len}`);if(at<len)return;phase='idle';
-  if(len==L.goal){svg.classList.add('go');return ui.win(miss?`Got all ${len} steps`:`Perfect! ${len} steps, no slips`)}
-  ui.status('Got it. One step longer now.');ui.hintOff(true);len++;await wait(950);watch(id)}
- else{phase='idle';miss++;ui.hintOff(true);ui.status('Not that one. Watch it again.');light(i,700,'no');await wait(250);if(id!==run)return;await light(tune[at],650);await wait(350);watch(id)}});
-function restart(){deal();watch(run)}
-function hint(){if(phase=='go')watch(run)}
+function setup(){L=Object.assign(L,Echo.size(L,S.seq.length));L.hearts=Echo.hearts(L.n)+(L.n>5&&S.fails>1?1:0); // one more after running out twice
+ run++;phase='idle';say='';bar='';build();hearts()}
+const spot=i=>{const[x,y]=[S.place[i]%L.cols*110+60,(S.place[i]/L.cols|0)*110+60];return`translate(${x}px,${y}px)`};
+// the signs that this level needs, above the tiles
+function signs(){const box=(id,x,w,dim,lit,name)=>`<g class="sign" id="${id}" role="img" aria-label="${name}" transform="translate(${x} -30)"><rect class="box" x="${-w/2}" y="-23" width="${w}" height="46" rx="23" fill="#17103a"/><g class="dim" opacity=".65">${dim}</g><g class="lit">${lit}</g></g>`,
+  text=(x,t,c)=>`<text x="${x}" y="7" text-anchor="middle" font-family="Sniglet" font-size="19" fill="${c}">${t}</text>`,
+  loop=c=>`<path transform="translate(-38 1) scale(.85)" d="M10-7A12 12 0 1 0 12 3M11-15V-6H2" fill="none" stroke="${c}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>`+text(16,'Last 3',c),
+  chip=(k,x)=>`<g transform="translate(${x} 0)"><rect x="-17" y="-17" width="34" height="34" rx="9" fill="${COL[k]}"/>${mark(k,.95)}</g>`,
+  swap='<path d="M-10-5H9M4-10L9-5L4 0M10 6H-9M-4 1L-9 6L-4 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',mid=L.cols*55+5,out=[];
+ if(L.encore)out.push([126,(x,w)=>box('again',x,w,loop('#f0ebff'),loop('#1b1520'),'Encore sign')]);
+ if(L.trade)out.push([128,(x,w)=>box('jobs',x,w,'','','Trading jobs').replace('<g class="dim"',`${chip(S.trade[0],-38)}${swap}${chip(S.trade[1],38)}<g class="dim"`)]);
+ if(L.back)out.push([272,(x,w)=>box('rear',x,w,text(0,'Last round: backwards','#f0ebff'),text(0,'Backwards!','#1b1520'),'The last round is backwards')]);
+ const wide=out.reduce((n,o)=>n+o[0]+12,-12);let x=mid-wide/2;return out.map(([w,f])=>{const s=f(x+w/2,w);x+=w+12;return s}).join('')}
+function build(){const rows=L.pads/L.cols,top=L.encore||L.trade||L.back?62:0;
+ svg.setAttribute('viewBox',`0 ${-top} ${L.cols*110+10} ${rows*110+10+top}`);svg.style.maxWidth=L.cols*210+'px';svg.style.maxHeight=rows*210+top*2+'px';svg.classList.remove('go');off.clear();
+ svg.innerHTML=Array.from({length:L.pads},(_,i)=>`<g class="pad" data-i="${i}" role="button" tabindex="0" aria-label="${NAMES[i]} tile" style="transform:${spot(i)}"><rect class="glow" x="-53" y="-53" width="106" height="106" rx="27" fill="none" stroke="#fff" stroke-width="6"/><rect class="rim" x="-47" y="-47" width="94" height="94" rx="22" fill="${COL[i]}" stroke="transparent" stroke-width="4"/>${mark(i,2.5)}<g class="times"><rect x="-2" y="-50" width="52" height="34" rx="17" fill="#fff" stroke="#17103a" stroke-width="3"/><text x="24" y="-25" text-anchor="middle" font-family="Sniglet" font-size="23" fill="#17103a">\u00d72</text></g></g>`).join('')+signs();
+ pads=[...svg.querySelectorAll('.pad')]}
+function hearts(){const h=$('hearts'),left=Math.max(0,L.hearts-S.slips),round=S.len-L.start,
+  now=(L.hearts?`<svg viewBox="0 0 ${L.hearts*26} 26" role="img" aria-label="${left} of ${L.hearts} hearts left">${Array.from({length:L.hearts},(_,k)=>`<path d="${MARK[5]}" transform="translate(${k*26+13} 13) scale(1.300)" fill="${k<left?'#ff4d63':'none'}" stroke="${k<left?'#fff':'#8d80bd'}" stroke-width="1.300"/>`).join('')}</svg>`:'')
+   +(say?'':`<svg viewBox="0 0 ${76+L.rounds*21} 26" role="img" aria-label="Round ${round+1} of ${L.rounds}"><text y="19" font-family="Sniglet" font-size="18" fill="#f0ebff">Round</text>${Array.from({length:L.rounds},(_,k)=>`<circle cx="${81+k*21}" cy="13" r="7.500" fill="${k<round||S.won?'#ffd45c':k==round?'#8d6fe8':'none'}" stroke="#f0ebff" stroke-width="2.200"/>`).join('')}</svg>`)+`<b role="status" class="${nice?'good':''}">${say}</b>`;
+ if(now!=bar)h.innerHTML=bar=now}
+const tell=(t,good)=>{say=t;nice=!!good;hearts()};
+function ready(){ui.status(`${L.goal} steps to remember by the end.`);ui.prompt(S.len>L.start||S.slips?'Carry on':'Start',()=>watch(run))}
+// Lights up something for a while. When it is still lit, it goes dark for a moment first, so that two taps look like two
+async function light(e,ms,c='on'){const id=(off.get(e)||0)+1;off.set(e,id);e.classList.remove('on','no','twice');if(id>1){void e.getBoundingClientRect();await wait(45);if(off.get(e)!=id)return}e.classList.add(...c.split(' '));await wait(ms);if(off.get(e)==id)e.classList.remove(...c.split(' '))}
+const dark=()=>{for(const e of svg.children){off.set(e,(off.get(e)||0)+1);e.classList.remove('on','no','twice','key','moved')}};
+async function watch(id){if(id!==run)return;id=++run;phase='watch';svg.classList.remove('go');dark();ui.play();ui.tools(0,0);ui.hintOff(true);ui.status(`Watch: ${S.len} steps`);
+ const rear=L.back&&Echo.last(L,S.len);if(rear)$('rear').classList.add('on');tell(rear?'Backwards this time!':'',1);
+ await ui.ready();if(id!==run)return;await wait(rear?1100:420);
+ for(const s of S.seq.slice(0,S.len)){if(id!==run)return;const ms=Math.max(L.on,s.e?750:s.x?560:s.t.length>1?460:0);
+  await Promise.all(s.e?[light($('again'),ms)]:s.t.map(i=>light(pads[i],ms,s.x?'on twice':'on')));if(id!==run)return;await wait(L.on*.4)}
+ if(id!==run)return;want=Echo.answer(L,S,S.len);all=want.flat().length;at=taps=0;done=[];phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);turn()}
+const turn=()=>ui.status(`Your turn${L.back&&Echo.last(L,S.len)?', from the end':''}: ${taps} of ${all}`);
+press(async i=>{if(phase!='go')return;const id=run,step=want[at];
+ if(!step.includes(i))return slip(i,id);
+ light(pads[i],190);if(done.includes(i))return; // the same one of two again: no harm done
+ done.push(i);taps++;turn();if(done.length<step.length)return;done=[];at++;if(at<want.length)return;
+ phase='idle';ui.hintOff(true);
+ if(Echo.last(L,S.len)){S.won=1;const star=!S.oops&&!S.peeks;ui.store(S);tell('');return ui.win(`${star?'Perfect! ':''}Got all ${L.goal} steps${star?', and a star':''}`,star)}
+ ui.tools(0,0);S.len++;const moved=L.moves?Echo.move(L,S,S.len,Math.random):[];ui.store(S);ui.status('Got it! One step longer now.');
+ await wait(650);if(id!==run)return;
+ if(moved.length){svg.classList.remove('go');tell(moved.length>2?'Four tiles move!':'Two tiles move!',1);moved.forEach(k=>{pads[k].classList.add('moved');svg.insertBefore(pads[k],svg.querySelector('.sign'))});await wait(350);if(id!==run)return;
+  moved.forEach(k=>pads[k].style.transform=spot(k));await wait(1250);if(id!==run)return}
+ else await wait(300);
+ watch(id)});
+async function slip(i,id){phase='idle';ui.hintOff(true);ui.tools(0,0);S.oops=1;S.slips++;ui.store(S);const left=want[at].filter(k=>!done.includes(k));
+ if(Echo.lost(L,S))return over(i,left);
+ tell(L.hearts?'\u22121 heart':'Not that one');ui.status('Not that one. Watch it again.');light(pads[i],700,'no');await wait(300);if(id!==run)return;
+ await Promise.all(left.map(k=>light(pads[k],750)));await wait(350);watch(id)}
+// out of hearts. The tile that should have been tapped keeps a yellow edge
+function over(i,left=[]){phase='idle';svg.classList.add('go');ui.hintOff(true);ui.tools(0,1);tell('');if(i!=null)pads[i].classList.add('no');left.forEach(k=>pads[k].classList.add('key'));
+ ui.status(`${left.length?`It was ${left.map(k=>NAMES[k]).join(' and ')}. `:''}You got to round ${S.len-L.start+1} of ${L.rounds}.`);ui.stuck(true,['Out of hearts','New puzzle plays a new pattern, with all your hints back'])}
+// After running out of hearts, the hints come back too. The second time, there is one more heart.
+function restart(){const lost=Echo.lost(L,S),fails=S.fails+(lost?1:0);S=deal();S.fails=fails;if(lost)ui.refill();setup();ui.store(S);watch(run)}
+// a hint plays the round again, without losing a heart
+function hint(){if(phase!='go')return ui.noHint();S.peeks++;ui.store(S);watch(run)}
 ui.start();
 }
 </script>

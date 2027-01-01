@@ -1,4 +1,4 @@
-// Critter Chomp's levels: waiting spots, then each line of critters from front to back. Made by tune.js. The format is
+// Critter chomp's levels: waiting spots, then each line of critters from front to back. Made by tune.js. The format is
 // explained in rules.js, at read.
 const LEVELS=[
 "5/r10,r12,y9,r6/y12,r12,y3",

@@ -56,12 +56,13 @@ header li{background:rgba(255,255,255,.16)}
 .many h2{font-size:clamp(17px,5.4vw,28px)}.many ul{margin-top:6px;flex-wrap:nowrap}.many p{margin-top:2px;font-size:clamp(13.500px,3.9vw,16px)}.many li{font-size:clamp(12px,3.4vw,14px);padding:5px clamp(6px,2.2vw,10px)}
 .many>*{min-height:104px;padding-block:8px}.many .block{width:clamp(60px,min(24vw,calc((var(--vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 102px)/var(--n) - 32px)),128px)}
 /* box pages: one icon a game, always the same size */
-.games>*{min-height:136px;padding-block:14px;align-items:center;justify-content:space-between;gap:16px}
+.games>*{min-height:136px;padding-block:14px;align-items:center;justify-content:space-between;gap:10px}
 .games{grid-auto-rows:auto}
 /* the level and how many are completed always share one line */
 .games .stats{flex-wrap:nowrap;gap:5px}.games .stats li{font-size:13px;padding:6px 8px}
-.games h2{font-size:24px}
+/* the longest names, Number crunch and Monster match, have to fit on one line beside the icon */
+.games h2{font-size:clamp(18px,5.8vw,24px);white-space:nowrap}
 .ico{display:block;flex:none;width:clamp(84px,25vw,104px);height:auto}
 #totals{display:block}
 @media (max-width:385px){.games .stats{gap:4px}.games .stats li{font-size:12px;padding:5px 6px}}
-@media (max-width:350px){.boxes:not(.many) h2{font-size:24px}.boxes>*{padding-inline:14px}.boxes:not(.many) li,.games li{font-size:13px;padding:6px 8px}.boxes ul,.games ul{gap:4px}.games h2{font-size:21px}.games>*{padding-inline:14px;gap:12px}.games>*{gap:8px}.games .ico{width:62px}.games .stats li{font-size:11.5px;padding:5px}}
+@media (max-width:350px){.boxes:not(.many) h2{font-size:24px}.boxes>*{padding-inline:14px}.boxes:not(.many) li,.games li{font-size:13px;padding:6px 8px}.boxes ul,.games ul{gap:4px}.games>*{padding-inline:14px;gap:12px}.games>*{gap:8px}.games .ico{width:62px}.games .stats li{font-size:11.5px;padding:5px}}

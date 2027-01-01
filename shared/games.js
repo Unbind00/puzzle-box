@@ -11,7 +11,7 @@ const BOXES=[
   games:[
    {id:'carousel',name:'Carousel',about:'Send bags round the belt to the right trolley',back:'#f6c21c',ink:'#1c1a17',pills:['harder','mechanics']},
    {id:'juice',name:'Juice bar',about:'Pour until every glass holds one juice',back:'#5b1d4f',ink:'#ffeef6',pills:['harder','mechanics']},
-   {id:'chomp',name:'Critter Chomp',about:'Send hungry critters to eat the candy picture',back:'#93dcc6',ink:'#0c3a33',pills:['fresh']},
+   {id:'chomp',name:'Critter chomp',about:'Send hungry critters to eat the candy picture',back:'#93dcc6',ink:'#0c3a33',pills:['fresh']},
    {id:'parking',name:'Parking jam',about:'Slide cars aside to free the red one',back:'#7cc46a',ink:'#12300f',pills:['harder','mechanics']}]},
  {id:'connecting',name:'Connecting Games',about:'Join lines, ropes and light',back:'#1c7a52',ink:'#f1fff7',
   block:[['#ffb3cf','diamond','#7a1f4b'],['#f58220','hexagon','#fff'],['#8a45c9','triangle','#ffd45c']],
@@ -31,8 +31,8 @@ const BOXES=[
  {id:'memory',name:'Memory Games',about:'Look closely, then remember',back:'#f4bd1a',ink:'#2a1d00',
   block:[['#ff8f7d','?','#fff'],['#7a49c4','eyes','#fff'],['#1d7fa3','star','#ffd45c']],
   games:[
-   {id:'pairs',name:'Monster Match',about:'Find the matching monsters',back:'#79c4ee',ink:'#0d2c4d',pills:['harder','mechanics']},
-   {id:'echo',name:'Echo',about:'Repeat the pattern as it grows',back:'#2a1f57',ink:'#f0ebff'},
+   {id:'pairs',name:'Monster match',about:'Find the matching monsters',back:'#79c4ee',ink:'#0d2c4d',pills:['harder','mechanics']},
+   {id:'echo',name:'Echo',about:'Repeat the pattern as it grows',back:'#2a1f57',ink:'#f0ebff',pills:['harder','mechanics']},
    {id:'changed',name:'Switcheroo',about:'Spot the difference on the tray',back:'#eebc52',ink:'#3b2008'},
    {id:'way',name:'Way back',about:'Follow the frog across the pond',back:'#1d7fa3',ink:'#eafaff'},
    {id:'flash',name:'Number flash',about:'Tap the hidden numbers in order',back:'#f27d6e',ink:'#3d100b'},

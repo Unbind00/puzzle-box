@@ -1,4 +1,4 @@
-// Critter Chomp: rules, and the picture for each level. The pictures are in candy.js. The lines of critters are ready made,
+// Critter chomp: rules, and the picture for each level. The pictures are in candy.js. The lines of critters are ready made,
 // in levels.js; tune.js is the tool that made them.
 //
 // A critter walks once around the picture, passing every row and column from outside. At each one it looks in at the
