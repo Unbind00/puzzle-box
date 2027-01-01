@@ -1,4 +1,4 @@
-// Monster Match: little monsters put together from parts, so later levels can use ones that look alike. The size of each level and its
+// Monster match: little monsters put together from parts, so later levels can use ones that look alike. The size of each level and its
 // twists are in levels.js, and tune.js is what chose them. Which card goes where is dealt fresh every time.
 const Monster={
  // The monsters of level L. The fewer colors, the more of them look alike. The first few are the chameleons. Nobody else has their

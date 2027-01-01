@@ -1,4 +1,4 @@
-// The candy pictures for Critter Chomp. Each one is a background color, then its rows from the top. A dot is background.
+// The candy pictures for Critter chomp. Each one is a background color, then its rows from the top. A dot is background.
 // A picture whose rows are only half as long as it is tall is mirrored, so just its left half is written down.
 // b blue, o orange, w cream, k plum, r red, g green, y yellow, p pink.
 const CANDY={

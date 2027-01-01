@@ -1,4 +1,4 @@
-// Makes the lines of critters in levels.js for Critter Chomp. Needs shared/kit.js, candy.js and rules.js loaded first, then call
+// Makes the lines of critters in levels.js for Critter chomp. Needs shared/kit.js, candy.js and rules.js loaded first, then call
 // Feast.level(n) for each level. How hard a level is, is how many tries a player would need who sends what looks right and
 // never plans ahead: "tries".
 const Feast={
