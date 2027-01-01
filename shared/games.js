@@ -32,7 +32,7 @@ const BOXES=[
   block:[['#ff8f7d','?','#fff'],['#7a49c4','eyes','#fff'],['#1d7fa3','star','#ffd45c']],
   games:[
    {id:'pairs',name:'Monster match',about:'Find the matching monsters',back:'#79c4ee',ink:'#0d2c4d',pills:['harder','mechanics']},
-   {id:'echo',name:'Echo',about:'Repeat the pattern as it grows',back:'#2a1f57',ink:'#f0ebff'},
+   {id:'echo',name:'Echo',about:'Repeat the pattern as it grows',back:'#2a1f57',ink:'#f0ebff',pills:['harder','mechanics']},
    {id:'changed',name:'Switcheroo',about:'Spot the difference on the tray',back:'#eebc52',ink:'#3b2008'},
    {id:'way',name:'Way back',about:'Follow the frog across the pond',back:'#1d7fa3',ink:'#eafaff'},
    {id:'flash',name:'Number flash',about:'Tap the hidden numbers in order',back:'#f27d6e',ink:'#3d100b'},
