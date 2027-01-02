@@ -66,3 +66,19 @@ header li{background:rgba(255,255,255,.16)}
 #totals{display:block}
 @media (max-width:385px){.games .stats{gap:4px}.games .stats li{font-size:12px;padding:5px 6px}}
 @media (max-width:350px){.boxes:not(.many) h2{font-size:24px}.boxes>*{padding-inline:14px}.boxes:not(.many) li,.games li{font-size:13px;padding:6px 8px}.boxes ul,.games ul{gap:4px}.games>*{padding-inline:14px;gap:12px}.games>*{gap:8px}.games .ico{width:62px}.games .stats li{font-size:11.5px;padding:5px}}
+/* home page: the way to the progress page, as low as a button. The boxes share the rest of the height */
+.boxes{grid-template-rows:auto;--c:#2b303b;--i:#fff}
+.boxes .mine{min-height:48px;padding:0 16px;border-radius:16px;justify-content:flex-start;gap:12px;font:800 19px/1 Sniglet,system-ui,sans-serif}
+.mine b{flex:1;font-weight:800}.mine svg{flex:none;width:22px;height:22px}.mine .go{width:11px;height:18px}
+/* progress page: a row for each game that fills up with its color. All of them fit on one screen on most phones */
+.ranks{grid-auto-rows:minmax(33px,1fr);gap:4px}
+.ranks>a{padding:0;border-radius:11px;background:#2b303b;color:#fff;align-items:stretch}
+.ranks>a:focus-visible{outline-offset:-3px;outline-color:#fff}
+.ranks .ico{width:28px;margin:auto 4px}
+.row{position:relative;flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 0 9px;font:800 16px/1 Sniglet,system-ui,sans-serif;white-space:nowrap}
+.row b,.row i{font:inherit}
+.fill{position:absolute;inset:0;background:var(--c);color:var(--i);clip-path:inset(0 calc(100% - var(--w)) 0 0 round 0 6px 6px 0)}
+.none .row{color:#a3a9b6}
+#totals{margin-top:0;padding-bottom:4px}
+/* the smallest phones: everything still fits without scrolling */
+@media (max-height:600px){.many>*{min-height:99px;padding-block:6px}.boxes .mine{min-height:44px}}

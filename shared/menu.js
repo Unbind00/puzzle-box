@@ -1,4 +1,4 @@
-// Draws the home page (no data-box on the body) or the page inside one box, from the list in games.js.
+// Draws the home page, the page inside one box (data-box on the body) or the progress page (data-page), from the list in games.js.
 {
 // a game's folder is inside its box's folder, and is its name in lower case, with dashes for spaces
 const folder=(g,b=box)=>'games/'+b.id+'/'+g.name.toLowerCase().replace(/ /g,'-')+'/',read=k=>{try{return JSON.parse(localStorage.getItem(k+'-v1'))||{}}catch{return{}}};
@@ -10,9 +10,18 @@ const block=b=>`<svg class="block" viewBox="-56 -62 112 124" aria-hidden="true">
 const icon=id=>`<svg class="ico" viewBox="-40 -40 80 80" aria-hidden="true"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="${ICONS[id].tile}"/>${ICONS[id].art}</svg>`;
 const tags=(a,c='')=>a.length?`<ul class="${c}">${a.map(t=>`<li>${t}</li>`).join('')}</ul>`:'',pills=p=>p.length?`<ul>${p.map(k=>`<li class="pill ${k}">${PILLS[k]}</li>`).join('')}</ul>`:'',paint=x=>`style="--c:${x.back};--i:${x.ink}"`;
 const box=BOXES.find(b=>b.id==document.body.dataset.box),nav=document.querySelector('nav');
+// The progress page: a bar graph of the levels completed in every game, most first. Each row fills up with the game's color, and the
+// longest one is full. The label is there twice: on top of the color it is in the game's ink, and next to it in white.
+const progress=document.body.dataset.page=='progress';
+const ranks=()=>{
+ const all=BOXES.flatMap(b=>live(b).map(g=>({b,g,level:+read(g.id).level||1,done:solved([g])}))).sort((a,b)=>b.done-a.done||b.level-a.level),most=all[0].done;
+ $('totals').textContent=count(all.reduce((n,x)=>n+x.done,0),'level')+' completed';
+ nav.innerHTML=all.map(({b,g,done})=>{const label=`<b>${g.name}</b><i>${done.toLocaleString()}</i>`;
+  return`<a href="${folder(g,b)}" class="${done?'':'none'}" aria-label="${g.name}, ${count(done,'level')} completed" style="--c:${g.bar||g.back};--i:${g.ink}">${icon(g.id)}<div class="row">${label}${done?`<div class="row fill" style="--w:${Math.max(2,done/most*100)}%">${label}</div>`:''}</div></a>`}).join('')};
 const show=()=>{
+ if(progress)return ranks();
  if(!box){nav.style.setProperty('--n',BOXES.length);nav.classList.toggle('many',BOXES.length>3);
-  nav.innerHTML=BOXES.map(b=>`<a href="${b.id}.html" ${paint(b)}><div><h2>${b.name}</h2><p>${b.about}</p>${tags([count(live(b).length,'game'),solved(live(b)).toLocaleString()+' completed'])}</div>${block(b)}</a>`).join('');return}
+  nav.innerHTML=`<a class="mine" href="progress.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V12M12 21V3M20 21V8" fill="none" stroke="#ffd45c" stroke-width="5" stroke-linecap="round"/></svg><b>Your progress</b><svg class="go" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2L10 10L2 18" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`+BOXES.map(b=>`<a href="${b.id}.html" ${paint(b)}><div><h2>${b.name}</h2><p>${b.about}</p>${tags([count(live(b).length,'game'),solved(live(b)).toLocaleString()+' completed'])}</div>${block(b)}</a>`).join('');return}
  $('totals').innerHTML=tags([count(live(box).length,'game'),count(solved(live(box)),'level')+' completed']);
  nav.innerHTML=box.games.map(g=>{const d=read(g.id),t=g.soon?'section':'a';
   return`<${t} ${g.soon?`aria-label="${g.name}, coming soon"`:`href="${folder(g)}"`} ${paint(g)}><div><h2>${g.name}</h2><p>${g.about}</p>${pills([...g.soon?['soon']:[],...g.pills||[]])}${tags(g.soon?[]:['Level '+(+d.level||1).toLocaleString(),solved([g]).toLocaleString()+' completed'],'stats')}</div>${icon(g.id)}</${t}>`}).join('')};
@@ -21,7 +30,7 @@ show();addEventListener('pageshow',e=>{if(e.persisted)show()});
 // is opened or refreshed, but not on the way back from a game. Then comes the What's new card, from the list in updates.js. It opens by itself once after an update, and from its
 // button. Both show the same list, with what the player hasn't seen yet under Latest, in a card that is always the same size and
 // scrolls inside. Someone new to the app doesn't get it by itself, because everything is new to them.
-if(!box){
+if(!box&&!progress){
  const KEY='puzzle-box-seen',last=UPDATES[0].n;let seen=last;
  try{const s=localStorage.getItem(KEY);seen=s!=null?+s||0:BOXES.some(b=>b.games.some(g=>localStorage.getItem(g.id+'-v1')))?0:last;localStorage.setItem(KEY,seen)}catch{seen=last}
  const row=([id,text])=>{const b=BOXES.find(b=>b.games.some(g=>g.id==id)),g=b.games.find(g=>g.id==id);
