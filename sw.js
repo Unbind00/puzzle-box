@@ -1,6 +1,6 @@
 // Keeps a copy of the games on the phone. Online it always checks for a newer version first.
-const C='puzzle-box-34',FILES=[
- './','index.html','sorting.html','connecting.html','number.html','memory.html','manifest.webmanifest','icon-180.png','icon-512.png','shared/kit.js','shared/kit.css','shared/how.js','shared/icons.js','shared/twists.js','shared/judge.js','shared/games.js','shared/updates.js','shared/menu.js','shared/menu.css','shared/numbers.css','shared/fonts/nunito-latin-700-normal.woff2','shared/fonts/nunito-latin-900-normal.woff2','shared/fonts/sniglet-latin-800-normal.woff2',
+const C='puzzle-box-35',FILES=[
+ './','index.html','sorting.html','connecting.html','number.html','memory.html','progress.html','manifest.webmanifest','icon-180.png','icon-512.png','shared/kit.js','shared/kit.css','shared/how.js','shared/icons.js','shared/twists.js','shared/judge.js','shared/games.js','shared/updates.js','shared/menu.js','shared/menu.css','shared/numbers.css','shared/fonts/nunito-latin-700-normal.woff2','shared/fonts/nunito-latin-900-normal.woff2','shared/fonts/sniglet-latin-800-normal.woff2',
  'games/sorting/carousel/','games/sorting/carousel/rules.js','games/sorting/carousel/levels.js','games/sorting/carousel/belts.js',
  'games/sorting/juice-bar/','games/sorting/juice-bar/rules.js','games/sorting/juice-bar/levels.js',
  'games/connecting/metro/','games/connecting/metro/rules.js','games/connecting/metro/levels.js',

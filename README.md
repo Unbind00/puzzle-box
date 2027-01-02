@@ -34,7 +34,7 @@ Ad-free puzzle games in one web app, sorted into groups. Open the site in Safari
 
 A game with a link has its own page covering its rules, twists and difficulty. The others get one as they are reworked.
 
-Progress is saved on the device.
+Progress is saved on the device. **Your progress**, at the top of the home page, lists every game with the most levels completed first. It is a bar graph: each row fills up with the game's color, and the longest one is full.
 
 ## Where things are
 
@@ -42,6 +42,7 @@ Progress is saved on the device.
 |---|---|
 | `index.html`, `sorting.html`, `connecting.html`, `number.html`, `memory.html` | The home page and the page for each group, called a box in the code |
 | `games/sorting/`, `games/connecting/`, `games/number/`, `games/memory/` | The games in each group, with one folder per game, named after the game |
+| `progress.html` | Your progress: a bar graph of the levels completed in every game |
 | `shared/` | What every game uses: the header, buttons, saving, hints and undos (`kit.js`), How to play text (`how.js`), icons, pictures for new twists (`twists.js`), the check for levels that can't be finished any more (`judge.js`), the game list (`games.js`), what the What's new card says (`updates.js`), styles and fonts |
 | `404.html` | Sends old addresses to the new ones, for games that moved or got a new name |
 | `sw.js` | Keeps a copy of the app on the phone so it works offline. It lists every file |
