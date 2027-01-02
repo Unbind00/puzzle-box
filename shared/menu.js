@@ -15,7 +15,7 @@ const box=BOXES.find(b=>b.id==document.body.dataset.box),nav=document.querySelec
 const progress=document.body.dataset.page=='progress';
 const ranks=()=>{
  const all=BOXES.flatMap(b=>live(b).map(g=>({b,g,level:+read(g.id).level||1,done:solved([g])}))).sort((a,b)=>b.done-a.done||b.level-a.level),most=all[0].done;
- $('totals').textContent=count(all.reduce((n,x)=>n+x.done,0),'level')+' completed';
+ $('totals').textContent='Total levels completed: '+all.reduce((n,x)=>n+x.done,0).toLocaleString();
  nav.innerHTML=all.map(({b,g,done})=>{const label=`<b>${g.name}</b><i>${done.toLocaleString()}</i>`;
   return`<a href="${folder(g,b)}" class="${done?'':'none'}" aria-label="${g.name}, ${count(done,'level')} completed" style="--c:${g.bar||g.back};--i:${g.ink}">${icon(g.id)}<div class="row">${label}${done?`<div class="row fill" style="--w:${Math.max(2,done/most*100)}%">${label}</div>`:''}</div></a>`}).join('')};
 const show=()=>{
