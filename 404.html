@@ -5,7 +5,7 @@
 <script>
 // GitHub Pages shows this page for any address that doesn't exist. Games that moved are sent on to where they are now.
 const from=location.pathname,to=from.replace(/games\/color\/(carousel|juice-bar|critter-chomp|parking-jam)(?=\/|$)/,'games/sorting/$1').replace(/games\/color\/(metro|loose-ends|light-beams)(?=\/|$)/,'games/connecting/$1')
- .replace(/games\/memory\/pairs(?=\/|$)/,'games/memory/monster-match').replace(/\/color(\.html)?$/,'/').replace(/(\/games\/[^/]+\/[^/.]+)$/,'$1/');
+ .replace(/games\/memory\/pairs(?=\/|$)/,'games/memory/monster-match').replace(/games\/memory\/way-back(?=\/|$)/,'games/memory/frog-trail').replace(/\/color(\.html)?$/,'/').replace(/(\/games\/[^/]+\/[^/.]+)$/,'$1/');
 if(to!=from)location.replace(to+location.search+location.hash);
 else document.body.insertAdjacentHTML('beforeend',`<p>There is nothing here.</p><a href="${from.includes('/games/')?from.split('/games/')[0]+'/':from.replace(/[^/]*$/,'')}">Puzzle Box</a>`);
 </script>

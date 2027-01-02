@@ -1,5 +1,5 @@
 // Keeps a copy of the games on the phone. Online it always checks for a newer version first.
-const C='puzzle-box-35',FILES=[
+const C='puzzle-box-36',FILES=[
  './','index.html','sorting.html','connecting.html','number.html','memory.html','progress.html','manifest.webmanifest','icon-180.png','icon-512.png','shared/kit.js','shared/kit.css','shared/how.js','shared/icons.js','shared/twists.js','shared/judge.js','shared/games.js','shared/updates.js','shared/menu.js','shared/menu.css','shared/numbers.css','shared/fonts/nunito-latin-700-normal.woff2','shared/fonts/nunito-latin-900-normal.woff2','shared/fonts/sniglet-latin-800-normal.woff2',
  'games/sorting/carousel/','games/sorting/carousel/rules.js','games/sorting/carousel/levels.js','games/sorting/carousel/belts.js',
  'games/sorting/juice-bar/','games/sorting/juice-bar/rules.js','games/sorting/juice-bar/levels.js',
@@ -16,7 +16,7 @@ const C='puzzle-box-35',FILES=[
  'games/number/balance/','games/number/balance/rules.js','games/number/balance/levels.js',
  'games/memory/monster-match/','games/memory/monster-match/rules.js','games/memory/monster-match/levels.js',
  'games/memory/echo/','games/memory/echo/rules.js',
- 'games/memory/way-back/','games/memory/way-back/rules.js',
+ 'games/memory/frog-trail/','games/memory/frog-trail/rules.js',
  'games/memory/number-flash/','games/memory/number-flash/rules.js',
  'games/memory/shell-game/','games/memory/shell-game/rules.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
