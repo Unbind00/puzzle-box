@@ -2,6 +2,8 @@
 // number. games lists each game that changed, by its id in games.js, with one short line about what is new. more is one short
 // line of news that isn't about one game. It shows as Across the box, with a white ! for a picture. Either can be left out.
 const UPDATES=[
+ {n:14,games:{
+   way:'The new name for Way back. Hearts, stars and six twists, from a nosy duck to sinking pads. Sliding is smoother, too.'}},
  {n:13,more:'Tap Your progress on the home page to see which games you\u2019ve completed the most levels in.'},
  {n:12,more:'Switcheroo has left the box. When you lose a level, Restart now takes one tap instead of two.'},
  {n:11,games:{

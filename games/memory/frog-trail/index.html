@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Frog trail</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puzzle Box"><link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../icon-180.png"><link rel="icon" href="../../../icon-180.png">
+<link rel="stylesheet" href="../../../shared/kit.css">
+<style>
+:root{--bg:#1d7fa3;--ink:#eafaff;--band:#0b3f58;--bandink:#d8f4ff;--btn:#0b3f58;--btnink:#e6f8ff;--hit:#ffd45c}
+main{flex-direction:column;gap:6px}
+#board{touch-action:none;flex:1 1 0;height:auto;min-height:0}
+.lily{outline:none}.go .lily{cursor:pointer}
+.lily:focus-visible .leaf{stroke:#fff;stroke-width:4}
+.leaf{fill:#3f9d57;transition:fill .2s}
+.lit .leaf{fill:#b9e85c}
+.bad .leaf{fill:#e8563f;transition:none}
+.missed .leaf{fill:#ffc83d}
+.pad{transition:transform .45s ease-in,opacity .45s ease-in}.rip{opacity:0;transition:opacity .4s .25s}
+.sunk .pad{transform:translateY(8px) scale(.45);opacity:0}.sunk .rip{opacity:.75}.go .sunk{cursor:default}
+#frog,.duck{transition:transform var(--hop,.25s) ease-in-out;pointer-events:none}
+.duck{transition-timing-function:linear}.turn{transition:transform .1s}.turn>g{animation:bob .5s ease-in-out infinite}.ducks{transition:opacity .25s}.away .ducks{opacity:0}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-4deg)}}
+.fish{pointer-events:none}.fish .body{animation:jump .75s ease-in-out both}.fish .ring{animation:ring .75s ease-out both}
+@keyframes jump{0%{transform:translate(-40px,26px) rotate(-60deg) scale(.5);opacity:0}20%{opacity:1}50%{transform:translate(0,-26px) rotate(0) scale(1.15)}80%{opacity:1}100%{transform:translate(40px,26px) rotate(60deg) scale(.5);opacity:0}}
+@keyframes ring{0%{transform:scale(.6);opacity:0}45%{transform:scale(.8);opacity:1}100%{transform:scale(1.25);opacity:0}}
+body.lost main{padding-bottom:92px}
+#hearts{flex:none;height:34px;width:100%;max-width:460px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px;line-height:1.1}
+#hearts svg{flex:none;width:auto;height:25px}#hearts b{white-space:nowrap}
+#hearts b:not(:empty){padding:6px 12px;border-radius:99px;background:#d3122a;color:#fff;animation:nope .45s}
+@media (max-width:370px){#hearts{font-size:14px;gap:8px}#hearts svg{height:21px}}
+</style></head><body>
+<main><div id="hearts"></div><svg id="board" role="group" aria-label="Frog trail"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script>
+{
+const svg=$('board'),fresh=()=>Math.floor(Math.random()*1e9);
+// S is kept on the phone: the path the frog shows, the way to follow (which goes round pads that sink), what else moves, and what has gone wrong so far. at: how far the player has followed. miss: slips since
+// the frog was last watched, for the first levels, which have no hearts. run: goes up when something new starts, so that anything still moving stops
+let L,S,at,phase,run=0,miss=0,say='',bar,clear;
+const ui=kit({pause(){if(phase=='watch')watch(run)},key:'way-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],news:Way.NEWS,hard:Way.hard,open,restart,hint});
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),xy=c=>[c%L.cols*80+44,(c/L.cols|0)*80+44],key=L=>JSON.stringify({...L,hearts:0});
+function open(n,saved,via){L=Way.level(n);const back=saved&&saved.key==key(L)&&!saved.won;S=back?saved:deal();setup();ui.store(S);ui.meet(L);
+ if(Way.lost(L,S))over();else if(via)watch(run);else{ui.status(`${L.hops} hops to follow.`);ui.prompt(back&&S.seen?'Watch again':'Start',()=>watch(run))}}
+// a path this player has never had
+const deal=()=>({key:key(L),...ui.fresh(()=>Way.deal(L,rng(fresh())),d=>L.cols+':'+d.path.join()),seen:0,slips:0,peeks:0,fails:0});
+const leaf=(c,end)=>{const a=(c*73+L.n*31)%360;return`<ellipse cy="5" rx="35" ry="34" fill="#0b3f58" opacity=".35"/><g transform="rotate(${a})"><path class="leaf" d="M0 0L32-12A34 34 0 1 0 32 12Z"/><path d="M-3 0L-28 0M-3-3L-16-22M-3 3L-16 22M0-4L8-27M0 4L8 27" stroke="#1f6e3a" stroke-width="2.500" stroke-linecap="round" opacity=".55"/></g>${end?'<g><g fill="#ff9ec6">'+[0,60,120,180,240,300].map(q=>`<ellipse cy="-10" rx="6.500" ry="10" transform="rotate(${q})"/>`).join('')+'</g><circle r="6.500" fill="#ffd45c"/></g>':''}`};
+const FROG='<ellipse cy="13" rx="20" ry="6" fill="#0b3f58" opacity=".35"/><g><ellipse cx="-15" cy="9" rx="8" ry="6" fill="#6fbf2a"/><ellipse cx="15" cy="9" rx="8" ry="6" fill="#6fbf2a"/><ellipse cy="2" rx="18" ry="14" fill="#8ede3a"/><circle cx="-9" cy="-12" r="8" fill="#8ede3a"/><circle cx="9" cy="-12" r="8" fill="#8ede3a"/><circle cx="-9" cy="-13" r="5" fill="#fff"/><circle cx="9" cy="-13" r="5" fill="#fff"/><circle cx="-8" cy="-13" r="2.600" fill="#122"/><circle cx="10" cy="-13" r="2.600" fill="#122"/><path d="M-8 4Q0 10 8 4" fill="none" stroke="#2c5a12" stroke-width="2.600" stroke-linecap="round"/></g>',
+ DUCK='<ellipse cy="13" rx="23" ry="6" fill="#0b3f58" opacity=".35"/><g><path d="M-24 0Q-22 17 0 17Q22 17 22 2Q15-2 6-2Q-6 0-24 0Z" fill="#fff"/><path d="M-12 5Q-4 13 8 6" fill="none" stroke="#c9dbe4" stroke-width="3" stroke-linecap="round"/><circle cx="11" cy="-11" r="11" fill="#fff"/><path d="M20-13L33-9L20-5Z" fill="#ff9a1f"/><circle cx="14" cy="-13" r="2.600" fill="#122"/></g>';
+function setup(){L.hearts=Way.hearts(L.n)+(L.n>5&&S.fails>1?1:0); // one more after running out twice
+ run++;clearTimeout(clear);say='';bar='';at=miss=0;phase='idle';
+ svg.setAttribute('viewBox',`0 0 ${L.cols*80+8} ${L.rows*80+8}`);svg.style.maxWidth=L.cols*135+'px';svg.style.maxHeight=L.rows*135+'px';svg.classList.remove('go');svg.classList.add('away');
+ const end=S.path[L.hops];
+ svg.innerHTML=Array.from({length:L.cols*L.rows},(_,c)=>{const[x,y]=xy(c);return`<g class="lily" data-i="${c}" role="button" tabindex="0" aria-label="Lily pad, row ${(c/L.cols|0)+1}, column ${c%L.cols+1}${c==end?', finish':''}" transform="translate(${x} ${y})"><rect x="-40" y="-40" width="80" height="80" fill="transparent"/><g class="pad">${leaf(c,c==end)}</g>${S.sunk.includes(c)?'<g class="rip" fill="none" stroke="#8fd3ea" stroke-width="3"><ellipse rx="25" ry="24" stroke-dasharray="11 8"/><ellipse rx="11" ry="10"/></g>':''}</g>`}).join('')+`<g id="splash" aria-hidden="true"></g><g class="ducks" aria-hidden="true">${S.ducks.map(()=>`<g class="duck"><g class="turn">${DUCK}</g></g>`).join('')}</g><g id="frog">${FROG}</g>`;
+ sit(S.path[0]);swim(0);hearts()}
+const sit=c=>{const[x,y]=xy(c);$('frog').style.transform=`translate(${x}px,${y}px)`},lit=(c,on)=>svg.children[c].classList.toggle('lit',on);
+const sink=on=>S.sunk.forEach(c=>svg.children[c].classList.toggle('sunk',on));
+// ducks face the way they go
+const swim=i=>svg.querySelectorAll('.duck').forEach((e,k)=>{const w=S.ducks[k],[x,y]=xy(w[i]),by=i?w[i]%L.cols-w[i-1]%L.cols:0;if(by)e.firstChild.style.transform=`scaleX(${by<0?-1:1})`;e.style.transform=`translate(${x}px,${y}px)`});
+const splash=c=>{const[x,y]=xy(c);$('splash').insertAdjacentHTML('beforeend',`<g class="fish" transform="translate(${x} ${y})"><g class="ring"><ellipse rx="36" ry="35" fill="none" stroke="#e6f8ff" stroke-width="4" stroke-dasharray="17 11" stroke-linecap="round"/></g><g class="body"><ellipse rx="18" ry="10" fill="#ff7d4d"/><path d="M-15 0L-29-10V10Z" fill="#ff7d4d"/><path d="M-2-9Q4-16 8-8Z" fill="#e0602f"/><circle cx="10" cy="-3" r="3.500" fill="#fff"/><circle cx="11" cy="-3" r="1.700" fill="#122"/></g></g>`);const e=$('splash').lastChild;setTimeout(()=>e.remove(),800)};
+const clean=()=>{svg.querySelectorAll('.lily').forEach(e=>e.classList.remove('lit','bad','missed'));$('splash').innerHTML=''};
+function hearts(){const left=Math.max(0,L.hearts-S.slips),now=(L.hearts?`<svg viewBox="0 0 ${L.hearts*26} 26" role="img" aria-label="${left} of ${L.hearts} hearts left">${Array.from({length:L.hearts},(_,k)=>`<path d="${MARK[5]}" transform="translate(${k*26+13} 13) scale(1.300)" fill="${k<left?'#ff3b57':'none'}" stroke="${k<left?'#7d0a1c':'#0b3f58'}" stroke-width="1.300"/>`).join('')}</svg>`:'')+`<b role="status">${say}</b>`;
+ if(now!=bar)$('hearts').innerHTML=bar=now}
+const tell=t=>{clearTimeout(clear);say=t;hearts();if(t)clear=setTimeout(()=>{say='';hearts()},1500)};
+async function watch(id){if(id!==run)return;id=++run;phase='watch';at=0;const P=S.path;svg.classList.remove('go');clean();sink(false);ui.play();ui.tools(0,0);ui.hintOff(true);tell('');ui.status(L.ducks||L.fish?'Watch the frog, nothing else.':'Watch the frog.');svg.style.setProperty('--hop','0s');
+ sit(P[0]);swim(0);svg.classList.remove('away');lit(P[0],true);await ui.ready();if(id!==run)return;await wait(450);if(!S.seen){S.seen=1;ui.store(S)}
+ for(let i=1;i<P.length;i++){if(id!==run)return;const ms=L.hop*(Way.diagonal(L,P[i-1],P[i])?1.2:1); // a little longer, because it is further
+  svg.style.setProperty('--hop',ms*.0006+'s');for(const e of svg.querySelectorAll('.duck'))e.style.setProperty('--hop',ms*.00095+'s');
+  sit(P[i]);if(L.trail&&i>L.trail)lit(P[i-L.trail-1],false);lit(P[i],true);swim(i);S.fish.filter(f=>f[0]==i).forEach(f=>splash(f[1]));await wait(ms)}
+ await wait(550);if(id!==run)return;svg.classList.add('away');clean();svg.style.setProperty('--hop','.3s');sit(P[0]);lit(P[0],true);await wait(320);if(id!==run)return;
+ if(L.sinks){ui.status(L.sinks>1?'Two pads are sinking!':'A pad is sinking!');sink(true);await wait(900);if(id!==run)return}
+ svg.style.setProperty('--hop','.16s');phase='go';svg.classList.add('go');miss=0;ui.tools(0,1);ui.hintOff(false);ui.status(L.sinks?`Your turn. Go around the ${L.sinks>1?'pads':'pad'} that sank.`:`Your turn. ${L.hops} hops to the flower.`)}
+// The frog can only reach the pads next to it, and with diagonal hops the corner ones. A tap anywhere else doesn't count
+const reach=c=>{const d=S.way[at];return Way.apart(L,d,c)==1||!!L.slants&&Way.diagonal(L,d,c)};
+// a pad the frog has already been on, unless it goes over it again now
+const been=c=>c!=S.way[at+1]&&S.way.slice(0,at+1).includes(c);
+// true when the finger can go on
+function step(c){const P=S.way;if(phase!='go'||been(c))return true;
+ if(S.sunk.includes(c)){ui.status('That pad sank. Go around the other side.');return true}
+ if(!reach(c)){ui.status('The frog can\u2019t get there in one hop.');return false}
+ if(c==P[at+1]){at++;sit(c);lit(c,true);const left=L.hops-at;
+  if(!left){phase='idle';svg.classList.remove('go');S.won=1;ui.store(S);const star=!S.slips&&!S.peeks;ui.win(`${star?'Perfect! ':''}Home in ${at} hops${star?', and a star':''}.`,star)}else ui.status(`${left} ${left==1?'hop':'hops'} to go`);return true}
+ S.slips++;miss++;ui.store(S);const e=svg.children[c],id=run;e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),450);
+ if(Way.lost(L,S)){over();return false}
+ tell(L.hearts?'\u22121 heart':'Splash!');
+ if(!L.hearts&&miss>2){phase='idle';ui.status('Three slips. Watch the frog again.');ui.hintOff(true);setTimeout(watch,1100,id)}else ui.status('Not that one. Try another pad.');
+ return false}
+// Out of hearts. The rest of the path shows in gold
+function over(){phase='over';svg.classList.remove('go');svg.classList.add('away');ui.tools(0,1);ui.hintOff(true);tell('');sink(true);S.way.forEach((c,i)=>{if(i>at)svg.children[c].classList.add('missed');else lit(c,true)});ui.status('The gold pads are the rest of the way.');ui.stuck(true,['Out of hearts','New puzzle makes a new path, with all your hints back'])}
+// Sliding traces the path in one stroke, and is kind to a finger that isn't exact. A pad only counts when the finger is well onto it. Cutting
+// a corner counts as going round it, if that is the way the frog went. And on the way to a corner pad it may brush the one beside it, so
+// with diagonal hops a wrong pad only counts when the finger stays on it, lifts there, or goes on from it.
+let drag=false,last=-1,held=-1,hold=0,px=0,py=0;
+const under=(x,y)=>{const e=document.elementFromPoint(x,y)?.closest?.('.lily');return e?+e.dataset.i:-1};
+const drop=()=>{clearTimeout(hold);const c=held;held=-1;if(c>=0)drag=step(c)},letGo=()=>{clearTimeout(hold);held=-1;drag=false};
+function slide(x,y){const c=under(x,y);if(c<0||c==last||phase!='go')return;
+ const b=svg.children[c].getBoundingClientRect();if(Math.hypot(x-b.left-b.width/2,y-b.top-b.height/2)>b.width*(L.slants?.36:.42))return;
+ last=c;const P=S.way,from=P[at],slant=Way.diagonal(L,from,c);
+ if(held>=0){if(c==from||slant&&Way.apart(L,held,c)==1){clearTimeout(hold);held=-1;if(c==from)return}else return drop()}
+ if(slant&&c==P[at+2]&&P[at+1]==S.path[at+1]&&Way.apart(L,from,P[at+1])==1){step(P[at+1]);drag=step(c);return}
+ if(been(c))return;
+ if(S.sunk.includes(c)){step(c);return}
+ if(!reach(c))return;
+ if(L.slants&&c!=P[at+1]&&!slant){held=c;hold=setTimeout(drop,450);return}
+ drag=step(c)}
+svg.addEventListener('pointerdown',e=>{const c=under(e.clientX,e.clientY);if(c<0||e.button)return;e.preventDefault();clearTimeout(hold);held=-1;last=c;px=e.clientX;py=e.clientY;drag=step(c)});
+// a quick finger can be past a whole pad by the next event, so every bit of the way in between is looked at
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-px,dy=e.clientY-py,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/10));for(let k=1;k<=n&&drag;k++)slide(px+dx*k/n,py+dy*k/n);px=e.clientX;py=e.clientY});
+addEventListener('pointerup',()=>{if(drag&&held>=0)drop();drag=false});addEventListener('pointercancel',letGo);
+svg.addEventListener('keydown',e=>{const x=e.target.closest('.lily');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)step(+x.dataset.i)}});
+// After running out of hearts, the hints come back too. The second time, there is one more heart.
+function restart(){const lost=Way.lost(L,S),fails=S.fails+(lost?1:0);letGo();S=deal();S.fails=fails;if(lost)ui.refill();setup();ui.store(S);watch(run)}
+function hint(){if(phase!='go')return ui.noHint();letGo();S.peeks++;ui.store(S);watch(run)}
+ui.start();
+}
+</script>
+</body></html>
