@@ -9,7 +9,7 @@ Send bags round the belt and load every trolley without jamming it.
 - Bags nobody wants yet keep riding, and each one uses up a tray. If every tray is full and nothing can be picked up, the belt jams.
 - When two trolleys want the same color, the one on last call takes it first, then the one with the fewest empty seats.
 - **Undo** puts everything back exactly as it was before the last tap. There are 5 per level.
-- **Restart** puts the level back as it began, and refills the undos but not the hints. The button turns into a red Confirm first.
+- **Restart** puts the level back as it began, and refills the undos but not the hints. The button turns into a red Confirm first, unless the level is lost, or stuck with no undos left.
 
 ## The twists
 

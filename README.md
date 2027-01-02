@@ -28,7 +28,6 @@ Ad-free puzzle games in one web app, sorted into groups. Open the site in Safari
 
 - **[Monster match](games/memory/monster-match/README.md)**: find the matching monsters
 - **[Echo](games/memory/echo/README.md)**: repeat the pattern as it grows
-- **Switcheroo**: spot the difference on the tray
 - **Way back**: follow the frog across the pond
 - **Number flash**: tap hidden numbers in order
 - **Shell game**: follow the ball as the cups move
@@ -90,4 +89,4 @@ Before it, a "Games are changing" note says the app is in beta. That one shows e
 
 ## Hints and undos
 
-Every level comes with 3 hints, and 5 undos in the games that have Undo. Restarting gives the undos back but not the hints, and the button turns into a red Confirm first. The memory games have New puzzle instead, which deals a different one and asks the same way. Both numbers are at the top of `shared/kit.js` (`HINTS` and `UNDOS`).
+Every level comes with 3 hints, and 5 undos in the games that have Undo. Restarting gives the undos back but not the hints, and the button turns into a red Confirm first. It skips that when restarting is the only way on: the level is lost, or it can't be solved any more and the undos are used up. The memory games have New puzzle instead, which deals a different one and asks the same way. Both numbers are at the top of `shared/kit.js` (`HINTS` and `UNDOS`).

@@ -8,7 +8,7 @@ Turn the mirrors until every gem is lit by its own color.
 - Light bounces off mirrors and stops at walls, lamps and gems.
 - Both sides of a mirror reflect, so two beams can share one.
 - **Undo** puts the board back exactly as it was before the last tap. There are 5 per level. Tapping a mirror again is free.
-- **Restart** puts the level back as it began, and refills the undos but not the hints. The button turns into a red Confirm first.
+- **Restart** puts the level back as it began, and refills the undos but not the hints. The button turns into a red Confirm first, unless the owl woke up.
 
 ## The twists
 

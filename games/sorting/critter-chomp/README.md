@@ -9,7 +9,7 @@ Send hungry critters round a candy picture until every candy is eaten.
 - If it comes back still hungry, it waits in a spot. Tap it to send it out again.
 - You don't have to wait for a critter to come back. Tap another one and it follows down the path.
 - **Undo** puts everything back exactly as it was before the last send. There are 5 per level.
-- **Restart** puts the level back as it began, and refills the undos but not the hints. The button turns into a red Confirm first.
+- **Restart** puts the level back as it began, and refills the undos but not the hints. The button turns into a red Confirm first, unless the level is stuck with no undos left.
 
 ## The twists
 

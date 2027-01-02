@@ -18,6 +18,7 @@ function ahead(o,n){if(!EARLY.has(o)){const make=o.make;EARLY.set(o,{make,kept:n
 // judge: the name of the game's rules, for games where a wrong move can make a level impossible. The game calls
 // ui.check(L, position) after every change. When its rules say dead, a red bar says so until an undo or restart fixes it.
 // Restart, or New puzzle in the memory games, turns into a red Confirm button first. It turns back after 4 seconds or a tap anywhere else.
+// It doesn't ask when restarting is the only thing left to do: the level is lost, or it can't be solved and the undos are used up.
 const HERE=document.currentScript.src;
 const HINTS=3; // how many hints each level comes with
 const UNDOS=5; // how many undos, too. Restart gives these back, but not the hints
@@ -81,12 +82,12 @@ function kit(g){
    try{g.open(n,S.state,via)}catch(e){if(!S.state)throw e;S.state=null;g.open(n,null,via)}write()}
  };
  if(limited)$('undo').onclick=()=>{if(S.undone>=UNDOS)return;S.undone++;asked++;if(!g.judge)api.stuck(false);g.undo();write();undos()};
- const again=$('restart'),named=again&&again.textContent;let asking=0;const settle=()=>{clearTimeout(asking);asking=0;if(again&&again.classList.contains('sure')){again.textContent=named;again.classList.remove('sure')}};
- if(again){again.onclick=()=>{if(!asking){again.textContent='Confirm';again.classList.add('sure');asking=setTimeout(settle,4000);return}
-  settle();S.undone=0;asked++;api.stuck(false);g.restart();write();undos()};
+ const again=$('restart'),named=again&&again.textContent;let asking=0,began=0;const settle=()=>{clearTimeout(asking);asking=0;if(again&&again.classList.contains('sure')){again.textContent=named;again.classList.remove('sure')}};
+ if(again){again.onclick=()=>{if(!asking&&!(dead&&(lost||S.undone>=UNDOS))){again.textContent='Confirm';again.classList.add('sure');asking=setTimeout(settle,4000);return}
+  settle();S.undone=0;asked++;began=Date.now();api.stuck(false);g.restart();write();undos()};
   addEventListener('pointerdown',e=>{if(asking&&!again.contains(e.target))settle()},true);addEventListener('keydown',e=>{if(asking&&!again.contains(e.target))settle()},true)}
  $('hint').onclick=()=>{free=false;g.hint();if(!free){S.used++;write();hints()}};
- $('next').onclick=()=>act();
+ $('next').onclick=()=>{if(Date.now()-began>500)act()}; // a second tap on restart, out of habit, shouldn't press the button that takes its place
  const wipe=$('reset');let sure=0;const calm=()=>{clearTimeout(sure);sure=0;wipe.textContent='Reset progress';wipe.classList.remove('sure')};
  addEventListener('pointerdown',e=>{if(sure&&!wipe.contains(e.target))calm()},true);
  wipe.onclick=()=>{if(!sure){sure=setTimeout(calm,4000);wipe.textContent='Tap again to erase every completed level';wipe.classList.add('sure');return}
