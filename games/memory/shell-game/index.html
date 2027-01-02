@@ -9,43 +9,61 @@
 #board{touch-action:manipulation}
 .cup{outline:none}.go .cup{cursor:pointer}
 .cup:focus-visible .shell{stroke:#fff;stroke-width:4}
+.cup.key .shell{stroke:#ffd45c;stroke-width:5}
+.ball{pointer-events:none}
 </style></head><body>
 <main><svg id="board" role="group" aria-label="Cups"></svg></main>
-<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
 <script>
 {
-const svg=$('board'),ROUNDS=3,wait=ms=>new Promise(r=>setTimeout(r,ms));let L,D,spot,at,lift,cups,round,phase,run=0,slips,found;
-const ui=kit({key:'shells-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],pause(){if(phase=='watch')watch(run)},open,restart,hint});
-function open(n,_,via){L={n,...Shells.level(n)};spot=Shells.spots[L.cups];deal();if(via)watch(run);else{ui.status(L.balls>1?'Two balls to follow this time.':'Keep your eye on the ball.');ui.prompt('Start',()=>watch(run))}}
-function deal(){run++;round=1;slips=0;lay()}
-function lay(){D=ui.fresh(()=>Shells.deal(L,round,rng(Math.floor(Math.random()*1e9))),d=>L.cups+JSON.stringify(d));phase='idle';
- svg.setAttribute('viewBox','0 0 360 330');svg.style.maxWidth='620px';
- svg.innerHTML='<ellipse cx="180" cy="176" rx="190" ry="158" fill="#5a3194"/><ellipse cx="180" cy="170" rx="190" ry="158" fill="#8450cb"/>'+D.balls.map(()=>'<g class="ball"><ellipse cy="13" rx="17" ry="5" fill="#351a5e" opacity=".4"/><circle r="15" fill="#ff5a4d"/><circle cx="-5" cy="-5" r="4.500" fill="#fff" opacity=".7"/></g>').join('')
+const svg=$('board'),wait=ms=>new Promise(r=>setTimeout(r,ms)),fresh=()=>Math.floor(Math.random()*1e9);
+// S: the shuffle, and how many slips and hints it took so far. at: the place each cup is on. holder: the cup with
+// the ball. lift: how far up each cup is, from 0 to 1. run: goes up when a shuffle starts, so that one still playing stops.
+let L,S,D,spot,size,at,lift,holder,cups,ball,phase,run=0;
+const ui=kit({key:'shells-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],news:Shells.NEWS,hard:Shells.hard,pause(){if(phase=='watch')watch(run)},open,restart,hint});
+const key=L=>JSON.stringify(L),deal=()=>({key:key(L),D:ui.fresh(()=>Shells.deal(L,rng(fresh())),d=>L.cups+JSON.stringify(d)),slips:0,peeks:0});
+function open(n,saved,via){L=Shells.level(n);if(saved&&saved.key!=key(L))throw 0;S=saved&&!saved.won?saved:deal();setup();ui.store(S);ui.meet(L);
+ if(via)watch(run);else{ui.status('Keep your eye on the ball.');ui.prompt('Start',()=>watch(run))}}
+function setup(){run++;phase='idle';lay()}
+function lay(){D=S.D;spot=Shells.SPOTS[L.cups];size=Shells.size(L.cups);const tall=L.cups>6;
+ svg.setAttribute('viewBox',`-10 0 380 ${tall?410:336}`);svg.style.maxWidth='620px';svg.classList.remove('go');
+ svg.innerHTML=(tall?'<rect x="-4" y="14" width="368" height="388" rx="84" fill="#5a3194"/><rect x="-4" y="8" width="368" height="388" rx="84" fill="#8450cb"/>':'<ellipse cx="180" cy="176" rx="190" ry="158" fill="#5a3194"/><ellipse cx="180" cy="170" rx="190" ry="158" fill="#8450cb"/>')+'<g class="ball"><ellipse cy="13" rx="17" ry="5" fill="#351a5e" opacity=".4"/><circle r="15" fill="#ff5a4d"/><circle cx="-5" cy="-5" r="4.500" fill="#fff" opacity=".7"/></g>'
   +spot.map((_,i)=>`<g class="cup" data-i="${i}" role="button" tabindex="0"><ellipse class="dark" cy="33" rx="42" ry="10" fill="#351a5e" opacity=".35"/><g class="lift"><path class="shell" d="M-25-46Q-25-52-19-52H19Q25-52 25-46L38 28Q39 36 31 36H-31Q-39 36-38 28Z" fill="#ffb93c"/><path d="M-25-46L-38 28Q-39 36-31 36H-20L-13-52H-19Q-25-52-25-46Z" fill="#fff" opacity=".28"/><path d="M-31-10H31L34 8H-34Z" fill="#d9385e"/><rect x="-40" y="27" width="80" height="11" rx="5.500" fill="#e09a16"/></g><rect x="-50" y="-62" width="100" height="112" fill="transparent"/></g>`).join('');
- cups=[...svg.querySelectorAll('.cup')];reset()}
-function reset(){at=spot.map((_,i)=>i);lift=spot.map(()=>0);found=new Set();spot.forEach((p,i)=>put(i,p[0],p[1]));names()}
-function put(i,x,y){cups[i].pos=[x,y];cups[i].setAttribute('transform',`translate(${x} ${y})`);cups[i].querySelector('.lift').setAttribute('transform',`translate(0 ${-lift[i]*56}) rotate(${lift[i]*-9})`);cups[i].querySelector('.dark').setAttribute('opacity',.35-lift[i]*.2);
- const b=D.balls.indexOf(i);if(b>=0){const e=svg.querySelectorAll('.ball')[b];e.setAttribute('transform',`translate(${x} ${y+20})`);e.setAttribute('opacity',lift[i]>.05?1:0)}}
+ cups=[...svg.querySelectorAll('.cup')];ball=svg.querySelector('.ball');reset()}
+function reset(){at=spot.map((_,i)=>i);lift=spot.map(()=>0);holder=D.start;svg.insertBefore(ball,cups[0]);spot.forEach((p,i)=>put(i,...p));names()}
+const roll=(x,y)=>ball.setAttribute('transform',`translate(${x} ${y+20*size}) scale(${size})`);
+function put(i,x,y){const c=cups[i];c.pos=[x,y];c.setAttribute('transform',`translate(${x} ${y}) scale(${size})`);c.querySelector('.lift').setAttribute('transform',`translate(0 ${-lift[i]*56}) rotate(${lift[i]*-9})`);c.querySelector('.dark').setAttribute('opacity',.35-lift[i]*.2);
+ if(i==holder){roll(x,y);ball.setAttribute('opacity',lift[i]>.05?1:0)}}
 const names=()=>cups.forEach((c,i)=>c.setAttribute('aria-label',`Cup at place ${at[i]+1}`));
 // runs f from 0 to 1 over ms; false when something newer has taken over
 const tween=(id,ms,f)=>new Promise(r=>{let t0=0;const go=t=>{if(id!==run)return r(false);if(!t0)t0=t;const k=Math.min(1,(t-t0)/ms);f(k);k<1?requestAnimationFrame(go):r(true)};requestAnimationFrame(go)}),ease=t=>t*t*(3-2*t);
 const raise=(id,list,up)=>tween(id,230,t=>list.forEach(i=>{lift[i]=up?ease(t):1-ease(t);put(i,...cups[i].pos)}));
-async function watch(id){if(id!==run)return;id=++run;phase='watch';svg.classList.remove('go');reset();ui.play();ui.tools(0,0);ui.hintOff(true);ui.status(`Round ${round} of ${ROUNDS}: watch the ${L.balls>1?'balls':'ball'}.`);
- await ui.ready();if(id!==run)return;await wait(200);if(!await raise(id,D.balls,true))return;await wait(850);if(!await raise(id,D.balls,false))return;await wait(220);
- for(const m of D.moves){const go=[];for(const loop of m)loop.forEach((s,k)=>{const to=loop[(k+1)%loop.length];go.push([at.indexOf(s),spot[s],spot[to],to])});
-  if(!await tween(id,L.time*(m[0].length>2?1.25:1),t=>{const k=ease(t);for(const[i,a,b]of go){const dx=b[0]-a[0],dy=b[1]-a[1],q=Math.hypot(dx,dy),h=Math.sin(Math.PI*k)*Math.min(46,q*.28);put(i,a[0]+dx*k-dy/q*h,a[1]+dy*k+dx/q*h)}}))return;
-  go.forEach(([i,,,to])=>at[i]=to);await wait(L.time*.14);if(id!==run)return}
- names();phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);ui.status(L.balls>1?'Find both balls.':'Where is the ball?')}
-async function tap(i){if(phase!='go'||found.has(i))return;const id=run;
- if(D.balls.includes(i)){found.add(i);const all=found.size==D.balls.length;if(all){phase='idle';svg.classList.remove('go');ui.hintOff(true)}else ui.status('That\u2019s one. Where is the other?');
-  if(!await raise(id,[i],true)||!all)return;if(round==ROUNDS)return ui.win(slips?'All three rounds done':'Perfect! Three rounds, no slips');
-  round++;ui.status('There it is! Next round coming.');await wait(1000);if(id!==run)return;lay();return watch(id)}
- slips++;phase='idle';svg.classList.remove('go');ui.hintOff(true);ui.status('Not under there.');if(!await raise(id,[i],true))return;await wait(350);if(id!==run)return;ui.status(L.balls>1?'Here is where they were.':'It was here all along.');
- const rest=D.balls.filter(b=>!found.has(b));if(!await raise(id,rest,true))return;await wait(1300);if(id!==run)return;lay();watch(id)}
+async function watch(id){if(id!==run)return;id=++run;phase='watch';lay();ui.play();ui.tools(0,0);ui.hintOff(true);ui.status('Watch the ball.');
+ await ui.ready();if(id!==run)return;await wait(250);if(!await raise(id,[holder],true))return;await wait(850);if(!await raise(id,[holder],false))return;await wait(220);
+ for(const m of D.moves){if(id!==run||!await(m.kind=='hop'?hop:move)(m,id))return;await wait(L.time*.14)}
+ if(id!==run)return;names();phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);ui.status('Where is the ball?')}
+async function move(m,id){const go=m.loops.flatMap(c=>c.map((s,k)=>{const to=c[(k+1)%c.length];return[at.indexOf(s),spot[s],spot[to],to]})),fake=m.kind=='fake';
+ // a fake goes less than half way and comes back
+ if(!await tween(id,Shells.lasts(L,m.kind),t=>{const k=fake?Math.sin(Math.PI*t)*.42:ease(t);for(const[i,a,b]of go)put(i,...Shells.path(a,b,k,fake))}))return false;
+ if(!fake)go.forEach(([i,,,to])=>at[i]=to);return true}
+async function hop(m,id){const[a,b]=m.loops[0].map(s=>at.indexOf(s)),p=cups[a].pos,q=cups[b].pos;
+ if(!await raise(id,[a,b],true))return false;
+ holder=-1;svg.append(ball); // on top of the cups while it is in the air
+ if(!await tween(id,480,t=>roll(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t-Math.sin(Math.PI*t)*44)))return false;
+ svg.insertBefore(ball,svg.querySelector('.cup'));holder=b;await wait(140);if(id!==run)return false;
+ return raise(id,[a,b],false)}
+async function tap(i){if(phase!='go')return;const id=run;phase='idle';svg.classList.remove('go');ui.hintOff(true);ui.tools(0,0);
+ // saved before the cup goes up, so closing the game can't undo it
+ if(i==holder){const star=!S.slips&&!S.peeks;S.won=1;ui.store(S);if(!await raise(id,[i],true))return;return ui.win(star?'First try! That\u2019s a star':'There it is!',star)}
+ const slips=S.slips+1;S={...deal(),slips,peeks:S.peeks};ui.store(S);
+ ui.status('Not under there.');if(!await raise(id,[i],true))return;await wait(300);if(id!==run)return;
+ cups[holder].classList.add('key');if(!await raise(id,[holder],true))return;
+ ui.status('It was here. New shuffle coming.');await wait(1400);watch(id)}
 svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.cup');if(x&&!e.button)tap(+x.dataset.i)});
 svg.addEventListener('keydown',e=>{const x=e.target.closest('.cup');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)tap(+x.dataset.i)}});
-function restart(){deal();watch(run)}
-function hint(){if(phase=='go')watch(run)}
+function restart(){S=deal();setup();ui.store(S);watch(run)}
+// a hint plays the same shuffle again
+function hint(){if(phase!='go')return ui.noHint();S.peeks++;ui.store(S);watch(run)}
 ui.start();
 }
 </script>
