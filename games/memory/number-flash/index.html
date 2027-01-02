@@ -7,42 +7,103 @@
 <style>
 @font-face{font-family:Digits;font-weight:900;font-display:swap;src:url(../../../shared/fonts/nunito-latin-900-normal.woff2) format('woff2')}
 :root{--bg:#f27d6e;--ink:#3d100b;--band:#5e1b14;--bandink:#ffe3dc;--btn:#5e1b14;--btnink:#ffece7;--hit:#ffe07a}
-#board{touch-action:manipulation}
+main{flex-direction:column;gap:6px}
+#board{touch-action:manipulation;flex:1 1 0;height:auto;min-height:0}
 #board text{font-family:Digits,ui-rounded,system-ui,sans-serif;font-weight:900;text-anchor:middle}
 .n{outline:none}.go .n{cursor:pointer}
-.n text{opacity:0;transition:opacity .12s}
-.show .n text,.n.done text,.n.bad text{opacity:1}
+.face{opacity:0;transition:opacity .12s}
+.n.show .face,.n.done .face,.n.bad .face,.n.key .face{opacity:1}
 .n.done .f{fill:#ffc2b5}.n.done text{fill:#a2473a}
 .n.bad .f{fill:#5e1b14}.n.bad text{fill:#fff}
+.n.key .f{stroke:#ffe07a;stroke-width:6}
+/* a tile on the move, one that slid onto another, and the one it landed on */
+.n.up .f{stroke:#ffe07a;stroke-width:6}
+.n.gone{opacity:0;pointer-events:none}
 .n:focus-visible .f{stroke:#3d100b;stroke-width:4}
+#fall{pointer-events:none}
+body.lost main{padding-bottom:92px}
+#hearts{flex:none;height:34px;width:100%;max-width:460px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px;line-height:1.1}
+#hearts svg{flex:none;width:auto;height:25px}#hearts b{white-space:nowrap}
+#hearts b:not(:empty){padding:6px 12px;border-radius:99px;background:#a80d22;color:#fff;animation:nope .45s}#hearts b.good{background:#ffe07a;color:#3d100b;animation:hop .45s}
+@keyframes hop{45%{transform:scale(1.13)}}
+@media (max-width:370px){#hearts{font-size:14px;gap:8px}#hearts svg{height:21px}}
 </style></head><body>
-<main><svg id="board" role="group" aria-label="Number flash"></svg></main>
-<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
+<main><div id="hearts"></div><svg id="board" role="group" aria-label="Number flash"></svg></main>
+<script src="../../../shared/icons.js"></script><script src="../../../shared/how.js"></script><script src="../../../shared/twists.js"></script><script src="../../../shared/kit.js"></script><script src="rules.js"></script>
 <script>
 {
-const svg=$('board'),wait=ms=>new Promise(r=>setTimeout(r,ms)),ROUNDS=3;let L,T,r,round,at,phase,run=0,slips;
-const ui=kit({pause(){if(phase=='look')flash(run)},key:'flash-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],open,restart,hint});
-function open(n,_,via){L={n,...Flash.level(n)};deal();if(via)flash(run);else{ui.status(`${L.many} numbers to remember.`);ui.prompt('Start',()=>flash(run))}}
-function deal(){run++;r=rng(Math.floor(Math.random()*1e9));round=1;slips=0;lay()}
-function lay(){T=ui.fresh(more=>Flash.lay({...L,many:L.many+more},round,r),t=>L.cols+':'+t.map(x=>x.c+'='+x.v).join());at=0;phase='idle';
- svg.setAttribute('viewBox',`0 0 ${L.cols*80+6} ${L.rows*80+6}`);svg.style.maxWidth=L.cols*120+'px';svg.style.maxHeight=L.rows*120+'px';svg.classList.remove('show','go');
- let dots='';for(let c=0;c<L.cols*L.rows;c++)dots+=`<rect x="${c%L.cols*80+34}" y="${(c/L.cols|0)*80+34}" width="18" height="18" rx="9" fill="#d9604f"/>`;
- svg.innerHTML=dots+T.map((t,i)=>`<g class="n" data-i="${i}" role="button" tabindex="0" transform="translate(${t.c%L.cols*80+43} ${(t.c/L.cols|0)*80+43})"><rect x="-36" y="-32" width="72" height="72" rx="17" fill="#b8493a"/><rect class="f" x="-36" y="-36" width="72" height="72" rx="17" fill="#fff4ec"/><text y="14" font-size="40" fill="#3d100b">${t.v}</text></g>`).join('');label(false)}
-const label=on=>svg.querySelectorAll('.n').forEach((e,i)=>e.setAttribute('aria-label',on||e.classList.contains('done')?String(T[i].v):`Hidden number, row ${(T[i].c/L.cols|0)+1}, column ${T[i].c%L.cols+1}`));
-async function flash(id,again){if(id!==run)return;id=++run;phase='look';svg.classList.remove('go','show');ui.play();ui.tools(0,0);ui.hintOff(true);ui.status(again?'Take another look.':`Round ${round} of ${ROUNDS}: remember ${T.length} numbers.`);
- await ui.ready();if(id!==run)return;await wait(150);if(id!==run)return;svg.classList.add('show');label(true);await wait(L.time*T.length);if(id!==run)return;svg.classList.remove('show');label(false);
- phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);ask()}
-const ask=()=>ui.status(at?`${at} of ${T.length} found`:'Now tap them, lowest first.');
-async function tap(i){if(phase!='go'||i<at)return;const e=svg.querySelector(`[data-i="${i}"]`);
- if(i==at){at++;e.classList.add('done');label(false);if(at<T.length)return ask();
-  phase='idle';svg.classList.remove('go');if(round==ROUNDS)return ui.win(slips?'All three rounds done':'Perfect! Three rounds, no slips');
-  round++;ui.status('Got them all. Next round coming.');ui.hintOff(true);const id=run;await wait(1000);if(id!==run)return;lay();return flash(id)}
- slips++;phase='idle';svg.classList.remove('go');ui.hintOff(true);e.classList.add('bad');ui.status(`That was ${T[i].v}, but ${T[at].v} was next.`);const id=run;await wait(1300);if(id!==run)return;
- at=0;svg.querySelectorAll('.n').forEach(x=>x.classList.remove('bad','done'));flash(id,true)}
+const svg=$('board'),wait=ms=>new Promise(r=>setTimeout(r,ms)),fresh=()=>Math.floor(Math.random()*1e9);
+const STAR='<path d="M0-21L6.300-7.400L21-6.300L9.500 4.200L13.700 19L0 10.500L-13.700 19L-9.500 4.200L-21-6.300L-6.300-7.400Z" fill="#e8a33a" stroke="#a86a12" stroke-width="2" stroke-linejoin="round"/>';
+// S: the three boards, the round the player is on, and what has gone wrong so far. B: this round's board. now: where its tiles are and what
+// they are worth. order: the tiles to tap. at: how many are found. run: goes up when a round starts over, so that one still playing stops.
+// say: the message beside the hearts, and nice when it is good news
+let L,S,B,now,order,at,phase,run=0,say='',nice,bar,els=[];
+const ui=kit({pause(){if(phase=='look')look(run)},key:'flash-v1',back:'../../../memory.html',tools:[['restart','New puzzle'],['hint','Hint']],news:Flash.NEWS,hard:Flash.hard,open,restart,hint});
+const key=L=>JSON.stringify({...L,hearts:0});
+function deal(){const rounds=ui.fresh(()=>Flash.deal(L,rng(fresh())),d=>L.cols+':'+JSON.stringify(d));return{key:key(L),rounds,round:1,slips:0,peeks:0,oops:0,fails:0}}
+function open(n,saved,via){L=Flash.level(n);if(saved&&saved.key!=key(L))throw 0;S=saved&&!saved.won?saved:deal();setup();ui.store(S);ui.meet(L);
+ if(Flash.lost(L,S))return over();
+ if(via)look(run);else{ui.status(`Up to ${L.many} numbers to remember.`);ui.prompt(S.round>1||S.slips?'Carry on':'Start',()=>look(run))}}
+function setup(){L.hearts=Flash.hearts(L.n)+(L.n>5&&S.fails>1?1:0); // one more after running out twice
+ run++;phase='idle';tell('');lay()}
+const xy=c=>[c%L.cols*80+43,(c/L.cols|0)*80+43],spot=(c,more='')=>{const[x,y]=xy(c);return`translate(${x}px,${y}px)${more}`};
+// what is on a tile: what it shows at first, or what it is worth once it is found
+const num=t=>`<text y="14" font-size="40" fill="#3d100b">${t}</text>`,
+ face=(i,worth)=>worth?now.v[i]?num(now.v[i]):STAR:B.tiles[i].v?num(B.tiles[i].v):STAR;
+function lay(){B=S.rounds[S.round-1];now=Flash.after(B,0);order=Flash.order(B);at=0;
+ svg.setAttribute('viewBox',`0 0 ${L.cols*80+6} ${L.rows*80+6}`);svg.style.maxWidth=L.cols*120+'px';svg.style.maxHeight=L.rows*120+'px';svg.classList.remove('go');
+ let dots='';for(let c=0;c<L.cols*L.rows;c++){const[x,y]=xy(c);dots+=`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="9" fill="#d9604f"/>`}
+ svg.innerHTML=dots+B.tiles.map((t,i)=>`<g class="n" data-i="${i}" role="button" tabindex="0" style="transform:${spot(t.c)}"><rect x="-36" y="-32" width="72" height="72" rx="17" fill="#b8493a"/><rect class="f" x="-36" y="-36" width="72" height="72" rx="17" fill="#fff4ec"/><g class="face">${face(i)}</g></g>`).join('')+`<g id="fall" opacity="0">${STAR}</g>`;
+ els=[...svg.querySelectorAll('.n')];label()}
+function label(){els.forEach((e,i)=>e.setAttribute('aria-label',e.classList.contains('show')?B.tiles[i].v?String(B.tiles[i].v):'Star':e.classList.contains('done')?String(now.v[i]):`Hidden tile, row ${(now.c[i]/L.cols|0)+1}, column ${now.c[i]%L.cols+1}`))}
+function hearts(){const h=$('hearts'),left=Math.max(0,L.hearts-S.slips),
+  html=(L.hearts?`<svg viewBox="0 0 ${L.hearts*26} 26" role="img" aria-label="${left} of ${L.hearts} hearts left">${Array.from({length:L.hearts},(_,k)=>`<path d="${MARK[5]}" transform="translate(${k*26+13} 13) scale(1.300)" fill="${k<left?'#c90f2c':'none'}" stroke="${k<left?'#fff':'#8a3328'}" stroke-width="1.300"/>`).join('')}</svg>`:'')
+   +(say?'':`<svg viewBox="0 0 ${76+Flash.ROUNDS*21} 26" role="img" aria-label="Round ${S.round} of ${Flash.ROUNDS}"><text y="19" font-family="Sniglet" font-size="18" fill="#3d100b">Round</text>${Array.from({length:Flash.ROUNDS},(_,k)=>`<circle cx="${81+k*21}" cy="13" r="7.500" fill="${k<S.round-1||S.won?'#ffe07a':k==S.round-1?'#fff4ec':'none'}" stroke="#3d100b" stroke-width="2.200"/>`).join('')}</svg>`)+`<b role="status" class="${nice?'good':''}">${say}</b>`;
+ if(bar!=html)h.innerHTML=bar=html}
+const tell=(t,good)=>{say=t;nice=!!good;hearts()};
+// Shows the board, in one or two goes, covers it, and plays what happens to the tiles after that
+async function look(id){if(id!==run)return;id=++run;phase='look';lay();ui.play();ui.tools(0,0);ui.hintOff(true);tell('');
+ const many=B.tiles.filter(t=>t.v).length;ui.status(`Remember ${many} numbers${L.stars?`, and skip the star${L.stars>1?'s':''}`:''}.`);
+ await ui.ready();if(id!==run)return;await wait(250);if(id!==run)return;
+ for(let g=0;g<=L.looks;g++){if(L.looks){tell(g?'Second look':'First look',1);await wait(g?650:500);if(id!==run)return}
+  els.forEach((e,i)=>e.classList.toggle('show',B.tiles[i].g==g));label();await wait(Flash.look(L,B,g));if(id!==run)return;els.forEach(e=>e.classList.remove('show'));label()}
+ tell('');
+ if(B.moves.length){ui.status('Keep watching.');await wait(550);if(id!==run)return;
+  for(let k=0;k<B.moves.length;k++){await move(B.moves[k],k,id);if(id!==run)return}tell('')}
+ label();phase='go';svg.classList.add('go');ui.tools(0,1);ui.hintOff(false);ask()}
+const glide=(e,a,b,mid,ms)=>{e.style.transform=spot(b);const[x,y]=xy(a),[X,Y]=xy(b);return e.animate([{transform:spot(a)},{transform:`translate(${(x+X)/2}px,${(y+Y)/2}px) scale(${mid})`},{transform:spot(b)}],{duration:ms,easing:'ease-in-out'})};
+async function move(m,k,id){const was=now,a=els[m.a],b=els[m.b],star=$('fall'),top=e=>svg.insertBefore(e,star),far=b?Math.hypot(...xy(was.c[m.a]).map((v,i)=>v-xy(was.c[m.b])[i])):0;
+ now=Flash.after(B,k+1);
+ if(m.t=='fall'){tell('A star falls!',1);const[x,y]=xy(was.c[m.a]);star.style.transform=spot(was.c[m.a]);
+  star.animate([{transform:`translate(${x}px,${y-170}px) scale(2.200) rotate(-160deg)`,opacity:0},{opacity:1,offset:.25},{transform:spot(was.c[m.a]),opacity:1}],{duration:700,easing:'ease-in'});star.setAttribute('opacity',1);
+  await wait(700);if(id!==run)return;a.classList.add('up');await wait(750);if(id!==run)return;star.setAttribute('opacity',0);a.classList.remove('up');return wait(350)}
+ // both are marked before they set off, so there is time to look at them
+ top(b);top(a);a.classList.add('up');b.classList.add('up');tell(m.t=='trade'?'Two tiles trade places!':'Two tiles join!',1);await wait(550);if(id!==run)return;
+ const ms=650+far*1.6;
+ if(m.t=='trade'){glide(a,was.c[m.a],was.c[m.b],1.16,ms);glide(b,was.c[m.b],was.c[m.a],.8,ms);await wait(ms+150)}
+ else{glide(a,was.c[m.a],was.c[m.b],1.08,ms);await wait(ms);if(id!==run)return;a.classList.add('gone');b.animate([{},{transform:spot(was.c[m.b],' scale(1.180)')},{}],{duration:320});await wait(450)}
+ if(id!==run)return;a.classList.remove('up');b.classList.remove('up');await wait(350)}
+const ask=()=>ui.status(at?`${at} of ${order.length} found`:'Now tap them, lowest first.');
+const reveal=(i,c)=>{els[i].querySelector('.face').innerHTML=face(i,1);els[i].classList.add(c)};
+async function tap(i){if(phase!='go'||now.v[i]==null||order.slice(0,at).includes(i))return;const id=run;
+ if(i!=order[at])return slip(i,id);
+ at++;reveal(i,'done');label();if(at<order.length)return ask();
+ phase='idle';svg.classList.remove('go');ui.hintOff(true);
+ if(S.round==Flash.ROUNDS){S.won=1;const star=!S.oops&&!S.peeks;ui.store(S);tell('');return ui.win(star?'Perfect! No slips, and a star':'All three rounds done',star)}
+ ui.tools(0,0);S.round++;ui.store(S);ui.status('Got them all. Next round coming.');await wait(1000);if(id!==run)return;look(id)}
+const named=i=>now.v[i]?now.v[i]:'a star';
+async function slip(i,id){phase='idle';svg.classList.remove('go');ui.hintOff(true);ui.tools(0,0);S.oops=1;S.slips++;ui.store(S);reveal(i,'bad');
+ if(Flash.lost(L,S))return over(i);
+ tell(L.hearts?'\u22121 heart':'Not that one');ui.status(`That was ${named(i)}, but ${now.v[order[at]]} was next.`);await wait(1500);if(id!==run)return;look(id)}
+// Out of hearts. The one that was next gets a yellow edge
+function over(i){phase='idle';ui.hintOff(true);ui.tools(0,1);tell('');if(i!=null)reveal(order[at],'key');
+ ui.status(i!=null?`That was ${named(i)}, but ${now.v[order[at]]} was next.`:`You got to round ${S.round} of ${Flash.ROUNDS}.`);ui.stuck(true,['Out of hearts','New puzzle deals new numbers, with all your hints back'])}
 svg.addEventListener('pointerdown',e=>{const x=e.target.closest('.n');if(x&&!e.button)tap(+x.dataset.i)});
 svg.addEventListener('keydown',e=>{const x=e.target.closest('.n');if(x&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)tap(+x.dataset.i)}});
-function restart(){deal();flash(run)}
-function hint(){if(phase=='go')flash(run,true)}
+// After running out of hearts, the hints come back too. The second time, there is one more heart.
+function restart(){const lost=Flash.lost(L,S),fails=S.fails+(lost?1:0);S=deal();S.fails=fails;if(lost)ui.refill();setup();ui.store(S);look(run)}
+// a hint shows the round again, without losing a heart
+function hint(){if(phase!='go')return ui.noHint();S.peeks++;ui.store(S);look(run)}
 ui.start();
 }
 </script>
