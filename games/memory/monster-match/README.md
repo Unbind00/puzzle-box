@@ -7,7 +7,7 @@ Find the two cards of every monster.
 - Tap two cards to turn them over. If the monsters match, they stay up. If not, they turn back.
 - From level 6 there are **hearts**, above the cards. A miss costs one only if it didn't have to happen. See below.
 - **Hint** gives away one pair for a moment, best one you have seen before. If a card is already turned over, it shows that card's match. There are 3 per level.
-- **New puzzle** deals different cards and fills the hearts again. The button turns into a red Confirm first. After running out of hearts, the hints come back too.
+- **New puzzle** deals different cards and fills the hearts again. The button turns into a red Confirm first, unless you are out of hearts. After running out of hearts, the hints come back too.
 - Finish without a slip or a hint to get a **star** on the list of levels.
 
 The cards are dealt fresh every time, so no two games are the same.

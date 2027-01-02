@@ -73,7 +73,7 @@ const Echo={
   return moved},
  lost:(L,s)=>!!L.hearts&&s.slips>=L.hearts,
  NEWS:{
-  6:{name:'Hearts',text:'A slip costs a heart, and the round plays again.',on:L=>!!L.hearts},
+  6:{name:'Hearts',text:'You have three hearts for the whole level. A slip costs one, and the round plays again.',on:L=>!!L.hearts},
   11:{name:'Double tap',text:'A tile with \u00d72 on it counts twice. Tap it two times.',on:L=>!!L.doubles},
   26:{name:'Two at once',text:'Two tiles light up together. Tap both, in any order.',on:L=>!!L.pairs},
   46:{name:'Moving tiles',text:'Tiles trade places between rounds. Follow the colors, not the spots.',on:L=>!!L.moves},

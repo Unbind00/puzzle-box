@@ -6,9 +6,9 @@ Watch the pattern, then tap it back. Each round it gets one step longer.
 
 - Watch the tiles light up, then tap them in the same order.
 - A level has three rounds (two on level 1, four on hard levels from 60). Each round plays the pattern from the start, with one more step.
-- From level 6 there are three **hearts**. A slip costs one, shows the tile it should have been, and the round plays again. You never go back to an earlier round.
+- From level 6 there are three **hearts** for the whole level. A slip costs one, shows the tile it should have been, and the round plays again. You never go back to an earlier round.
 - **Hint** plays the round again without losing a heart. There are 3 per level.
-- **New puzzle** makes a new pattern and fills the hearts again. The button turns into a red Confirm first. After running out of hearts, the hints come back too, and after running out twice on a level there is one extra heart.
+- **New puzzle** makes a new pattern and fills the hearts again. The button turns into a red Confirm first, unless you are out of hearts. After running out of hearts, the hints come back too, and after running out twice on a level there is one extra heart.
 - Finish without a slip or a hint to get a **star** on the list of levels.
 
 Patterns are made fresh every time.
