@@ -127,6 +127,17 @@ const PICS=(()=>{
    46:tile(-33,0,'',.52,1)+tile(33,0,'',.52,1)+line('M-22-26Q0-38 22-26M14-34L22-26L12-22')+line('M22 28Q0 40-22 28M-14 36L-22 28L-12 24'),
    76:tile(-38,14,'',.5)+tile(0,14,'',.5,1)+tile(38,14,'',.5)+`<g transform="translate(0 12)">${star(.72)}</g>`+'<path d="M0-34V-14M-13-32V-20M13-32V-20" stroke="#ffe07a" stroke-width="4" stroke-linecap="round"/>',
    106:tile(-45,0,'2',.36)+tile(-8,0,'3',.36)+line('M-30.500 1H-22.500M-26.500-3V5M10-3H18M10 5H18')+tile(39,0,'5',.44,1)}},
+  get shells(){ // the yellow arrows are for the pair with the ball
+   const cup=(x,y,s=.5,up=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><g transform="translate(0 ${up?-30:0}) rotate(${up*-12})"><path d="M-25-46Q-25-52-19-52H19Q25-52 25-46L38 28Q39 36 31 36H-31Q-39 36-38 28Z" fill="#ffb93c"/><path d="M-31-10H31L34 8H-34Z" fill="#d9385e"/><rect x="-40" y="27" width="80" height="11" rx="5.500" fill="#e09a16"/></g></g>`,
+    dot=(x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ff5a4d" stroke="#fff" stroke-width="1.500"/>`,
+    line=(d,c='#ffd45c')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`,
+    trade=(x,y,w,c)=>line(`M${x-w} ${y-4}Q${x} ${y-14} ${x+w} ${y-4}M${x+w-7} ${y-10}L${x+w} ${y-4}L${x+w-8} ${y-1}M${x+w} ${y+4}Q${x} ${y+14} ${x-w} ${y+4}M${x-w+7} ${y+10}L${x-w} ${y+4}L${x-w+8} ${y+1}`,c);
+   return{
+   11:cup(-42,-18,.34)+cup(42,-18,.34)+cup(-42,22,.34)+cup(42,22,.34)+trade(0,-20,20)+trade(0,20,20,'#fff'),
+   26:cup(0,-18,.36)+cup(-40,20,.36)+cup(40,20,.36)+line('M17-20Q36-20 39-5M31-9L39-4L43-12M20 27H-18M-11 21L-18 27L-11 33M-40-4Q-36-20-18-20M-25-27L-17-20L-25-13'),
+   46:cup(-38,4,.5)+cup(38,4,.5)+line('M-14-6H-3Q5-6 5 2T-3 10H-13M-7 4L-14 10L-7 16'),
+   76:cup(-36,14,.46,1)+cup(36,14,.46,1)+dot(0,-20)+line('M-28 16Q-20-8-11-15M12-15Q22-8 28 14M20 9L28 16L32 6'),
+   106:[-24,1,26].map((y,i)=>cup(-40,y,.25)+cup(40,y,.25)+trade(0,y,22,i==1?'#ffd45c':'#fff')).join('')}},
   get way(){const pad=(x,y,c='#3f9d57',s=.62)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="5" rx="35" ry="34" fill="#0b3f58" opacity=".35"/><path d="M0 0L32-12A34 34 0 1 0 32 12Z" transform="rotate(${x*3+y})" fill="${c}"/></g>`,lit='#b9e85c',
     frog=(x,y,s=.8)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-15" cy="9" rx="8" ry="6" fill="#6fbf2a"/><ellipse cx="15" cy="9" rx="8" ry="6" fill="#6fbf2a"/><ellipse cy="2" rx="18" ry="14" fill="#8ede3a"/><circle cx="-9" cy="-12" r="8" fill="#8ede3a"/><circle cx="9" cy="-12" r="8" fill="#8ede3a"/><circle cx="-9" cy="-13" r="5" fill="#fff"/><circle cx="9" cy="-13" r="5" fill="#fff"/><circle cx="-8" cy="-13" r="2.600" fill="#122"/><circle cx="10" cy="-13" r="2.600" fill="#122"/><path d="M-8 4Q0 10 8 4" fill="none" stroke="#2c5a12" stroke-width="2.600" stroke-linecap="round"/></g>`,
     heart=(x,y,on=1)=>`<path d="${MARK[5]}" transform="translate(${x} ${y}) scale(1.100)" fill="${on?'#ff3b57':'none'}" stroke="${on?'#7d0a1c':'#0b3f58'}" stroke-width="1.300"/>`;

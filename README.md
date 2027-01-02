@@ -30,7 +30,7 @@ Ad-free puzzle games in one web app, sorted into groups. Open the site in Safari
 - **[Echo](games/memory/echo/README.md)**: repeat the pattern as it grows
 - **[Frog trail](games/memory/frog-trail/README.md)**: follow the frog across the pond
 - **[Number flash](games/memory/number-flash/README.md)**: tap hidden numbers in order
-- **Shell game**: follow the ball as the cups move
+- **[Shell game](games/memory/shell-game/README.md)**: follow the ball as the cups move
 
 A game with a link has its own page covering its rules, twists and difficulty. The others get one as they are reworked.
 
