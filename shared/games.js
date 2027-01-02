@@ -34,6 +34,6 @@ const BOXES=[
    {id:'pairs',name:'Monster match',about:'Find the matching monsters',back:'#79c4ee',ink:'#0d2c4d',pills:['harder','mechanics']},
    {id:'echo',name:'Echo',about:'Repeat the pattern as it grows',back:'#2a1f57',ink:'#f0ebff',bar:'#5a44b8',pills:['harder','mechanics']},
    {id:'way',name:'Frog trail',about:'Follow the frog across the pond',back:'#1d7fa3',ink:'#eafaff',pills:['harder','mechanics']},
-   {id:'flash',name:'Number flash',about:'Tap the hidden numbers in order',back:'#f27d6e',ink:'#3d100b'},
+   {id:'flash',name:'Number flash',about:'Tap the hidden numbers in order',back:'#f27d6e',ink:'#3d100b',pills:['harder','mechanics']},
    {id:'shells',name:'Shell game',about:'Follow the ball as the cups move',back:'#6d3fae',ink:'#f6eeff',pills:['fresh']}]}
 ];

@@ -29,7 +29,7 @@ Ad-free puzzle games in one web app, sorted into groups. Open the site in Safari
 - **[Monster match](games/memory/monster-match/README.md)**: find the matching monsters
 - **[Echo](games/memory/echo/README.md)**: repeat the pattern as it grows
 - **[Frog trail](games/memory/frog-trail/README.md)**: follow the frog across the pond
-- **Number flash**: tap hidden numbers in order
+- **[Number flash](games/memory/number-flash/README.md)**: tap hidden numbers in order
 - **Shell game**: follow the ball as the cups move
 
 A game with a link has its own page covering its rules, twists and difficulty. The others get one as they are reworked.
@@ -70,7 +70,7 @@ The levels of Critter chomp, Sudoku, Kakuro, Cross out, Pyramid, Balance and Mon
 
 In games where a wrong move can make a level impossible, a red "Can't be solved from here" bar shows over the buttons, the board fades, and Undo stands out (or Restart, when the undos are used up). It stays until the level can be solved again. It works in Juice bar, Number crunch, Parking jam, Carousel and Critter chomp. Metro and Loose ends don't need it, because every move there can be taken back by playing on. Sudoku, Kakuro, Cross out, Pyramid and Balance don't have it either: a wrong number or strike can always be taken back, and pointing it out would give the answer away.
 
-In Light beams, waking an owl loses the level outright. The same bar says "You woke the owl", and only Restart works. Carousel does the same when a last call trolley leaves before it is full, and Monster match, Echo and Frog trail when the hearts run out. A game does that with `ui.stuck(true, [what happened, what to do])`.
+In Light beams, waking an owl loses the level outright. The same bar says "You woke the owl", and only Restart works. Carousel does the same when a last call trolley leaves before it is full, and Monster match, Echo, Frog trail and Number flash when the hearts run out. A game does that with `ui.stuck(true, [what happened, what to do])`.
 
 Most games show it right after the move that caused it. Number crunch waits until there is at most one step left, so that guessing and undoing doesn't pay.
 
