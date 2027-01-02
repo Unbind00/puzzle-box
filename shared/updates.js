@@ -2,7 +2,7 @@
 // number. games lists each game that changed, by its id in games.js, with one short line about what is new. more is one short
 // line of news that isn't about one game. It shows as Across the box, with a white ! for a picture. Either can be left out.
 const UPDATES=[
- {n:12,more:'Switcheroo has left the box. Restart no longer asks you to confirm when it\u2019s the only way on.'},
+ {n:12,more:'Switcheroo has left the box. When you lose a level, Restart now takes one tap instead of two.'},
  {n:11,games:{
    echo:'Hearts, stars and six twists, from double taps to trading jobs.'}},
  {n:10,games:{
